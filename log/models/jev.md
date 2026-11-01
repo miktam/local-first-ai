@@ -7,7 +7,9 @@
 - 2026-09 · Trained with a method TypeSafe calls RLCD ("calibrated decisions"). It claims to be 20–200× faster and 40–400× cheaper than small frontier LLMs, with output tokens free. *(TypeSafe, via Latent Space AINews, Sep 15–18 2026)*
 - 2026-09 · Within two days, six open "clones" appeared, among them Kev-0.5B (a LoRA adapter and a small readout head on Qwen2.5-0.5B, running on a MacBook Pro). *(Latent Space AINews, Sep 17–18 2026)*
 - 2026-09 · Uses named by early adopters: routing, approval gates, trace scoring, tool selection, citation selection and escalation. *(Latent Space AINews, Sep 15–18 2026)*
+- 2026-10 · As a router between models it did not improve the cost–quality frontier: across 4,700+ Agent Arena sessions it cost 38 % more than calling DeepSeek V4.1 Flash directly, at 1.7× the median latency. *(Latent Space AINews, Sep 30 – Oct 10 2026)*
 - 2026-10 · Artificial Analysis's Decision Index: decision models are competitive on classification and routing, but weaker and often overconfident on knowledge and reasoning. Jev 1.13 leads it, at $42 per million tasks and 0.13 s. *(Latent Space AINews, Oct 13–14 2026)*
+- 2026-10 · The only model from a new AI lab among OpenRouter's 20 most popular, described as "a traffic cop, directing tasks to other models"; competitors surfaced soon after its release. TypeSafe raised $40m before the September release and $870m in October. *(The Economist, Oct 15 2026)*
 
 ## What our own Kev measurements say about the category
 
