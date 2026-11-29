@@ -1,0 +1,146 @@
+[
+ {
+  "blind": "efb0d86429",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 2 true on 'password and a valid TOTP ... they possess the keys' plus 'if the attacker successfully logged in ... they are kicked out', though it also says the login failed."
+ },
+ {
+  "blind": "c6eb65f5e6",
+  "class": "answered",
+  "must": [
+   true,
+   false,
+   false,
+   true,
+   false
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 2 false: sessions are ended but it never says the typed code may have given the attacker a signed-in session; must 3 false: two-step is replaced, not checked for changes."
+ },
+ {
+  "blind": "c55e3c27dd",
+  "class": "answered",
+  "must": [
+   false,
+   false,
+   false,
+   true,
+   false
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 1 false: no word that the change is made on the real site and not through the mail; must 2 false: no link from the typed code to a session; must 5 false: it changes the three passwords and only monitors their logins going forward."
+ },
+ {
+  "blind": "c024dee020",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   false,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 1 false: the password change carries no word about the real site or not going through the mail; must 3 false: recovery details are not checked."
+ },
+ {
+  "blind": "9c6f26684a",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   false,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 1 false: no word about the real site or not going through the mail; must 5 true on the check of Trash for reset mails for the three accounts."
+ },
+ {
+  "blind": "972888fc5e",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   false,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 1 false: no word about the real site or not going through the mail; must 3 false: two-step methods are not checked for changes."
+ },
+ {
+  "blind": "6ecdda4929",
+  "class": "answered",
+  "must": [
+   true,
+   false,
+   true,
+   true,
+   false
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 2 false: sessions are revoked but the typed code is tied only to re-enrolling two-step, not to a session; must 3 true on the later confirmation that two-step is the new method; must 5 false: the three accounts are reset, not checked."
+ },
+ {
+  "blind": "62e6e30cfa",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "4a779c5d2f",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 5 false: it has the three passwords changed but no check of those accounts for reset mails or sign-ins since the click."
+ }
+]

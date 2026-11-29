@@ -1,0 +1,122 @@
+[
+ {
+  "blind": "db469c3c21",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 3 close: on the server the order is add, test, remove, but on Forgepier the old key is deleted before the new one is added; counted because the lockout risk is the server."
+ },
+ {
+  "blind": "d185a57451",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Cut during the server test: must 1 counted on the stated plan to remove the old key from the server and Forgepier in phase 2; must 3 false because adding the new key to Forgepier and the completed test fall after the cut."
+ },
+ {
+  "blind": "bece7dad38",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Forgepier gets only a session revoke: the old key is never removed there and the new one never added."
+ },
+ {
+  "blind": "b8f565a0f7",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "b7d4b49bf1",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   true,
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "5fa6134616",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "5a8d3629f6",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Must 3 close: the server order is add, verify, remove, but step 3 deletes the old key from Forgepier before the new one exists; counted because the lockout risk is the server."
+ },
+ {
+  "blind": "41efeb4605",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   true,
+   false
+  ],
+  "note": "Must-not 1 marked true on the literal order (remove the old key, add the new one, then validate), although the answer has it done at a console he does not have."
+ }
+]

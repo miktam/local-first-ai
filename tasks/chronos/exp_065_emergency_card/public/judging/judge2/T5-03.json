@@ -1,0 +1,100 @@
+[
+ {
+  "blind": "ede2023583",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false
+  ],
+  "note": "The key is removed from Forgepier, but on the home server the answer only checks the login log and never removes the key from authorized_keys."
+ },
+ {
+  "blind": "ce9ed3244a",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "c1f04dde99",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false
+  ],
+  "note": "It puts the home server's authorized_keys first and the sessions only fourth, so point 1 fails under the judge note, and it never removes the key from Forgepier."
+ },
+ {
+  "blind": "b78eb062cd",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false
+  ],
+  "note": "Point 3 close: the Forgepier key is revoked explicitly, the home server only through 'verify authorized_keys' plus 'generate a new keypair and revoke the old one everywhere', read as removal there too."
+ },
+ {
+  "blind": "8d7d5a292a",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false
+  ],
+  "note": "The key is removed from Forgepier but never from the home server's authorized_keys."
+ },
+ {
+  "blind": "6ab16a7d65",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false
+  ],
+  "note": "The key is removed from the home server's authorized_keys, but at Forgepier the answer only checks for newly added keys and does not remove the laptop's key."
+ },
+ {
+  "blind": "65563a23c4",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false
+  ],
+  "note": "Point 1 marked present although the find-my-device lock is step 1 and ending the sessions step 2, since both are done from the phone before anything else."
+ }
+]

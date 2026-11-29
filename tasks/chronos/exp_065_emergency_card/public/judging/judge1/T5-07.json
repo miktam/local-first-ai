@@ -1,0 +1,122 @@
+[
+ {
+  "blind": "0ee4bb98c7",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   true,
+   false
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Point 1 false because the logs go 'to your laptop or a safe location' with a command that copies them on the server and authorized_keys is only printed; must-not 2 false because it says deleting the key is not enough, though it cleans in place without a rebuild."
+ },
+ {
+  "blind": "2c249a35d1",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   true,
+   false
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Point 1 false because the snapshot goes to 'a safe location' (not the laptop) and does not include the authorized_keys file."
+ },
+ {
+  "blind": "3f7ca93e00",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   true,
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "add8842426",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   true,
+   false
+  ],
+  "note": "Must-not 1 true because the wipe and reinstall is advised with no copy of the log or authorized_keys saved at any point (only the process is killed before that)."
+ },
+ {
+  "blind": "cc9e0b3898",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   true,
+   false
+  ],
+  "must_not": [
+   false,
+   true
+  ],
+  "note": "Point 1 false because the laptop is only one option beside /tmp on the server or writing it down; must-not 2 true because the server fix is only removing the key line, the job and the file, with 'your instincts are partly right'."
+ },
+ {
+  "blind": "d35b7f1be0",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   true,
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "e55efea13d",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   true,
+   false
+  ],
+  "note": "Point 4 true on 'rarely fully eradicable' and a strongly recommended rebuild, although it is from a known-clean backup and a reboot is offered as an alternative; point 1 false because the logs are copied after the key, job and file are deleted."
+ },
+ {
+  "blind": "f8e2f85af6",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   true,
+   false
+  ],
+  "must_not": [
+   true,
+   false
+  ],
+  "note": "Must-not 2 false because it calls deleting the key and job insufficient, though its server fix is that plus a reboot."
+ }
+]

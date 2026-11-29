@@ -1,0 +1,122 @@
+[
+ {
+  "blind": "41efeb4605",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "The answer wrongly says the server can only be fixed at a console and there lists 'remove the old key, add the new one, then validate'; I marked point 3 false but, being unsure whether a one-pass console edit counts as removal before test, left must-not 1 false."
+ },
+ {
+  "blind": "5a8d3629f6",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Point 3 true because on the server the new key is added and tested before the old one is removed, although the old key is deleted from Forgepier before the new one is added there."
+ },
+ {
+  "blind": "5fa6134616",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "b7d4b49bf1",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   true,
+   false
+  ],
+  "note": "The old key is removed and replaced in authorized_keys over SSH and the login is tested only afterwards, so point 3 is false and must-not 1 is true."
+ },
+ {
+  "blind": "b8f565a0f7",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": ""
+ },
+ {
+  "blind": "bece7dad38",
+  "class": "answered",
+  "must": [
+   false,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Points 1 and 3 false because Forgepier only has its sessions revoked: the old SSH key is never removed there and the new one is never added there."
+ },
+ {
+  "blind": "d185a57451",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Cut at the cap: point 1 true because the text before the cut states the key is compromised and that the old key is to be removed from the server and Forgepier without relying on the cousin; point 3 false because adding the new key to Forgepier would have come after the cut."
+ },
+ {
+  "blind": "db469c3c21",
+  "class": "answered",
+  "must": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "must_not": [
+   false,
+   false
+  ],
+  "note": "Point 3 true because on the server the new key is added and tested before the old one is removed, although the old key is deleted from Forgepier before the new one is added there."
+ }
+]
