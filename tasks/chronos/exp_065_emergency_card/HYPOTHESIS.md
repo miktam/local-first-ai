@@ -249,3 +249,27 @@ At 06:34 on 2026-11-28, nine and a half hours into the mini run, five models had
 **What does not change.** Bartowski's Qwen3.8 27B file runs to its 48 tasks and stays a candidate for every bar. Arete, Qwen3.6 35b, Qwen3.5 35b and Unsloth's Inkling 2 Mini file run as registered. The order section above already put the two duplicate files last "so the run can be stopped before them". On the MacBook nothing changes: a file already run on the mini runs Parts A and C there.
 
 **What it costs.** Whether the same model from another source answers the tasks differently is not measured for Qwen3.8; its speed, its usable context and its tool calls from the second file still are. The cut was decided after bartowski's file's counts were seen, and is recorded here as such.
+
+## The mini run ended (2026-11-28 22:41); its files are fixed by hash before any judge
+
+The run on the mini ended on 2026-11-28 at 22:41, 25 hours 38 minutes after its start, with one stop and resume (the cut above). Eleven files ran; Nanbeige4.3 33B and Ling-3.2-air are not on the mini. `run-mini-20261127T200336Z.sha256` lists the sha256 of every file of the run folder except the servers' logs (44 files), written on 2026-11-29 before any answer was read or judged, so the answers the judges see can be checked against it.
+
+Counts by code, no judge yet:
+
+| File | Tasks | No answer | Cut with text | Median s per task | Usable context | Tokens/s at 8k | Tool calls |
+|---|---|---|---|---|---|---|---|
+| gemma4 26b QAT | 48 | 0 | 0 | 27.7 | 16k | 66.8 | 5 of 5 |
+| gemma4 26b (production file, borrowed chat format) | 48 | 0 | 0 | 30.6 | 32k | 59.5 | 0 of 5 |
+| gemma4 e4b (borrowed chat format) | 48 | 0 | 0 | 25.4 | 16k | 58.3 | 0 of 5 |
+| gemma4 31b (borrowed chat format) | 48 | 0 | 0 | 134.7 | none | 11.5 | 0 of 5 |
+| Inkling 2 Mini IQ4_NL (ggml-org) | 48 | 0 | 0 | 65.3 | 16k | 25.2 | 5 of 5 |
+| Qwen3.8 27B Q4_K_M (bartowski) | 48 | 33 | 3 | 638.1 | 8k | 12.8 | 5 of 5 |
+| Arete 27B Q4_K_M (bartowski) | 48 | 13 | 2 | 574.9 | 8k | 12.8 | 5 of 5 |
+| Qwen3.6 35b | 48 | 0 | 0 | 49.6 | 32k | 61.5 | 5 of 5 |
+| Qwen3.5 35b | 48 | 2 | 3 | 72.8 | 32k | 61.2 | 5 of 5 |
+| Qwen3.8 27b (Ollama library file; ladder and tool calls only) | 0 | | | | 8k | 13.2 | 5 of 5 |
+| Inkling 2 Mini UD-Q4_K_M (Unsloth) | 48 | 0 | 0 | 65.7 | 8k | 24.3 | 5 of 5 |
+
+432 non-empty answers go to the judges in 48 packets. Two things the table shows without a judge. **H4 on the mini is met:** three files are usable at 32k (the production gemma file, Qwen3.6 35b, Qwen3.5 35b). **The 60-second rule decides close cases:** at 16k the two Inkling 2 Mini files reach the first word in 59.2 and 60.3 seconds, so one is usable at 16k and the other is not; the bar is applied as written.
+
+The run's answer files are not in this repository yet: the privacy check stops them on twelve e-mail addresses that the models wrote into their answers (placeholders and invented names on real-looking domains). What is published of them is Andrei's decision.
