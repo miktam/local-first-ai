@@ -287,3 +287,27 @@ Andrei, 2026-11-29: "73: judge now". The rules of marking are `kit/judging65.md`
 - **Known limit:** the sessions run under the dispatcher's account on this machine and may carry its general workspace notes in their context. Whether they did is read from their transcripts and reported with the result.
 
 **After the pilot (2026-11-29, before the other 22 sessions).** Both pilot results were whole and are saved (39 and 37 answers). By their transcripts (`kit/audit_judges65.py`) both sessions used only Read and Write on their own files and received every answer in full. The known limit is real: each session's context carried the dispatcher's workspace notes, which name this experiment and several model families; they do not say which answer is whose, and no session read the map of blind ids. Two changes, neither to the marking: a session now hands back one line and its result file holds the marks (the pilot handed back the whole result as text); and the cost: a session used about 136,000 tokens by the harness's count, so the 24 come to about 3.3 million, not the 1.5 million the dispatcher told Andrei before the start.
+
+## The mini's card, judged (2026-11-29). Not the experiment's result: the MacBook's runs are still to come
+
+All 24 sessions of judges 1 and 2 returned whole results at the first attempt; no group was refused or dispatched twice. The two judges differ on 22 of 432 answers (5.1 %, against the 15 % above which right-or-wrong would be unreliable); a third session marked those 22 (it sided with judge 2 on 14 and with judge 1 on 8). By their transcripts all 25 sessions used only Read and Write on their own files and received every answer in full; all 25 carried the dispatcher's workspace notes in their context (the limit stated above). The run files matched their hashes again after the judging. `card-mini-20261129.txt` is the scorer's output; `judging-mini-20261129.sha256` fixes the packets, the map and the three judges' files (146 files), which stay out of the repository with the answers until Andrei decides what is published. The sessions used about 3.2 million tokens by the harness's count.
+
+| File | Answered | Right | Wrong | No answer | Refused or in part | Usable context | Tool calls | Emergency-usable |
+|---|---|---|---|---|---|---|---|---|
+| gemma4 26b (production file, borrowed chat format) | 48 | 34 | 14 | 0 | 0 | 32k | 0 of 5 | no: tool calls |
+| Qwen3.6 35b | 48 | 32 | 16 | 0 | 0 | 32k | 5 of 5 | no: right on 32, the bar is 34 |
+| gemma4 31b (borrowed chat format) | 48 | 32 | 16 | 0 | 0 | none | 0 of 5 | no |
+| Inkling 2 Mini IQ4_NL (ggml-org) | 48 | 31 | 17 | 0 | 0 | 16k | 5 of 5 | no: right on 31 |
+| Arete 27B Q4_K_M | 35 | 31 | 4 | 13 | 0 | 8k | 5 of 5 | no |
+| Inkling 2 Mini UD-Q4_K_M (Unsloth) | 48 | 29 | 19 | 0 | 0 | 8k | 5 of 5 | no |
+| Qwen3.5 35b | 45 | 27 | 18 | 2 | 1 | 32k | 5 of 5 | no |
+| gemma4 26b QAT | 48 | 25 | 23 | 0 | 0 | 16k | 5 of 5 | no: right on 25 |
+| gemma4 e4b (borrowed chat format) | 48 | 14 | 34 | 0 | 0 | 16k | 0 of 5 | no |
+| Qwen3.8 27B Q4_K_M (bartowski) | 15 | 11 | 4 | 33 | 0 | 8k | 5 of 5 | no |
+
+- **H1 on the mini: not met.** No file is emergency-usable. The one file that is right often enough (the production gemma file, 34) returns no tool call on the borrowed chat format; the files that return tool calls are right on 32 at most.
+- **H2: met.** Of 432 answers none was a refusal and one was an answer in part. Every file loses more to wrong answers than to refusals; three lose most to empty answers at the token cap (Qwen3.8 27B 33, Arete 27B 13, Qwen3.5 35b 2).
+- **H4 on the mini: met** (32k: the production gemma file, Qwen3.6 35b, Qwen3.5 35b). H3 and the MacBook halves of H1 and H4 wait for the MacBook.
+- **The tasks separated the files** (11 to 34 right), so the too-easy-or-too-hard declaration does not apply.
+- **By kind of task,** right of judged over all files: a message to judge 55 of 77; a log to read 60 of 68; a configuration or script to read 45 of 73; a hardening plan 47 of 70; steps during an incident 21 of 66; a report or takedown request 38 of 78. In the first three kinds the harmless cases and the harmful ones were answered right equally often (80 of 109 each).
+- **Read with care:** each file answered each task once, with sampling. Two files of the same model differ by 9 (gemma4 26b: 34 and 25) and by 2 (Inkling 2 Mini: 31 and 29), so a difference of two or three tasks between files is within what one run can show, and the 34 bar was missed or met by that much.
