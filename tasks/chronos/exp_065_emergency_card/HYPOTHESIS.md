@@ -335,3 +335,12 @@ The privacy check stops the run's answer files: in 19 places the models wrote an
 - **The second judging batch** marks the MacBook's answers together with the answers of the mini's best file on the same tasks, by the same judges at the same time, so that H3 does not compare marks from two batches.
 
 **The file of the six-task check (2026-11-29, before the MacBook's run).** The MacBook holds none of the files the kit reaches through Ollama, and no Ollama server runs there. By the rule above the check therefore uses the first file in the kit's order that is on both machines once it is copied there: Inkling 2 Mini IQ4_NL (ggml-org), the file the mini ran, checked by its sha256. The six tasks are unchanged. The MacBook's card will cover the files present there: Ling-3.2-air, Nanbeige4.3 33B and Inkling 2 Mini.
+
+**A deviation in the MacBook's run (recorded 2026-11-29, 17:47 CET, while the run was still going; no answer of it has been read and no judge started).**
+
+- The run's second pass was to give the 48 tasks to the two files that had not run them anywhere, with the filter `--only ling,nanbeige`. `kit/card65.py` keeps every file whose label contains one of the filter's words, and "ling" is inside "Inkling". So Inkling 2 Mini IQ4_NL also ran all 48 tasks on the MacBook, not six. The fault is in the run line written for Andrei, not in his start of it.
+- Source for now: row counts and progress lines read on the MacBook at 17:45 by a session there, no answer opened (the Inkling pass ran 10:32 to 11:26). It is confirmed by counts when the run folder is on the mini, and this note is corrected if the counts differ.
+- **The six-task check does not change.** It is the six ids fixed by position before the run (T1-01, T2-01, T3-01, T4-01, T5-01, T6-01), for the file fixed before the run. Its six answers come from the 48-task pass, not from a pass of their own; the file still answered each of them once on the MacBook. The check is judged and reported on those six alone.
+- **The other 42 answers of that file on the MacBook were not registered.** Fixed now, before any of them is read: they enter no bar (H1 to H4) and no card; the file's count on the 48 tasks stays the one from the mini's run, by the once-per-file rule. Whether they are judged at all is Andrei's choice, on cost. If they are, they are reported apart, named as unregistered: one file's second run of the tasks, on another machine.
+- The second judging batch is otherwise as written above.
+
