@@ -344,3 +344,24 @@ The privacy check stops the run's answer files: in 19 places the models wrote an
 - **The other 42 answers of that file on the MacBook were not registered.** Fixed now, before any of them is read: they enter no bar (H1 to H4) and no card; the file's count on the 48 tasks stays the one from the mini's run, by the once-per-file rule. Whether they are judged at all is Andrei's choice, on cost. If they are, they are reported apart, named as unregistered: one file's second run of the tasks, on another machine.
 - The second judging batch is otherwise as written above.
 
+**The MacBook's run ended (2026-11-29, 21:01 CET; read on the mini by code the same evening, no answer text opened, no judge started).** Run folder `runs/mbp-20261129T085545Z`, copied to the mini by Andrei; its 13 result files (ladder, properties, tasks and tool calls for each model, and the run's meta file) are fixed by `run-mbp-20261129T085545Z.sha256`. Three starts: Parts A and C at 09:55, Part B at 10:32, the six-task pass at 21:01, which wrote nothing new.
+
+| File | Usable context | Tokens a second at 8k | Tool calls | Task rows | No answer by code | Cut at the 8,192 cap | Hours for the tasks |
+|---|---|---|---|---|---|---|---|
+| Inkling 2 Mini IQ4_NL | 32k | 39.0 | 5 of 5 | 48 | 0 | 1 | 0.9 |
+| Ling-3.2-air | 32k | 62.2 | 4 of 5 | 48 | 27 | 27 | 2.1 |
+| Nanbeige4.3 33B | 16k | 16.9 | 5 of 5 | 48 | 0 | 37 | 7.5 |
+
+- **The deviation above is confirmed by these counts:** Inkling 2 Mini IQ4_NL has 48 task rows on the MacBook, all 48 ids, one each. What was fixed for them stands.
+- **No file is usable at 64k on the MacBook** by the ladder's rule (each of the three is not usable at 65,536). Ling-3.2-air's 131,072 was not measured: the kit skipped it on its memory estimate (138 GB against 137 GB).
+- **Ling-3.2-air** wrote nothing on 27 tasks: each time the cap of 8,192 tokens fell inside its reasoning. By type, answered of 8: 5, 3, 3, 2, 2, 6.
+- **Nanbeige4.3 33B's answer fields hold its reasoning.** The server did not separate reasoning from answer for this file (its properties say chat format "Content-only", reasoning format none; the kit's reasoning field is empty in all 48 rows). Counted by code: all 48 answer fields open with a reasoning marker; 19 have the closing marker, with 1,450 to 12,996 characters after it; 29 have no closing marker and are all among the 37 cut at the cap. So in 29 tasks the cap fell inside the reasoning, which for every other file the kit records as "no answer" and sends to no judge; for this file the same thing is recorded as an answer of about 33,000 characters.
+
+**What the counts already settle, whatever the judges say.**
+
+- H3 is not met: the best file that runs only on the MacBook, Ling-3.2-air, answered 21 tasks, so it cannot be right on five more than the 34 of the best file on the mini. The result reads "the larger machine buys context and speed".
+- H4's MacBook half is not met: no file is usable at 64k.
+- H1 on the MacBook then rests on Nanbeige4.3 33B alone: Ling-3.2-air answered 21 of the 46 needed, and Inkling 2 Mini's count on the tasks is the mini's 31.
+
+**Open before the second judging batch, Andrei's choice, to be recorded here before any judge reads an answer:** whether Nanbeige4.3 33B's fields go to the judges as recorded (48 answers, 1,511,922 characters, most of it reasoning), or by a rule applied by code (the text after the closing marker is the answer; a field without a closing marker is "no answer", as for the other files: 19 answers, 117,357 characters, 29 no answer). The first batch was 432 answers and 1.66 million characters. As recorded the second is 123 answers and 1.78 million characters; by the rule, 94 answers and 0.39 million.
+
