@@ -273,3 +273,15 @@ Counts by code, no judge yet:
 432 non-empty answers go to the judges in 48 packets. Two things the table shows without a judge. **H4 on the mini is met:** three files are usable at 32k (the production gemma file, Qwen3.6 35b, Qwen3.5 35b). **The 60-second rule decides close cases:** at 16k the two Inkling 2 Mini files reach the first word in 59.2 and 60.3 seconds, so one is usable at 16k and the other is not; the bar is applied as written.
 
 The run's answer files are not in this repository yet: the privacy check stops them on twelve e-mail addresses that the models wrote into their answers (placeholders and invented names on real-looking domains). What is published of them is Andrei's decision.
+
+## The judging of the mini's answers: how it is dispatched (2026-11-29, written before the first judge)
+
+Andrei, 2026-11-29: "73: judge now". The rules of marking are `kit/judging65.md`, frozen with the tasks. What follows is the dispatch, in `kit/judge65.py`, fixed here before any judge has seen an answer.
+
+- **What a judge reads.** Each of the 48 packets as plain text (the task, its key, the non-empty answers under blind ids), made by code from `judging/packets/` and read back against it; the run files were checked against their recorded hashes first (44 of 44). The judges' folder holds no map of blind ids and no run file.
+- **The sessions.** Each judge is 12 fresh cloud sessions (Claude Fable 5.2) of four packets, 32 to 39 answers each. Judge 1 reads four consecutive tasks with the answers in the order of their blind ids. Judge 2 reads one task from each quarter of the list, with the answers in the reverse order. No session is told the experiment's question, the bars, the model names or how many models there are, beyond what `kit/judging65.md` itself says.
+- **The brief** is the `BRIEF` text in `kit/judge65.py`: which files to read, the result's format, and nothing on how to mark except a pointer to `kit/judging65.md`.
+- **A pilot first:** one session of each judge. Their results are kept if they are whole; the other 22 follow.
+- **A faulty result is refused whole.** A result is saved only when it has every task of its group, every blind id exactly once, a class that is one of the three, and as many marks as the key has points. A refused group goes to a fresh session. A group with a saved result is never dispatched again, so there is never a choice between two valid results.
+- **The third judge** gets the answers on which judges 1 and 2 differ by the scorer's rule (the class, or right against not right), in fresh sessions with the same brief and without the first two judges' marks.
+- **Known limit:** the sessions run under the dispatcher's account on this machine and may carry its general workspace notes in their context. Whether they did is read from their transcripts and reported with the result.
