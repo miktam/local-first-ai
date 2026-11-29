@@ -11,7 +11,8 @@ The rules, written into the registration before this ran:
   2. The fallback named in Amendment 1: if in the first round more than a quarter of T's decisions (10 or more of 36)
      end at the token cap, the round stops there, the tuning model becomes T2 (qwen3.5:35b on Ollama), and the rounds
      start again from the first.
-  3. One check of the three arms: 24 hard jobs, 8 of each kind, from seed 6403 at the bias kept. Every arm right on
+  3. One check of the three arms: 24 hard jobs, 8 of each kind, from seed 6410 at the bias kept (not 6403, which is the first
+     round's seed: 6402 + 1). Every arm right on
      90 % or more: the bias is raised once by 1.0. Every arm right on 10 % or less: lowered once by 1.0.
 The result is <run>/tuning.json: every round, the model used, and the final bias for the freeze. A stop and a restart
 with the same --run continue where it stopped."""
@@ -96,7 +97,7 @@ def main():
         state["tuned_bias"] = kept["bias"]
         save()
         jobs = run / "check.json"
-        draw(6403, CHECK_JOBS, kept["bias"], jobs)
+        draw(6410, CHECK_JOBS, kept["bias"], jobs)
         rc = watch("check", jobs, "G,I,X")
         if rc:
             sys.exit(rc)
