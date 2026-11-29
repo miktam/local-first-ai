@@ -6,4 +6,4 @@ exp_062's Addendum B left one open result: on 40 independent hard watcher jobs I
 |---|---|
 | [HYPOTHESIS.md](HYPOTHESIS.md) | the registration, written before the writer, the kit and any job |
 
-Status: registered 2026-11-27, not run. Amendment 1 (2026-11-29) adds Qwen3.6 35b as a third arm, after [exp_065](../exp_065_emergency_card/)'s card for the mini; the hold is lifted and the writer is next.
+Status: registered 2026-11-27, not run. Amendment 1 (2026-11-29) adds Qwen3.6 35b as a third arm, after [exp_065](../exp_065_emergency_card/)'s card for the mini; the hold is lifted. The writer's procedure and templates, the kit, the smoke and the tuning are done (29 November): the bias for the test is 2.0. Next: the test is drawn from a fresh seed and frozen, then the run. No test job exists yet.

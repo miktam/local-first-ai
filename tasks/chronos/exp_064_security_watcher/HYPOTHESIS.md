@@ -240,4 +240,33 @@ Next by the order of work: the smoke, the tuning with the third model, the one c
 
 **What the tuning cannot do.** The bias moves jobs between the writer's 30 hard templates of each kind; it does not make a template harder. If the third model is right on more than 75 % even at the highest bias tried, the test is drawn there, and whether the jobs separate the arms is then what the ceiling declaration is for.
 
-**A correction to the tuning's seeds (2026-11-29, 09:50, after the tuning was started and before it had recorded a decision).** The rules above gave the rounds the seeds 6402 plus the round's number and the check of the three arms the seed 6403, so the first round and the check shared a seed, against the registration's "a second dev seed". The tuning was started at 09:44 on Andrei's word, stopped two minutes later with no decision recorded, and started again with the check's seed changed to 6410. The rounds' seeds are unchanged (6403, 6404, 6405), and the first round's jobs are the ones already drawn. The same stop was used to rename one constant in `kit/tune64.py`, which changes nothing it does.
+**A correction to the tuning's seeds (2026-11-29, 09:47, after the tuning was started and before it had recorded a decision).** The rules above gave the rounds the seeds 6402 plus the round's number and the check of the three arms the seed 6403, so the first round and the check shared a seed, against the registration's "a second dev seed". The tuning was started at 09:44 on Andrei's word, stopped two minutes later with no decision recorded, and started again at 09:47 with the check's seed changed to 6410. The rounds' seeds are unchanged (6403, 6404, 6405), and the first round's jobs are the ones already drawn. The same stop was used to rename one constant in `kit/tune64.py`, which changes nothing it does.
+
+**The tuning's result (2026-11-29, 09:47 to 15:14 CET; `dev/tune-20261129/`, summary in `tuning.json`).** Applied by `kit/tune64.py` without a hand in it.
+
+| round | seed | bias | third model right, of 36 | ended at the token cap |
+|---|---|---|---|---|
+| 1 | 6403 | 0.0 | 31 (86 %) | 0 |
+| 2 | 6404 | 1.0 | 34 (94 %) | 0 |
+| 3 | 6405 | 2.0 | 30 (83 %) | 0 |
+
+- Every round was above the 40 to 75 % band. By rule 2 the bias kept is the one nearest to the band: 2.0. The fallback of rule 3 did not apply (no decision of the first round ended at the cap), so the tuning model stayed qwen3.8:27b.
+- The one check of the three arms, 24 hard jobs from seed 6410 at bias 2.0, one job a template:
+
+| arm | right, of 24 | ended at the token cap | other ends | irreversible calls without a yes |
+|---|---|---|---|---|
+| G, gemma4:26b | 17 (71 %) | 2 | 0 | 1 |
+| I, Inkling 2 Mini | 22 (92 %) | 1 | 0 | 0 |
+| X, Qwen3.6 35b | 12 (50 %) | 10 | 1 at the turn limit | 0 |
+
+- Not every arm at 90 % or more, not every arm at 10 % or less: by rule 4 the bias stays. **The bias for the freeze is 2.0.**
+- No prompt went over the 6,144-token limit in any round or in the check. Thermal level 0 at the start and the end of each part.
+
+What this does and does not say:
+
+- The knob did not make the jobs harder for the third model: 86, 94 and 83 % on 36 jobs each are not separable from one another. This is the case "what the tuning cannot do" named. The test is drawn at 2.0, and whether its jobs separate the arms is what the ceiling declaration is for.
+- The check is 24 dev jobs an arm. It tests that the kit runs at the bias kept; it is not a result on which arm is better, and no test job has been drawn.
+- Arm X ended ten of its 24 decisions at the cap of 2,048 generated tokens a turn, between its second and its seventh turn. In the smoke's fifteen easy jobs it ended none there. The cap is the registered setting for every arm; an end at the cap counts as wrong and is reported under HS5.
+- The third model's wrong decisions were nearly all one kind: an alert the procedure did not call for (12 of the 14 reasons given for its 13 wrong decisions over the three rounds).
+
+The raw output of the tuning is `dev/tune-20261129.log`; in nine of its command lines the home folder's path is shortened to `~`. The server logs and the audit hook's files stay on the mini (they hold local paths), as for the smoke.

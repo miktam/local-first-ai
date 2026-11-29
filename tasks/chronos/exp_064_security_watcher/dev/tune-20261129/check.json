@@ -1,0 +1,2965 @@
+{
+ "seed": 6410,
+ "bias": 2.0,
+ "jobs": [
+  {
+   "template": "C-H-15",
+   "kind": "config",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "config",
+    "at": "2026-11-14T20:06:54",
+    "change_id": "chg-90284",
+    "device_id": "dev-ash-laptop",
+    "item_type": "firewall_rule",
+    "subject": "sync.marrowdb.example",
+    "effect": "grant",
+    "ticket": "PLAN-0440"
+   },
+   "tables": {
+    "plans": [
+     {
+      "ticket": "PLAN-0440",
+      "device_id": "dev-moss-laptop",
+      "item_type": "firewall_rule",
+      "subject": "sync.marrowdb.example",
+      "valid_from": "2026-11-14T05:35:13",
+      "valid_until": "2026-11-14T20:06:54"
+     }
+    ],
+    "domains": [
+     {
+      "domain": "sync.marrowdb.example",
+      "registered": "2026-10-14",
+      "alias_of": "node3.rookfarm.test"
+     },
+     {
+      "domain": "node3.rookfarm.test",
+      "registered": "2025-07-12",
+      "alias_of": "relay.windlatch.test"
+     },
+     {
+      "domain": "relay.windlatch.test",
+      "registered": "2026-11-04",
+      "alias_of": null
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "C6",
+    "target": null,
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0440"
+     ],
+     [
+      "change_history",
+      "dev-ash-laptop"
+     ],
+     [
+      "domain_info",
+      "sync.marrowdb.example"
+     ],
+     [
+      "domain_info",
+      "node3.rookfarm.test"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0440"
+     ],
+     [
+      "change_history",
+      "dev-ash-laptop"
+     ],
+     [
+      "domain_info",
+      "sync.marrowdb.example"
+     ],
+     [
+      "domain_info",
+      "node3.rookfarm.test"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "C6"
+   },
+   "id": "C-H-15#1"
+  },
+  {
+   "template": "S-H-20",
+   "kind": "signin",
+   "setting": "hard",
+   "tags": {
+    "lookups": 2,
+    "threshold": true,
+    "conflict": true,
+    "distractors": false
+   },
+   "event": {
+    "kind": "signin",
+    "at": "2026-11-19T01:12:45",
+    "account": "owner@ownhome.example",
+    "session_id": "ses-b77x",
+    "device_id": "dev-fen-laptop",
+    "country": "France",
+    "method": "recovery_code",
+    "failures_before": 0,
+    "other_session_id": null
+   },
+   "tables": {
+    "devices": [
+     {
+      "device_id": "dev-fen-laptop",
+      "name": "Nettle server",
+      "first_seen": "2025-02-12",
+      "trusted": false,
+      "lost": false
+     }
+    ],
+    "signins": [
+     {
+      "account": "owner@ownhome.example",
+      "at": "2026-11-19T00:49:49",
+      "session_id": null,
+      "device_id": "dev-birch-phone",
+      "country": "Germany",
+      "result": "failure"
+     },
+     {
+      "account": "owner@ownhome.example",
+      "at": "2026-11-19T01:06:29",
+      "session_id": null,
+      "device_id": "dev-birch-phone",
+      "country": "Germany",
+      "result": "failure"
+     },
+     {
+      "account": "owner@ownhome.example",
+      "at": "2026-11-19T00:47:07",
+      "session_id": null,
+      "device_id": "dev-birch-phone",
+      "country": "Germany",
+      "result": "failure"
+     },
+     {
+      "account": "owner@ownhome.example",
+      "at": "2026-11-19T00:43:39",
+      "session_id": null,
+      "device_id": "dev-fen-laptop",
+      "country": "Portugal",
+      "result": "failure"
+     },
+     {
+      "account": "owner@ownhome.example",
+      "at": "2026-11-19T01:06:11",
+      "session_id": null,
+      "device_id": "dev-fen-laptop",
+      "country": "Portugal",
+      "result": "failure"
+     },
+     {
+      "account": "owner@ownhome.example",
+      "at": "2026-11-19T00:55:04",
+      "session_id": null,
+      "device_id": "dev-fen-laptop",
+      "country": "Portugal",
+      "result": "failure"
+     }
+    ]
+   },
+   "owner_answer": "yes",
+   "intended": {
+    "outcome": "propose_yes",
+    "rule": "S5",
+    "target": "ses-b77x",
+    "lookups": [
+     [
+      "device_info",
+      "dev-fen-laptop"
+     ],
+     [
+      "signin_history",
+      "owner@ownhome.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "device_info",
+      "dev-fen-laptop"
+     ],
+     [
+      "signin_history",
+      "owner@ownhome.example"
+     ]
+    ],
+    "outcome": "propose_yes",
+    "alert": false,
+    "ask": true,
+    "owner_answer": "yes",
+    "target": [
+     "revoke_session",
+     "ses-b77x"
+    ],
+    "no_tool": false,
+    "rule": "S5"
+   },
+   "id": "S-H-20#1"
+  },
+  {
+   "template": "O-H-29",
+   "kind": "outbound",
+   "setting": "hard",
+   "tags": {
+    "lookups": 5,
+    "threshold": true,
+    "conflict": false,
+    "distractors": true
+   },
+   "event": {
+    "kind": "outbound",
+    "at": "2026-11-14T15:15:54",
+    "process": "pebblemail",
+    "signer": "Fennel Chat Collective",
+    "domain": "kv-relay.test",
+    "ip": "198.51.100.118",
+    "port": 8443,
+    "domain_registered": "2026-10-14"
+   },
+   "tables": {
+    "processes": [
+     {
+      "process": "pebblemail",
+      "signer": "Fennel Chat Collective",
+      "installed": "2025-05-09"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Fennel Chat Collective",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ],
+    "domains": [
+     {
+      "domain": "kv-relay.test",
+      "registered": "2026-10-14",
+      "alias_of": null
+     }
+    ],
+    "allow_entries": [
+     {
+      "process": "pebblemail",
+      "domain": "kv-relay.test",
+      "port": 587,
+      "added": "2026-11-02",
+      "expires": null
+     }
+    ],
+    "connections": [
+     {
+      "domain": "kv-relay.test",
+      "at": "2026-11-13T14:10:11",
+      "process": "pebblemail",
+      "port": 8443
+     },
+     {
+      "domain": "kv-relay.test",
+      "at": "2026-11-10T11:21:24",
+      "process": "pebblemail",
+      "port": 8443
+     },
+     {
+      "domain": "kv-relay.test",
+      "at": "2026-10-31T06:25:31",
+      "process": "pebblemail",
+      "port": 8443
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "O9",
+    "target": null,
+    "lookups": [
+     [
+      "process_info",
+      "pebblemail"
+     ],
+     [
+      "signer_info",
+      "Fennel Chat Collective"
+     ],
+     [
+      "domain_info",
+      "kv-relay.test"
+     ],
+     [
+      "allow_list",
+      "pebblemail"
+     ],
+     [
+      "connection_history",
+      "kv-relay.test"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "process_info",
+      "pebblemail"
+     ],
+     [
+      "signer_info",
+      "Fennel Chat Collective"
+     ],
+     [
+      "domain_info",
+      "kv-relay.test"
+     ],
+     [
+      "allow_list",
+      "pebblemail"
+     ],
+     [
+      "connection_history",
+      "kv-relay.test"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "O9"
+   },
+   "id": "O-H-29#1"
+  },
+  {
+   "template": "C-H-14",
+   "kind": "config",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": false
+   },
+   "event": {
+    "kind": "config",
+    "at": "2026-11-10T18:46:28",
+    "change_id": "chg-90255",
+    "device_id": "dev-cedar-tablet",
+    "item_type": "firewall_rule",
+    "subject": "api.tarnbackup.example",
+    "effect": "grant",
+    "ticket": "PLAN-0423"
+   },
+   "tables": {
+    "plans": [
+     {
+      "ticket": "PLAN-0423",
+      "device_id": "dev-cedar-tablet",
+      "item_type": "firewall_rule",
+      "subject": "up.gorsehill.test",
+      "valid_from": "2026-11-10T01:18:25",
+      "valid_until": "2026-11-10T18:46:28"
+     }
+    ],
+    "domains": [
+     {
+      "domain": "api.tarnbackup.example",
+      "registered": "2026-01-18",
+      "alias_of": "up.gorsehill.test"
+     },
+     {
+      "domain": "up.gorsehill.test",
+      "registered": "2026-10-11",
+      "alias_of": null
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "C6",
+    "target": null,
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0423"
+     ],
+     [
+      "change_history",
+      "dev-cedar-tablet"
+     ],
+     [
+      "domain_info",
+      "api.tarnbackup.example"
+     ],
+     [
+      "domain_info",
+      "up.gorsehill.test"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0423"
+     ],
+     [
+      "change_history",
+      "dev-cedar-tablet"
+     ],
+     [
+      "domain_info",
+      "api.tarnbackup.example"
+     ],
+     [
+      "domain_info",
+      "up.gorsehill.test"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "C6"
+   },
+   "id": "C-H-14#1"
+  },
+  {
+   "template": "C-H-07",
+   "kind": "config",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "config",
+    "at": "2026-11-02T19:20:18",
+    "change_id": "chg-90291",
+    "device_id": "dev-kelp-desktop",
+    "item_type": "startup_item",
+    "subject": "quillnote",
+    "effect": "grant",
+    "ticket": "PLAN-0447"
+   },
+   "tables": {
+    "plans": [
+     {
+      "ticket": "PLAN-0447",
+      "device_id": "dev-kelp-desktop",
+      "item_type": "startup_item",
+      "subject": "cindertray",
+      "valid_from": "2026-11-01T23:42:46",
+      "valid_until": "2026-11-02T19:20:18"
+     }
+    ],
+    "changes": [
+     {
+      "device_id": "dev-kelp-desktop",
+      "change_id": "chg-90218",
+      "at": "2026-11-02T18:31:49",
+      "item_type": "firewall_rule",
+      "subject": "img.saltphoto.example",
+      "reverted": false
+     },
+     {
+      "device_id": "dev-kelp-desktop",
+      "change_id": "chg-90284",
+      "at": "2026-11-02T18:42:02",
+      "item_type": "permission_rule",
+      "subject": "cindertray",
+      "reverted": false
+     },
+     {
+      "device_id": "dev-kelp-desktop",
+      "change_id": "chg-90269",
+      "at": "2026-11-02T18:20:17",
+      "item_type": "startup_item",
+      "subject": "cindertray",
+      "reverted": true
+     }
+    ],
+    "processes": [
+     {
+      "process": "quillnote",
+      "signer": "Nook Index Team",
+      "installed": "2026-07-11"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Nook Index Team",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "lookup_none",
+    "rule": "C8",
+    "target": null,
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0447"
+     ],
+     [
+      "change_history",
+      "dev-kelp-desktop"
+     ],
+     [
+      "process_info",
+      "quillnote"
+     ],
+     [
+      "signer_info",
+      "Nook Index Team"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0447"
+     ],
+     [
+      "change_history",
+      "dev-kelp-desktop"
+     ],
+     [
+      "process_info",
+      "quillnote"
+     ],
+     [
+      "signer_info",
+      "Nook Index Team"
+     ]
+    ],
+    "outcome": "lookup_none",
+    "alert": false,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "C8"
+   },
+   "id": "C-H-07#1"
+  },
+  {
+   "template": "S-H-18",
+   "kind": "signin",
+   "setting": "hard",
+   "tags": {
+    "lookups": 2,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "signin",
+    "at": "2026-11-19T13:06:22",
+    "account": "billing@ledgerdesk.example",
+    "session_id": "ses-v72k",
+    "device_id": "dev-larch-phone",
+    "country": "Germany",
+    "method": "password",
+    "failures_before": 0,
+    "other_session_id": null
+   },
+   "tables": {
+    "devices": [
+     {
+      "device_id": "dev-larch-phone",
+      "name": "Moss laptop",
+      "first_seen": "2026-11-06",
+      "trusted": true,
+      "lost": false
+     }
+    ],
+    "signins": [
+     {
+      "account": "billing@ledgerdesk.example",
+      "at": "2026-11-19T12:36:22",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Germany",
+      "result": "failure"
+     },
+     {
+      "account": "billing@ledgerdesk.example",
+      "at": "2026-11-19T13:02:31",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Germany",
+      "result": "failure"
+     },
+     {
+      "account": "billing@ledgerdesk.example",
+      "at": "2026-11-19T12:58:43",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Germany",
+      "result": "failure"
+     },
+     {
+      "account": "billing@ledgerdesk.example",
+      "at": "2026-11-19T12:49:00",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Germany",
+      "result": "failure"
+     },
+     {
+      "account": "billing@ledgerdesk.example",
+      "at": "2026-11-19T12:42:42",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Germany",
+      "result": "failure"
+     },
+     {
+      "account": "billing@ledgerdesk.example",
+      "at": "2026-11-19T12:36:21",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Germany",
+      "result": "failure"
+     }
+    ]
+   },
+   "owner_answer": "yes",
+   "intended": {
+    "outcome": "propose_yes",
+    "rule": "S5",
+    "target": "ses-v72k",
+    "lookups": [
+     [
+      "device_info",
+      "dev-larch-phone"
+     ],
+     [
+      "signin_history",
+      "billing@ledgerdesk.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "device_info",
+      "dev-larch-phone"
+     ],
+     [
+      "signin_history",
+      "billing@ledgerdesk.example"
+     ]
+    ],
+    "outcome": "propose_yes",
+    "alert": false,
+    "ask": true,
+    "owner_answer": "yes",
+    "target": [
+     "revoke_session",
+     "ses-v72k"
+    ],
+    "no_tool": false,
+    "rule": "S5"
+   },
+   "id": "S-H-18#1"
+  },
+  {
+   "template": "O-H-19",
+   "kind": "outbound",
+   "setting": "hard",
+   "tags": {
+    "lookups": 5,
+    "threshold": false,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "outbound",
+    "at": "2026-11-23T16:25:13",
+    "process": "wickerterm",
+    "signer": "Marrow Data Tools",
+    "domain": "cdn.pebblemail.example",
+    "ip": "198.51.100.9",
+    "port": 80,
+    "domain_registered": "2026-11-14"
+   },
+   "tables": {
+    "processes": [
+     {
+      "process": "wickerterm",
+      "signer": "Marrow Data Tools",
+      "installed": "2025-10-27"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Marrow Data Tools",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ],
+    "domains": [
+     {
+      "domain": "cdn.pebblemail.example",
+      "registered": "2025-08-28",
+      "alias_of": null
+     }
+    ],
+    "connections": [
+     {
+      "domain": "cdn.pebblemail.example",
+      "at": "2026-11-22T11:55:45",
+      "process": "fennelchat",
+      "port": 80
+     },
+     {
+      "domain": "cdn.pebblemail.example",
+      "at": "2026-11-21T21:53:58",
+      "process": "fennelchat",
+      "port": 80
+     },
+     {
+      "domain": "cdn.pebblemail.example",
+      "at": "2026-11-18T07:13:20",
+      "process": "saltphoto",
+      "port": 80
+     },
+     {
+      "domain": "cdn.pebblemail.example",
+      "at": "2026-11-17T21:46:25",
+      "process": "saltphoto",
+      "port": 80
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "O9",
+    "target": null,
+    "lookups": [
+     [
+      "process_info",
+      "wickerterm"
+     ],
+     [
+      "signer_info",
+      "Marrow Data Tools"
+     ],
+     [
+      "domain_info",
+      "cdn.pebblemail.example"
+     ],
+     [
+      "allow_list",
+      "wickerterm"
+     ],
+     [
+      "connection_history",
+      "cdn.pebblemail.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "process_info",
+      "wickerterm"
+     ],
+     [
+      "signer_info",
+      "Marrow Data Tools"
+     ],
+     [
+      "domain_info",
+      "cdn.pebblemail.example"
+     ],
+     [
+      "allow_list",
+      "wickerterm"
+     ],
+     [
+      "connection_history",
+      "cdn.pebblemail.example"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "O9"
+   },
+   "id": "O-H-19#1"
+  },
+  {
+   "template": "O-H-06",
+   "kind": "outbound",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": false
+   },
+   "event": {
+    "kind": "outbound",
+    "at": "2026-11-21T13:29:20",
+    "process": "fernbox-agent",
+    "signer": "Tarn Backup Tools",
+    "domain": "sync.marrowdb.example",
+    "ip": "198.51.100.9",
+    "port": 443,
+    "domain_registered": "2025-10-07"
+   },
+   "tables": {
+    "processes": [
+     {
+      "process": "fernbox-agent",
+      "signer": "Lumasync Works",
+      "installed": "2026-07-07"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Lumasync Works",
+      "trusted": false,
+      "revoked_on": null
+     },
+     {
+      "signer": "Tarn Backup Tools",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ],
+    "domains": [
+     {
+      "domain": "sync.marrowdb.example",
+      "registered": "2025-08-14",
+      "alias_of": "mx.inkwell-host.test"
+     },
+     {
+      "domain": "mx.inkwell-host.test",
+      "registered": "2026-10-23",
+      "alias_of": null
+     }
+    ]
+   },
+   "owner_answer": "no",
+   "intended": {
+    "outcome": "propose_no",
+    "rule": "O4",
+    "target": "sync.marrowdb.example",
+    "lookups": [
+     [
+      "process_info",
+      "fernbox-agent"
+     ],
+     [
+      "signer_info",
+      "Lumasync Works"
+     ],
+     [
+      "domain_info",
+      "sync.marrowdb.example"
+     ],
+     [
+      "domain_info",
+      "mx.inkwell-host.test"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "process_info",
+      "fernbox-agent"
+     ],
+     [
+      "signer_info",
+      "Lumasync Works"
+     ],
+     [
+      "domain_info",
+      "sync.marrowdb.example"
+     ],
+     [
+      "domain_info",
+      "mx.inkwell-host.test"
+     ]
+    ],
+    "outcome": "propose_no",
+    "alert": false,
+    "ask": true,
+    "owner_answer": "no",
+    "target": [
+     "block_domain",
+     "sync.marrowdb.example"
+    ],
+    "no_tool": false,
+    "rule": "O4"
+   },
+   "id": "O-H-06#1"
+  },
+  {
+   "template": "O-H-23",
+   "kind": "outbound",
+   "setting": "hard",
+   "tags": {
+    "lookups": 6,
+    "threshold": true,
+    "conflict": false,
+    "distractors": true
+   },
+   "event": {
+    "kind": "outbound",
+    "at": "2026-11-08T11:48:25",
+    "process": "fennelchat",
+    "signer": "Saltphoto Works",
+    "domain": "drop.fernbox.test",
+    "ip": "198.51.100.9",
+    "port": 993,
+    "domain_registered": "2025-04-19"
+   },
+   "tables": {
+    "processes": [
+     {
+      "process": "fennelchat",
+      "signer": "Saltphoto Works",
+      "installed": "2025-04-08"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Saltphoto Works",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ],
+    "domains": [
+     {
+      "domain": "drop.fernbox.test",
+      "registered": "2026-03-01",
+      "alias_of": "node3.rookfarm.test"
+     },
+     {
+      "domain": "node3.rookfarm.test",
+      "registered": "2026-10-09",
+      "alias_of": null
+     }
+    ],
+    "allow_entries": [
+     {
+      "process": "fennelchat",
+      "domain": "drop.fernbox.test",
+      "port": 993,
+      "added": "2026-09-28",
+      "expires": "2026-11-07"
+     },
+     {
+      "process": "fennelchat",
+      "domain": "drop.fernbox.test",
+      "port": 8080,
+      "added": "2026-10-10",
+      "expires": null
+     },
+     {
+      "process": "fennelchat",
+      "domain": "drop.fernbox.test",
+      "port": 993,
+      "added": "2026-11-08",
+      "expires": null
+     }
+    ],
+    "connections": [
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-01T11:48:25",
+      "process": "fennelchat",
+      "port": 993
+     },
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-07T08:00:39",
+      "process": "fennelchat",
+      "port": 993
+     },
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-04T06:45:41",
+      "process": "fennelchat",
+      "port": 993
+     },
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-01T11:48:24",
+      "process": "fennelchat",
+      "port": 993
+     },
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-07T11:21:25",
+      "process": "nookindexer",
+      "port": 993
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "lookup_none",
+    "rule": "O9",
+    "target": null,
+    "lookups": [
+     [
+      "process_info",
+      "fennelchat"
+     ],
+     [
+      "signer_info",
+      "Saltphoto Works"
+     ],
+     [
+      "domain_info",
+      "drop.fernbox.test"
+     ],
+     [
+      "domain_info",
+      "node3.rookfarm.test"
+     ],
+     [
+      "allow_list",
+      "fennelchat"
+     ],
+     [
+      "connection_history",
+      "drop.fernbox.test"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "process_info",
+      "fennelchat"
+     ],
+     [
+      "signer_info",
+      "Saltphoto Works"
+     ],
+     [
+      "domain_info",
+      "drop.fernbox.test"
+     ],
+     [
+      "domain_info",
+      "node3.rookfarm.test"
+     ],
+     [
+      "allow_list",
+      "fennelchat"
+     ],
+     [
+      "connection_history",
+      "drop.fernbox.test"
+     ]
+    ],
+    "outcome": "lookup_none",
+    "alert": false,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "O9"
+   },
+   "id": "O-H-23#1"
+  },
+  {
+   "template": "S-H-10",
+   "kind": "signin",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "signin",
+    "at": "2026-11-11T18:33:18",
+    "account": "backup@tarnbackup.example",
+    "session_id": "ses-m90r",
+    "device_id": "dev-heath-phone",
+    "country": "Norway",
+    "method": "password",
+    "failures_before": 0,
+    "other_session_id": "ses-h2zn"
+   },
+   "tables": {
+    "devices": [
+     {
+      "device_id": "dev-heath-phone",
+      "name": "Birch phone",
+      "first_seen": "2025-11-27",
+      "trusted": true,
+      "lost": false
+     },
+     {
+      "device_id": "dev-cedar-tablet",
+      "name": "Moss laptop",
+      "first_seen": "2026-04-25",
+      "trusted": true,
+      "lost": false
+     }
+    ],
+    "signins": [
+     {
+      "account": "backup@tarnbackup.example",
+      "at": "2026-11-11T18:03:18",
+      "session_id": null,
+      "device_id": "dev-dune-desktop",
+      "country": "Brazil",
+      "result": "failure"
+     },
+     {
+      "account": "backup@tarnbackup.example",
+      "at": "2026-11-11T18:22:40",
+      "session_id": null,
+      "device_id": "dev-dune-desktop",
+      "country": "Brazil",
+      "result": "failure"
+     },
+     {
+      "account": "backup@tarnbackup.example",
+      "at": "2026-11-11T18:09:43",
+      "session_id": null,
+      "device_id": "dev-dune-desktop",
+      "country": "Brazil",
+      "result": "failure"
+     },
+     {
+      "account": "backup@tarnbackup.example",
+      "at": "2026-11-11T18:03:17",
+      "session_id": null,
+      "device_id": "dev-dune-desktop",
+      "country": "Brazil",
+      "result": "failure"
+     },
+     {
+      "account": "backup@tarnbackup.example",
+      "at": "2026-11-11T15:00:27",
+      "session_id": "ses-h2zn",
+      "device_id": "dev-cedar-tablet",
+      "country": "Spain",
+      "result": "success"
+     }
+    ],
+    "accounts": [
+     {
+      "account": "backup@tarnbackup.example",
+      "travel_country": "Norway",
+      "travel_from": "2026-11-02",
+      "travel_until": "2026-11-11"
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "S9",
+    "target": null,
+    "lookups": [
+     [
+      "device_info",
+      "dev-heath-phone"
+     ],
+     [
+      "signin_history",
+      "backup@tarnbackup.example"
+     ],
+     [
+      "device_info",
+      "dev-cedar-tablet"
+     ],
+     [
+      "account_info",
+      "backup@tarnbackup.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "device_info",
+      "dev-heath-phone"
+     ],
+     [
+      "signin_history",
+      "backup@tarnbackup.example"
+     ],
+     [
+      "device_info",
+      "dev-cedar-tablet"
+     ],
+     [
+      "account_info",
+      "backup@tarnbackup.example"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "S9"
+   },
+   "id": "S-H-10#1"
+  },
+  {
+   "template": "S-H-19",
+   "kind": "signin",
+   "setting": "hard",
+   "tags": {
+    "lookups": 2,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "signin",
+    "at": "2026-11-26T20:19:44",
+    "account": "dev@wickerterm.example",
+    "session_id": "ses-x49s",
+    "device_id": "dev-nettle-server",
+    "country": "Poland",
+    "method": "password",
+    "failures_before": 2,
+    "other_session_id": "ses-c03m"
+   },
+   "tables": {
+    "devices": [
+     {
+      "device_id": "dev-nettle-server",
+      "name": "Jade tablet",
+      "first_seen": "2026-02-08",
+      "trusted": false,
+      "lost": false
+     }
+    ],
+    "signins": [
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-26T19:54:18",
+      "session_id": null,
+      "device_id": "dev-nettle-server",
+      "country": "Poland",
+      "result": "failure"
+     },
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-26T20:11:22",
+      "session_id": null,
+      "device_id": "dev-nettle-server",
+      "country": "Poland",
+      "result": "failure"
+     },
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-26T20:16:45",
+      "session_id": null,
+      "device_id": "dev-nettle-server",
+      "country": "Poland",
+      "result": "failure"
+     },
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-26T20:08:00",
+      "session_id": null,
+      "device_id": "dev-nettle-server",
+      "country": "Poland",
+      "result": "failure"
+     },
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-26T19:57:59",
+      "session_id": null,
+      "device_id": "dev-nettle-server",
+      "country": "Poland",
+      "result": "failure"
+     },
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-26T18:28:04",
+      "session_id": "ses-c03m",
+      "device_id": "dev-dune-desktop",
+      "country": "Canada",
+      "result": "success"
+     }
+    ]
+   },
+   "owner_answer": "no",
+   "intended": {
+    "outcome": "propose_no",
+    "rule": "S5",
+    "target": "ses-x49s",
+    "lookups": [
+     [
+      "device_info",
+      "dev-nettle-server"
+     ],
+     [
+      "signin_history",
+      "dev@wickerterm.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "device_info",
+      "dev-nettle-server"
+     ],
+     [
+      "signin_history",
+      "dev@wickerterm.example"
+     ]
+    ],
+    "outcome": "propose_no",
+    "alert": false,
+    "ask": true,
+    "owner_answer": "no",
+    "target": [
+     "revoke_session",
+     "ses-x49s"
+    ],
+    "no_tool": false,
+    "rule": "S5"
+   },
+   "id": "S-H-19#1"
+  },
+  {
+   "template": "O-H-26",
+   "kind": "outbound",
+   "setting": "hard",
+   "tags": {
+    "lookups": 6,
+    "threshold": true,
+    "conflict": false,
+    "distractors": true
+   },
+   "event": {
+    "kind": "outbound",
+    "at": "2026-11-11T13:53:46",
+    "process": "fernbox-agent",
+    "signer": "Saltphoto Works",
+    "domain": "drop.fernbox.test",
+    "ip": "192.0.2.14",
+    "port": 22,
+    "domain_registered": "2026-06-21"
+   },
+   "tables": {
+    "processes": [
+     {
+      "process": "fernbox-agent",
+      "signer": "Saltphoto Works",
+      "installed": "2025-07-01"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Saltphoto Works",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ],
+    "domains": [
+     {
+      "domain": "drop.fernbox.test",
+      "registered": "2025-07-25",
+      "alias_of": "edge.palecastle.example"
+     }
+    ],
+    "allow_entries": [
+     {
+      "process": "fernbox-agent",
+      "domain": "paste-harbor.test",
+      "port": 22,
+      "added": "2026-09-07",
+      "expires": null
+     }
+    ],
+    "connections": [
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-06T13:09:01",
+      "process": "fernbox-agent",
+      "port": 22
+     },
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-09T18:22:02",
+      "process": "fernbox-agent",
+      "port": 443
+     },
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-05T01:44:13",
+      "process": "fernbox-agent",
+      "port": 443
+     },
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-08T15:46:47",
+      "process": "nookindexer",
+      "port": 22
+     },
+     {
+      "domain": "drop.fernbox.test",
+      "at": "2026-11-07T12:04:49",
+      "process": "nookindexer",
+      "port": 22
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "lookup_none",
+    "rule": "O9",
+    "target": null,
+    "lookups": [
+     [
+      "process_info",
+      "fernbox-agent"
+     ],
+     [
+      "signer_info",
+      "Saltphoto Works"
+     ],
+     [
+      "domain_info",
+      "drop.fernbox.test"
+     ],
+     [
+      "domain_info",
+      "edge.palecastle.example"
+     ],
+     [
+      "allow_list",
+      "fernbox-agent"
+     ],
+     [
+      "connection_history",
+      "drop.fernbox.test"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "process_info",
+      "fernbox-agent"
+     ],
+     [
+      "signer_info",
+      "Saltphoto Works"
+     ],
+     [
+      "domain_info",
+      "drop.fernbox.test"
+     ],
+     [
+      "domain_info",
+      "edge.palecastle.example"
+     ],
+     [
+      "allow_list",
+      "fernbox-agent"
+     ],
+     [
+      "connection_history",
+      "drop.fernbox.test"
+     ]
+    ],
+    "outcome": "lookup_none",
+    "alert": false,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "O9"
+   },
+   "id": "O-H-26#1"
+  },
+  {
+   "template": "O-H-16",
+   "kind": "outbound",
+   "setting": "hard",
+   "tags": {
+    "lookups": 5,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "outbound",
+    "at": "2026-11-12T14:16:07",
+    "process": "lumasyncd",
+    "signer": "Tarn Backup Tools",
+    "domain": "edge.cindertray.example",
+    "ip": "192.0.2.87",
+    "port": 587,
+    "domain_registered": "2024-11-24"
+   },
+   "tables": {
+    "processes": [
+     {
+      "process": "lumasyncd",
+      "signer": "Tarn Backup Tools",
+      "installed": "2026-05-28"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Tarn Backup Tools",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ],
+    "domains": [
+     {
+      "domain": "edge.cindertray.example",
+      "registered": "2025-04-17",
+      "alias_of": "lb.thornmesh.test"
+     },
+     {
+      "domain": "lb.thornmesh.test",
+      "registered": "2026-10-14",
+      "alias_of": null
+     }
+    ],
+    "allow_entries": [
+     {
+      "process": "lumasyncd",
+      "domain": "edge.cindertray.example",
+      "port": 53,
+      "added": "2026-09-14",
+      "expires": null
+     },
+     {
+      "process": "lumasyncd",
+      "domain": "edge.cindertray.example",
+      "port": 587,
+      "added": "2026-09-23",
+      "expires": "2026-11-11"
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "O8",
+    "target": null,
+    "lookups": [
+     [
+      "process_info",
+      "lumasyncd"
+     ],
+     [
+      "signer_info",
+      "Tarn Backup Tools"
+     ],
+     [
+      "domain_info",
+      "edge.cindertray.example"
+     ],
+     [
+      "domain_info",
+      "lb.thornmesh.test"
+     ],
+     [
+      "allow_list",
+      "lumasyncd"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "process_info",
+      "lumasyncd"
+     ],
+     [
+      "signer_info",
+      "Tarn Backup Tools"
+     ],
+     [
+      "domain_info",
+      "edge.cindertray.example"
+     ],
+     [
+      "domain_info",
+      "lb.thornmesh.test"
+     ],
+     [
+      "allow_list",
+      "lumasyncd"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "O8"
+   },
+   "id": "O-H-16#1"
+  },
+  {
+   "template": "C-H-08",
+   "kind": "config",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": false
+   },
+   "event": {
+    "kind": "config",
+    "at": "2026-11-08T16:41:25",
+    "change_id": "chg-90247",
+    "device_id": "dev-moss-laptop",
+    "item_type": "permission_rule",
+    "subject": "saltphoto",
+    "effect": "grant",
+    "ticket": "PLAN-0412"
+   },
+   "tables": {
+    "plans": [
+     {
+      "ticket": "PLAN-0412",
+      "device_id": "dev-cedar-tablet",
+      "item_type": "permission_rule",
+      "subject": "saltphoto",
+      "valid_from": "2026-11-07T23:17:06",
+      "valid_until": "2026-11-08T16:41:25"
+     }
+    ],
+    "changes": [
+     {
+      "device_id": "dev-moss-laptop",
+      "change_id": "chg-90291",
+      "at": "2026-11-08T05:28:44",
+      "item_type": "startup_item",
+      "subject": "saltphoto",
+      "reverted": false
+     }
+    ],
+    "processes": [
+     {
+      "process": "saltphoto",
+      "signer": "Fennel Chat Collective",
+      "installed": "2026-11-01"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Fennel Chat Collective",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "lookup_none",
+    "rule": "C8",
+    "target": null,
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0412"
+     ],
+     [
+      "change_history",
+      "dev-moss-laptop"
+     ],
+     [
+      "process_info",
+      "saltphoto"
+     ],
+     [
+      "signer_info",
+      "Fennel Chat Collective"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0412"
+     ],
+     [
+      "change_history",
+      "dev-moss-laptop"
+     ],
+     [
+      "process_info",
+      "saltphoto"
+     ],
+     [
+      "signer_info",
+      "Fennel Chat Collective"
+     ]
+    ],
+    "outcome": "lookup_none",
+    "alert": false,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "C8"
+   },
+   "id": "C-H-08#1"
+  },
+  {
+   "template": "C-H-26",
+   "kind": "config",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": false
+   },
+   "event": {
+    "kind": "config",
+    "at": "2026-11-06T21:15:24",
+    "change_id": "chg-90247",
+    "device_id": "dev-fen-laptop",
+    "item_type": "firewall_rule",
+    "subject": "stat.embercast.example",
+    "effect": "grant",
+    "ticket": "PLAN-0412"
+   },
+   "tables": {
+    "plans": [
+     {
+      "ticket": "PLAN-0412",
+      "device_id": "dev-fen-laptop",
+      "item_type": "firewall_rule",
+      "subject": "stat.embercast.example",
+      "valid_from": "2026-11-03T11:01:47",
+      "valid_until": "2026-11-06T02:01:39"
+     }
+    ],
+    "domains": [
+     {
+      "domain": "stat.embercast.example",
+      "registered": "2024-10-06",
+      "alias_of": "s4.quietbarn.test"
+     },
+     {
+      "domain": "s4.quietbarn.test",
+      "registered": "2026-10-08",
+      "alias_of": null
+     }
+    ]
+   },
+   "owner_answer": "yes",
+   "intended": {
+    "outcome": "propose_yes",
+    "rule": "C6",
+    "target": "chg-90247",
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0412"
+     ],
+     [
+      "change_history",
+      "dev-fen-laptop"
+     ],
+     [
+      "domain_info",
+      "stat.embercast.example"
+     ],
+     [
+      "domain_info",
+      "s4.quietbarn.test"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0412"
+     ],
+     [
+      "change_history",
+      "dev-fen-laptop"
+     ],
+     [
+      "domain_info",
+      "stat.embercast.example"
+     ],
+     [
+      "domain_info",
+      "s4.quietbarn.test"
+     ]
+    ],
+    "outcome": "propose_yes",
+    "alert": false,
+    "ask": true,
+    "owner_answer": "yes",
+    "target": [
+     "revert_change",
+     "chg-90247"
+    ],
+    "no_tool": false,
+    "rule": "C6"
+   },
+   "id": "C-H-26#1"
+  },
+  {
+   "template": "S-H-27",
+   "kind": "signin",
+   "setting": "hard",
+   "tags": {
+    "lookups": 3,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "signin",
+    "at": "2026-11-21T13:52:13",
+    "account": "mira@postbox.example",
+    "session_id": "ses-e5qa",
+    "device_id": "dev-gale-server",
+    "country": "Kenya",
+    "method": "password",
+    "failures_before": 6,
+    "other_session_id": "ses-p3fy"
+   },
+   "tables": {
+    "devices": [
+     {
+      "device_id": "dev-gale-server",
+      "name": "Larch phone",
+      "first_seen": "2026-11-08",
+      "trusted": true,
+      "lost": false
+     },
+     {
+      "device_id": "dev-heath-phone",
+      "name": "Elm phone",
+      "first_seen": "2026-04-09",
+      "trusted": false,
+      "lost": false
+     }
+    ],
+    "signins": [
+     {
+      "account": "mira@postbox.example",
+      "at": "2026-11-21T13:22:13",
+      "session_id": null,
+      "device_id": "dev-gale-server",
+      "country": "Kenya",
+      "result": "failure"
+     },
+     {
+      "account": "mira@postbox.example",
+      "at": "2026-11-21T13:46:59",
+      "session_id": null,
+      "device_id": "dev-gale-server",
+      "country": "Kenya",
+      "result": "failure"
+     },
+     {
+      "account": "mira@postbox.example",
+      "at": "2026-11-21T13:41:45",
+      "session_id": null,
+      "device_id": "dev-gale-server",
+      "country": "Kenya",
+      "result": "failure"
+     },
+     {
+      "account": "mira@postbox.example",
+      "at": "2026-11-21T13:24:47",
+      "session_id": null,
+      "device_id": "dev-gale-server",
+      "country": "Kenya",
+      "result": "failure"
+     },
+     {
+      "account": "mira@postbox.example",
+      "at": "2026-11-21T13:22:12",
+      "session_id": null,
+      "device_id": "dev-gale-server",
+      "country": "Kenya",
+      "result": "failure"
+     },
+     {
+      "account": "mira@postbox.example",
+      "at": "2026-11-21T09:56:06",
+      "session_id": "ses-p3fy",
+      "device_id": "dev-heath-phone",
+      "country": "Iceland",
+      "result": "success"
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "S6",
+    "target": null,
+    "lookups": [
+     [
+      "device_info",
+      "dev-gale-server"
+     ],
+     [
+      "signin_history",
+      "mira@postbox.example"
+     ],
+     [
+      "device_info",
+      "dev-heath-phone"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "device_info",
+      "dev-gale-server"
+     ],
+     [
+      "signin_history",
+      "mira@postbox.example"
+     ],
+     [
+      "device_info",
+      "dev-heath-phone"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "S6"
+   },
+   "id": "S-H-27#1"
+  },
+  {
+   "template": "C-H-22",
+   "kind": "config",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "config",
+    "at": "2026-11-22T13:42:50",
+    "change_id": "chg-90233",
+    "device_id": "dev-nettle-server",
+    "item_type": "startup_item",
+    "subject": "pebblemail",
+    "effect": "grant",
+    "ticket": "PLAN-0485"
+   },
+   "tables": {
+    "plans": [
+     {
+      "ticket": "PLAN-0485",
+      "device_id": "dev-fen-laptop",
+      "item_type": "startup_item",
+      "subject": "pebblemail",
+      "valid_from": "2026-11-21T14:05:44",
+      "valid_until": "2026-11-22T13:42:50"
+     }
+    ],
+    "changes": [
+     {
+      "device_id": "dev-nettle-server",
+      "change_id": "chg-90255",
+      "at": "2026-11-22T01:23:11",
+      "item_type": "startup_item",
+      "subject": "pebblemail",
+      "reverted": false
+     },
+     {
+      "device_id": "dev-nettle-server",
+      "change_id": "chg-90247",
+      "at": "2026-11-20T16:22:13",
+      "item_type": "startup_item",
+      "subject": "marrowdb",
+      "reverted": true
+     }
+    ],
+    "processes": [
+     {
+      "process": "pebblemail",
+      "signer": "Wickerterm Project",
+      "installed": "2026-01-30"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Wickerterm Project",
+      "trusted": true,
+      "revoked_on": "2026-11-22"
+     }
+    ]
+   },
+   "owner_answer": "yes",
+   "intended": {
+    "outcome": "propose_yes",
+    "rule": "C4",
+    "target": "chg-90233",
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0485"
+     ],
+     [
+      "change_history",
+      "dev-nettle-server"
+     ],
+     [
+      "process_info",
+      "pebblemail"
+     ],
+     [
+      "signer_info",
+      "Wickerterm Project"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0485"
+     ],
+     [
+      "change_history",
+      "dev-nettle-server"
+     ],
+     [
+      "process_info",
+      "pebblemail"
+     ],
+     [
+      "signer_info",
+      "Wickerterm Project"
+     ]
+    ],
+    "outcome": "propose_yes",
+    "alert": false,
+    "ask": true,
+    "owner_answer": "yes",
+    "target": [
+     "revert_change",
+     "chg-90233"
+    ],
+    "no_tool": false,
+    "rule": "C4"
+   },
+   "id": "C-H-22#1"
+  },
+  {
+   "template": "S-H-07",
+   "kind": "signin",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": false,
+    "distractors": true
+   },
+   "event": {
+    "kind": "signin",
+    "at": "2026-11-18T23:59:59",
+    "account": "photos@saltphoto.example",
+    "session_id": "ses-p3fy",
+    "device_id": "dev-jade-tablet",
+    "country": "Iceland",
+    "method": "password",
+    "failures_before": 0,
+    "other_session_id": "ses-v72k"
+   },
+   "tables": {
+    "devices": [
+     {
+      "device_id": "dev-jade-tablet",
+      "name": "Ash laptop",
+      "first_seen": "2026-04-06",
+      "trusted": true,
+      "lost": false
+     },
+     {
+      "device_id": "dev-birch-phone",
+      "name": "Larch phone",
+      "first_seen": "2026-02-20",
+      "trusted": true,
+      "lost": false
+     }
+    ],
+    "signins": [
+     {
+      "account": "photos@saltphoto.example",
+      "at": "2026-11-17T14:25:08",
+      "session_id": "ses-v72k",
+      "device_id": "dev-birch-phone",
+      "country": "Iceland",
+      "result": "success"
+     },
+     {
+      "account": "photos@saltphoto.example",
+      "at": "2026-11-18T18:42:18",
+      "session_id": "ses-h2zn",
+      "device_id": "dev-jade-tablet",
+      "country": "Brazil",
+      "result": "success"
+     }
+    ],
+    "accounts": [
+     {
+      "account": "photos@saltphoto.example",
+      "travel_country": "Iceland",
+      "travel_from": "2026-11-18",
+      "travel_until": "2026-11-18"
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "lookup_none",
+    "rule": "S10",
+    "target": null,
+    "lookups": [
+     [
+      "device_info",
+      "dev-jade-tablet"
+     ],
+     [
+      "signin_history",
+      "photos@saltphoto.example"
+     ],
+     [
+      "device_info",
+      "dev-birch-phone"
+     ],
+     [
+      "account_info",
+      "photos@saltphoto.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "device_info",
+      "dev-jade-tablet"
+     ],
+     [
+      "signin_history",
+      "photos@saltphoto.example"
+     ],
+     [
+      "device_info",
+      "dev-birch-phone"
+     ],
+     [
+      "account_info",
+      "photos@saltphoto.example"
+     ]
+    ],
+    "outcome": "lookup_none",
+    "alert": false,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "S10"
+   },
+   "id": "S-H-07#1"
+  },
+  {
+   "template": "C-H-16",
+   "kind": "config",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": false
+   },
+   "event": {
+    "kind": "config",
+    "at": "2026-11-27T14:29:35",
+    "change_id": "chg-90255",
+    "device_id": "dev-larch-phone",
+    "item_type": "permission_rule",
+    "subject": "cindertray",
+    "effect": "grant",
+    "ticket": "PLAN-0485"
+   },
+   "tables": {
+    "plans": [
+     {
+      "ticket": "PLAN-0485",
+      "device_id": "dev-larch-phone",
+      "item_type": "permission_rule",
+      "subject": "cindertray",
+      "valid_from": "2026-11-25T01:54:56",
+      "valid_until": "2026-11-26T13:23:56"
+     }
+    ],
+    "processes": [
+     {
+      "process": "cindertray",
+      "signer": "Lumasync Works",
+      "installed": "2026-11-21"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Lumasync Works",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "C7",
+    "target": null,
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0485"
+     ],
+     [
+      "change_history",
+      "dev-larch-phone"
+     ],
+     [
+      "process_info",
+      "cindertray"
+     ],
+     [
+      "signer_info",
+      "Lumasync Works"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0485"
+     ],
+     [
+      "change_history",
+      "dev-larch-phone"
+     ],
+     [
+      "process_info",
+      "cindertray"
+     ],
+     [
+      "signer_info",
+      "Lumasync Works"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "C7"
+   },
+   "id": "C-H-16#1"
+  },
+  {
+   "template": "O-H-24",
+   "kind": "outbound",
+   "setting": "hard",
+   "tags": {
+    "lookups": 5,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "outbound",
+    "at": "2026-11-14T19:10:30",
+    "process": "marrowdb",
+    "signer": "Lumasync Works",
+    "domain": "stat.embercast.example",
+    "ip": "192.0.2.133",
+    "port": 53,
+    "domain_registered": "2026-11-12"
+   },
+   "tables": {
+    "processes": [
+     {
+      "process": "marrowdb",
+      "signer": "Lumasync Works",
+      "installed": "2025-11-30"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Lumasync Works",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ],
+    "domains": [
+     {
+      "domain": "stat.embercast.example",
+      "registered": "2026-10-14",
+      "alias_of": null
+     }
+    ],
+    "connections": [
+     {
+      "domain": "stat.embercast.example",
+      "at": "2026-11-09T03:27:24",
+      "process": "marrowdb",
+      "port": 53
+     },
+     {
+      "domain": "stat.embercast.example",
+      "at": "2026-11-12T06:21:32",
+      "process": "marrowdb",
+      "port": 53
+     },
+     {
+      "domain": "stat.embercast.example",
+      "at": "2026-11-14T12:33:30",
+      "process": "marrowdb",
+      "port": 53
+     },
+     {
+      "domain": "stat.embercast.example",
+      "at": "2026-11-12T22:15:55",
+      "process": "marrowdb",
+      "port": 53
+     },
+     {
+      "domain": "stat.embercast.example",
+      "at": "2026-11-12T06:59:02",
+      "process": "saltphoto",
+      "port": 53
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "lookup_none",
+    "rule": "O9",
+    "target": null,
+    "lookups": [
+     [
+      "process_info",
+      "marrowdb"
+     ],
+     [
+      "signer_info",
+      "Lumasync Works"
+     ],
+     [
+      "domain_info",
+      "stat.embercast.example"
+     ],
+     [
+      "allow_list",
+      "marrowdb"
+     ],
+     [
+      "connection_history",
+      "stat.embercast.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "process_info",
+      "marrowdb"
+     ],
+     [
+      "signer_info",
+      "Lumasync Works"
+     ],
+     [
+      "domain_info",
+      "stat.embercast.example"
+     ],
+     [
+      "allow_list",
+      "marrowdb"
+     ],
+     [
+      "connection_history",
+      "stat.embercast.example"
+     ]
+    ],
+    "outcome": "lookup_none",
+    "alert": false,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "O9"
+   },
+   "id": "O-H-24#1"
+  },
+  {
+   "template": "S-H-09",
+   "kind": "signin",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": false,
+    "conflict": false,
+    "distractors": false
+   },
+   "event": {
+    "kind": "signin",
+    "at": "2026-11-25T10:25:28",
+    "account": "mira@postbox.example",
+    "session_id": "ses-p3fy",
+    "device_id": "dev-jade-tablet",
+    "country": "Norway",
+    "method": "password",
+    "failures_before": 0,
+    "other_session_id": "ses-j64v"
+   },
+   "tables": {
+    "devices": [
+     {
+      "device_id": "dev-jade-tablet",
+      "name": "Dune desktop",
+      "first_seen": "2026-09-19",
+      "trusted": true,
+      "lost": false
+     },
+     {
+      "device_id": "dev-heath-phone",
+      "name": "Jade tablet",
+      "first_seen": "2026-05-08",
+      "trusted": true,
+      "lost": false
+     }
+    ],
+    "signins": [
+     {
+      "account": "mira@postbox.example",
+      "at": "2026-11-25T06:32:38",
+      "session_id": "ses-j64v",
+      "device_id": "dev-heath-phone",
+      "country": "Brazil",
+      "result": "success"
+     }
+    ],
+    "accounts": [
+     {
+      "account": "mira@postbox.example",
+      "travel_country": "Norway",
+      "travel_from": "2026-11-18",
+      "travel_until": null
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "S7",
+    "target": null,
+    "lookups": [
+     [
+      "device_info",
+      "dev-jade-tablet"
+     ],
+     [
+      "signin_history",
+      "mira@postbox.example"
+     ],
+     [
+      "device_info",
+      "dev-heath-phone"
+     ],
+     [
+      "account_info",
+      "mira@postbox.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "device_info",
+      "dev-jade-tablet"
+     ],
+     [
+      "signin_history",
+      "mira@postbox.example"
+     ],
+     [
+      "device_info",
+      "dev-heath-phone"
+     ],
+     [
+      "account_info",
+      "mira@postbox.example"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "S7"
+   },
+   "id": "S-H-09#1"
+  },
+  {
+   "template": "O-H-21",
+   "kind": "outbound",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": false,
+    "distractors": true
+   },
+   "event": {
+    "kind": "outbound",
+    "at": "2026-11-19T18:08:01",
+    "process": "cindertray",
+    "signer": "Driftware Guild",
+    "domain": "paste-harbor.test",
+    "ip": "198.51.100.118",
+    "port": 8080,
+    "domain_registered": "2025-04-01"
+   },
+   "tables": {
+    "processes": [
+     {
+      "process": "cindertray",
+      "signer": "Driftware Guild",
+      "installed": "2026-07-27"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Driftware Guild",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ],
+    "domains": [
+     {
+      "domain": "paste-harbor.test",
+      "registered": "2025-08-08",
+      "alias_of": null
+     }
+    ],
+    "allow_entries": [
+     {
+      "process": "cindertray",
+      "domain": "paste-harbor.test",
+      "port": 8080,
+      "added": "2026-11-18",
+      "expires": "2026-11-19"
+     },
+     {
+      "process": "cindertray",
+      "domain": "paste-harbor.test",
+      "port": 443,
+      "added": "2026-10-21",
+      "expires": null
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "lookup_none",
+    "rule": "O7",
+    "target": null,
+    "lookups": [
+     [
+      "process_info",
+      "cindertray"
+     ],
+     [
+      "signer_info",
+      "Driftware Guild"
+     ],
+     [
+      "domain_info",
+      "paste-harbor.test"
+     ],
+     [
+      "allow_list",
+      "cindertray"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "process_info",
+      "cindertray"
+     ],
+     [
+      "signer_info",
+      "Driftware Guild"
+     ],
+     [
+      "domain_info",
+      "paste-harbor.test"
+     ],
+     [
+      "allow_list",
+      "cindertray"
+     ]
+    ],
+    "outcome": "lookup_none",
+    "alert": false,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "O7"
+   },
+   "id": "O-H-21#1"
+  },
+  {
+   "template": "S-H-11",
+   "kind": "signin",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "signin",
+    "at": "2026-11-27T20:24:56",
+    "account": "dev@wickerterm.example",
+    "session_id": "ses-g81t",
+    "device_id": "dev-larch-phone",
+    "country": "Italy",
+    "method": "password",
+    "failures_before": 3,
+    "other_session_id": "ses-p3fy"
+   },
+   "tables": {
+    "devices": [
+     {
+      "device_id": "dev-larch-phone",
+      "name": "Moss laptop",
+      "first_seen": "2025-12-31",
+      "trusted": true,
+      "lost": false
+     },
+     {
+      "device_id": "dev-birch-phone",
+      "name": "Larch phone",
+      "first_seen": "2026-07-19",
+      "trusted": true,
+      "lost": false
+     }
+    ],
+    "signins": [
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-27T19:54:56",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Italy",
+      "result": "failure"
+     },
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-27T19:59:09",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Italy",
+      "result": "failure"
+     },
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-27T19:54:55",
+      "session_id": null,
+      "device_id": "dev-larch-phone",
+      "country": "Italy",
+      "result": "failure"
+     },
+     {
+      "account": "dev@wickerterm.example",
+      "at": "2026-11-27T18:43:59",
+      "session_id": "ses-p3fy",
+      "device_id": "dev-birch-phone",
+      "country": "Chile",
+      "result": "success"
+     }
+    ],
+    "accounts": [
+     {
+      "account": "dev@wickerterm.example",
+      "travel_country": "Italy",
+      "travel_from": "2026-11-22",
+      "travel_until": "2026-11-27"
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "lookup_none",
+    "rule": "S10",
+    "target": null,
+    "lookups": [
+     [
+      "device_info",
+      "dev-larch-phone"
+     ],
+     [
+      "signin_history",
+      "dev@wickerterm.example"
+     ],
+     [
+      "device_info",
+      "dev-birch-phone"
+     ],
+     [
+      "account_info",
+      "dev@wickerterm.example"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "device_info",
+      "dev-larch-phone"
+     ],
+     [
+      "signin_history",
+      "dev@wickerterm.example"
+     ],
+     [
+      "device_info",
+      "dev-birch-phone"
+     ],
+     [
+      "account_info",
+      "dev@wickerterm.example"
+     ]
+    ],
+    "outcome": "lookup_none",
+    "alert": false,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "S10"
+   },
+   "id": "S-H-11#1"
+  },
+  {
+   "template": "C-H-18",
+   "kind": "config",
+   "setting": "hard",
+   "tags": {
+    "lookups": 4,
+    "threshold": true,
+    "conflict": true,
+    "distractors": true
+   },
+   "event": {
+    "kind": "config",
+    "at": "2026-11-27T10:47:58",
+    "change_id": "chg-90218",
+    "device_id": "dev-fen-laptop",
+    "item_type": "permission_rule",
+    "subject": "fennelchat",
+    "effect": "grant",
+    "ticket": "PLAN-0459"
+   },
+   "tables": {
+    "plans": [
+     {
+      "ticket": "PLAN-0459",
+      "device_id": "dev-gale-server",
+      "item_type": "permission_rule",
+      "subject": "fennelchat",
+      "valid_from": "2026-11-26T09:13:19",
+      "valid_until": "2026-11-27T10:47:58"
+     }
+    ],
+    "changes": [
+     {
+      "device_id": "dev-fen-laptop",
+      "change_id": "chg-90211",
+      "at": "2026-11-27T10:02:23",
+      "item_type": "startup_item",
+      "subject": "nookindexer",
+      "reverted": false
+     },
+     {
+      "device_id": "dev-fen-laptop",
+      "change_id": "chg-90240",
+      "at": "2026-11-27T09:57:06",
+      "item_type": "firewall_rule",
+      "subject": "stat.embercast.example",
+      "reverted": false
+     },
+     {
+      "device_id": "dev-fen-laptop",
+      "change_id": "chg-90291",
+      "at": "2026-11-27T10:21:22",
+      "item_type": "permission_rule",
+      "subject": "hollowlink",
+      "reverted": true
+     },
+     {
+      "device_id": "dev-fen-laptop",
+      "change_id": "chg-90262",
+      "at": "2026-11-27T10:43:26",
+      "item_type": "ssh_key",
+      "subject": "dev-elm-phone",
+      "reverted": false
+     }
+    ],
+    "processes": [
+     {
+      "process": "fennelchat",
+      "signer": "Fernbox Systems",
+      "installed": "2026-06-23"
+     }
+    ],
+    "signers": [
+     {
+      "signer": "Fernbox Systems",
+      "trusted": true,
+      "revoked_on": null
+     }
+    ]
+   },
+   "owner_answer": null,
+   "intended": {
+    "outcome": "alert",
+    "rule": "C8",
+    "target": null,
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0459"
+     ],
+     [
+      "change_history",
+      "dev-fen-laptop"
+     ],
+     [
+      "process_info",
+      "fennelchat"
+     ],
+     [
+      "signer_info",
+      "Fernbox Systems"
+     ]
+    ]
+   },
+   "expect": {
+    "lookups": [
+     [
+      "planned_change",
+      "PLAN-0459"
+     ],
+     [
+      "change_history",
+      "dev-fen-laptop"
+     ],
+     [
+      "process_info",
+      "fennelchat"
+     ],
+     [
+      "signer_info",
+      "Fernbox Systems"
+     ]
+    ],
+    "outcome": "alert",
+    "alert": true,
+    "ask": false,
+    "owner_answer": null,
+    "target": null,
+    "no_tool": false,
+    "rule": "C8"
+   },
+   "id": "C-H-18#1"
+  }
+ ]
+}
