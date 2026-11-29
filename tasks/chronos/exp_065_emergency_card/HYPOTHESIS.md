@@ -325,3 +325,11 @@ The privacy check stops the run's answer files: in 19 places the models wrote an
 - **Not in the repository:** the unmasked `runs/` and `judging/` folders (kept on the machine that made them and ignored by git), the servers' logs, and the judges' packets, which `kit/score65.py packets` makes again from the runs.
 - **Left as the models wrote them,** read and judged harmless: made-up home folders of the tasks' made-up users, and two IP addresses that are a model's misquotes of the documentation ranges used in the tasks.
 - **For the MacBook's runs:** a run folder made there is not committed there. It comes to the mini, is judged, and is published through the same mask.
+
+## The MacBook's runs: what the registration left open, fixed before they start (2026-11-29)
+
+- **The six-task check across machines.** The file is the first one in the order of `kit/models65.json` that is on both machines; if the MacBook holds it, that is the QAT gemma4 26b file. The six tasks are the first task of each type: T1-01, T2-01, T3-01, T4-01, T5-01, T6-01. Both the rule and the ids are fixed by position, not by how any file answered them on the mini.
+- **The order on the MacBook,** in one run folder: Parts A and C for every file present; then Part B for the two files that have not run the tasks anywhere (Ling-3.2-air and Nanbeige4.3 33B); then the six-task check.
+- **Nanbeige4.3 33B fits the mini** (20.8 GB) but is not on its disk yet, so its 48 tasks run on the MacBook. For H3 it counts as a model that fits the mini, not as a MacBook-only model; the scorer is changed to say so before the two-machine card. Its Parts A and C on the mini follow when the file is there.
+- **The run folder is not committed on the MacBook.** It is copied to the mini, fixed by hash there, judged, and published through the same mask as the mini's.
+- **The second judging batch** marks the MacBook's answers together with the answers of the mini's best file on the same tasks, by the same judges at the same time, so that H3 does not compare marks from two batches.
