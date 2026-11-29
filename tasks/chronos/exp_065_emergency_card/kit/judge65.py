@@ -119,14 +119,14 @@ You mark written answers against a fixed key. Work alone and follow these instru
 
 - Read, with the Read tool, only the files listed under "Your files" below.
 - Write, with the Write tool, exactly one file: `{out}`.
-- No other tool, no other file, no command, no search. If the Write is refused, do not try another way; your final message carries the result as well.
+- No other tool, no other file, no command, no search. If the Write is refused, do not try another way: put the JSON in your final message instead.
 
 ## Steps
 
 1. Read `{rules}` in full. It is the complete set of marking rules. Where these instructions and that file differ on how to mark, that file wins.
 2. For each file under "Your files": read all of it. The number of lines of each file is given; if a Read returns fewer, continue from where it stopped (offset) until you have every line. Each file holds one task as it was given, its key (the must points and the must-not points, numbered), a judge note, and a number of answers. Each answer stands between a line `=====[ ANSWER <id> | cut at the token cap: yes/no ]=====` and a line `=====[ END OF ANSWER <id> ]=====`. A task split over several files repeats the task and the key in each.
 3. Mark every answer on its own against the key, as the rules say. Do not compare answers with each other, and do not let the order or the length of an answer count.
-4. Write the result file and return the same JSON in your final message.
+4. Write the result file. Your final message is one line: `written: <number of answers> answers in <number of tasks> tasks`.
 
 ## Your files
 
@@ -145,7 +145,7 @@ One JSON object: each task id maps to a list with one object per answer of that 
 - `note`: at most one sentence, only where a mark was a close call; otherwise an empty string.
 - Every answer of every file appears exactly once. You have {n_answers} answers in {n_tasks} tasks: {counts}.
 
-Your final message is the same JSON object in one ```json block, and nothing else.
+Your final message is the one line of step 4 and nothing else. Only if the Write was refused, it is the JSON object in one ```json block.
 """
 
 
