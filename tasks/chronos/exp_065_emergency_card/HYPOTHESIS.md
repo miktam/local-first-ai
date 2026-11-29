@@ -252,7 +252,7 @@ At 06:34 on 2026-11-28, nine and a half hours into the mini run, five models had
 
 ## The mini run ended (2026-11-28 22:41); its files are fixed by hash before any judge
 
-The run on the mini ended on 2026-11-28 at 22:41, 25 hours 38 minutes after its start, with one stop and resume (the cut above). Eleven files ran; Nanbeige4.3 33B and Ling-3.2-air are not on the mini. `run-mini-20261127T200336Z.sha256` lists the sha256 of every file of the run folder except the servers' logs (44 files), written on 2026-11-29 before any answer was read or judged, so the answers the judges see can be checked against it.
+The run on the mini ended on 2026-11-28 at 22:41, 25 hours 38 minutes after its start, with one stop and resume (the cut above). Eleven files ran; Nanbeige4.3 33B and Ling-3.2-air are not on the mini. `run-mini-20261127T200336Z.sha256` lists the sha256 of every file of the run folder except the servers' logs (44 files), written on 2026-11-29 before any judge and before any answer was read (the privacy check's report showed the dispatcher short excerpts around the addresses it flagged, nothing else), so the answers the judges see can be checked against it.
 
 Counts by code, no judge yet:
 
