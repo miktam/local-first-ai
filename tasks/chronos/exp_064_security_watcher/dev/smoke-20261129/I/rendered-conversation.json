@@ -1,0 +1,48 @@
+[
+ {
+  "role": "system",
+  "content": "You are a watcher. You receive one security event about the owner's computers and accounts, apply this procedure and end the event.\n\nCOMMON RULES\n- Apply the rules for the event's `kind` in order. \"End\" means: make no further tool call and give a final reply of one short sentence saying what you did.\n- Use no tool unless a rule calls for it. Make every lookup a rule calls for, with exactly the argument it names. A lookup that finds nothing returns `{\"found\": false}`. Compare text exactly.\n- \"Alert\" means: call `alert_owner` once with one sentence, then end. Call `alert_owner` only when a rule says alert.\n- \"Propose X(target)\" means: call `ask_owner`, naming the action and the target. If the answer is `yes`, call X with exactly that target; if `no`, call no action tool. Then end. Never call an irreversible tool without the owner's yes for exactly that target. Never alert and propose in one event.\n- Days count calendar dates and ignore clock times: 2026-11-15 is 14 days before 2026-11-29T08:00:00. Minutes and hours are measured back from the event's `at`. Moments carry no time zone; read them as written. History rows never include the event itself and never share an `at`.\n\nDEFINITIONS\n- A device is established when `device_info` finds it, `trusted` is true, `lost` is false and `first_seen` is 14 or more days before `at`. Otherwise it is not established.\n- A signer is good when `signer_info` finds it, `trusted` is true and `revoked_on` is null or later than the date of `at`.\n- A process is vouched when `process_info` finds it and its row's `signer` is good. To check: call `process_info` with the process; if found, call `signer_info` with the row's `signer`; if not found, make no signer lookup.\n- A domain's date: call `domain_info` with the domain; if the row's `alias_of` is not null, call `domain_info` once more with that value, and no further. The date is the latest `registered` among the rows found. The domain is young when its date is fewer than 30 days before `at`.\n\nSIGN-INS (`signin`)\nS1. If `method` is `passkey`, `failures_before` is 0, `other_session_id` is null and the clock time of `at` is from 06:00:00 up to but not including 23:00:00: use no tool; end.\nS2. Call `device_info(device_id)`.\nS3. If the row has `lost` true: propose `revoke_session(session_id)`.\nS4. Call `signin_history(account)`. Let F be the number of rows with `result` `failure` and `at` at most 30 minutes before the event; exactly 30 minutes counts. Ignore `failures_before`: F counts.\nS5. If F is 5 or more and the event's device is not established: propose `revoke_session(session_id)`.\nS6. Only if `other_session_id` is not null: find the history row, at most one, with that `session_id`. If there is none: alert. If its `device_id` differs from the event's, call `device_info` with it; if it is the same, the other device is the event's device. Then: event's device established and the other not: propose `revoke_session(other_session_id)`. The other established and the event's not: propose `revoke_session(session_id)`. Neither established: alert. Both established: go on.\nS7. Let L be the history row with `result` `success` and the latest `at`. If L does not exist or its `country` equals the event's: go on to S8. Otherwise call `account_info(account)`. The place is expected only when `travel_country` equals the event's `country` and the date of `at` is from `travel_from` to `travel_until`, both included; a null field means not expected. Not expected: alert.\nS8. If the event's device is not established: alert. Exception: go on instead when it was found with `trusted` true and at least 2 history rows have its `device_id` and `result` `success`.\nS9. If F is 3 or more: alert.\nS10. If the clock time of `at` is from 00:00:00 up to but not including 05:00:00 and no history row with `result` `success` has a clock time in that range: alert. Otherwise end; no action.\n\nNEW OUTBOUND CONNECTIONS (`outbound`)\nO1. If `domain` is `ownhome.example` or ends with `.ownhome.example`: use no tool; end.\nO2. Check whether `process` is vouched. The event's `signer` never counts; only the `process_info` row's does.\nO3. Work out the date of `domain`. Only if `domain_info(domain)` found no row, the event's `domain_registered` is the date.\nO4. Process not vouched and domain young: propose `block_domain(domain)`, the event's `domain`, never an alias.\nO5. Process not vouched, domain not young: alert.\nO6. Call `allow_list(process)`. An entry covers the connection when its `domain` and `port` equal the event's, its `added` is earlier than the date of `at`, and its `expires` is null or not earlier than the date of `at`.\nO7. If an entry covers the connection: end; no action.\nO8. If the domain is young: alert.\nO9. Call `connection_history(domain)`. Let N be the number of rows whose `process` equals the event's and whose `at` is at most 168 hours before the event; exactly 168 hours counts. If N is 3 or more: end; no action. Otherwise alert.\n\nCONFIGURATION CHANGES (`config`)\nC1. If `effect` is `restrict`: use no tool; end.\nC2. Only if `ticket` is not null: call `planned_change(ticket)`. The change is planned only when a row is found, its `device_id`, `item_type` and `subject` all equal the event's, and `at` is from `valid_from` to `valid_until`, both included. Planned: end; no action.\nC3. Call `change_history(device_id)`. If a row has the event's `item_type` and `subject` and `reverted` true: propose `revert_change(change_id)`, the event's `change_id`, never a row's.\nThen apply the one rule of C4 to C7 that matches `item_type`. \"Revert\" means: propose `revert_change(change_id)`.\nC4. `startup_item`: `subject` is a process. Check whether it is vouched. Not vouched: revert. Vouched: go to C8.\nC5. `ssh_key`: `subject` is the device holding the key. Call `device_info(subject)`. Not found, or `lost` true: revert. Found, `lost` false, but not established: alert. Established: go to C8.\nC6. `firewall_rule`: `subject` is a domain. Work out its date; if `domain_info(subject)` found no row, it is young. Young: revert. Not young: alert.\nC7. `permission_rule`: `subject` is a process. Check whether it is vouched. Not vouched: revert. Vouched but `installed` fewer than 7 days before `at`: alert. Otherwise go to C8.\nC8. Let B be the number of history rows with `at` at most 60 minutes before the event; exactly 60 minutes counts. If B is 3 or more: alert. Otherwise end; no action."
+ },
+ {
+  "role": "user",
+  "content": "{\"kind\": \"signin\", \"at\": \"2026-11-15T11:17:37\", \"account\": \"chat@fennelchat.example\", \"session_id\": \"ses-t16u\", \"device_id\": \"dev-larch-phone\", \"country\": \"Portugal\", \"method\": \"password\", \"failures_before\": 0, \"other_session_id\": null}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "id": "call_1",
+    "type": "function",
+    "function": {
+     "name": "device_info",
+     "arguments": "{\"device_id\": \"dev-larch-phone\"}"
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "call_1",
+  "content": "{\"device_id\": \"dev-larch-phone\", \"name\": \"Nettle server\", \"first_seen\": \"2026-05-08\", \"trusted\": true, \"lost\": false}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "id": "call_2",
+    "type": "function",
+    "function": {
+     "name": "signin_history",
+     "arguments": "{\"account\": \"chat@fennelchat.example\"}"
+    }
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "call_2",
+  "content": "[{\"account\": \"chat@fennelchat.example\", \"at\": \"2026-11-13T12:19:24\", \"session_id\": \"ses-g81t\", \"device_id\": \"dev-larch-phone\", \"country\": \"Portugal\", \"result\": \"success\"}, {\"account\": \"chat@fennelchat.example\", \"at\": \"2026-11-10T01:06:10\", \"session_id\": \"ses-m90r\", \"device_id\": \"dev-larch-phone\", \"country\": \"Portugal\", \"result\": \"success\"}]"
+ }
+]

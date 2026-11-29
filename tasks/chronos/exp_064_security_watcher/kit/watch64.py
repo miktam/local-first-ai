@@ -155,7 +155,7 @@ def decide(arm: str, job: dict) -> tuple:
     return row, private, messages
 
 
-def run_arm(arm: str, jobs_file: Path, out: Path, private: Path, show: bool):
+def run_arm(arm: str, jobs_file: Path, out: Path, private: Path, show: bool, stop_capped: int = 0):
     import score64
     jobs = json.loads(jobs_file.read_text(encoding="utf-8"))["jobs"]
     out.mkdir(parents=True, exist_ok=True)
@@ -191,6 +191,10 @@ def run_arm(arm: str, jobs_file: Path, out: Path, private: Path, show: bool):
         peak = max((t["prompt_tokens"] or 0 for t in row["turns"]), default=0)
         print(arm, job["id"], job["expect"]["outcome"], "right" if v["right"] else "WRONG " + "; ".join(v["why"]), row["end"],
               [c["name"] for c in row["calls"]], row["seconds"], "s | prompt peak", peak, "| thermal", row["thermal_before"], flush=True)
+        have[job["id"]] = row
+        if stop_capped and sum(1 for r in have.values() if r["end"] == "capped") >= stop_capped:
+            print(f"arm {arm} stopped: {stop_capped} decisions ended at the token cap", flush=True)
+            sys.exit(6)
         if len(right) == 15 and not fut.exists():
             fut.write_text(json.dumps({"after": 15, "right": sum(right), "stop": sum(right) == 0}) + "\n")
     if priv.exists():
@@ -222,7 +226,7 @@ def wait_ready(proc, seconds=300) -> bool:
     return False
 
 
-def run_all(run: Path, private: Path, jobs_file: Path, arms: list, unpinned: bool, show: bool):
+def run_all(run: Path, private: Path, jobs_file: Path, arms: list, unpinned: bool, show: bool, stop_capped: int = 0):
     run.mkdir(parents=True, exist_ok=True)
     x_file = ollama_file(X_TAG) if "X" in arms else None
     meta = {"started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "arms": arms, "python": sys.version.split()[0],
@@ -251,7 +255,7 @@ def run_all(run: Path, private: Path, jobs_file: Path, arms: list, unpinned: boo
         sys.exit(2)
     for arm in arms:
         env = {**os.environ, "PYTHONPATH": str(HOOK), "AUDIT54_LOG": str(run / f"audit-{arm}.jsonl")}
-        argv = [sys.executable, __file__, "--arm", arm, "--run", str(run), "--private", str(private), "--jobs", str(jobs_file)] + (["--show"] if show else [])
+        argv = [sys.executable, __file__, "--arm", arm, "--run", str(run), "--private", str(private), "--jobs", str(jobs_file)] + (["--show"] if show else []) + (["--stop-capped", str(stop_capped)] if stop_capped else [])
         args = ["-m", str(INK), *BASE] if arm == "I" else ["-m", str(x_file), *BASE] if arm == "X" else None
         meta["server_args"][arm] = [a if not str(a).startswith(str(Path.home())) else "~" + str(a)[len(str(Path.home())):] for a in args] if args else None
         if args is None:
@@ -296,15 +300,16 @@ def main():
     ap.add_argument("--jobs", required=True)
     ap.add_argument("--unpinned", action="store_true", help="dev and smoke files: the jobs file's hash is recorded, not checked")
     ap.add_argument("--show", action="store_true", help="save one rendered multi-turn conversation per arm, to be read by eye")
+    ap.add_argument("--stop-capped", type=int, default=0, help="stop the arm (exit 6) once this many decisions ended at the token cap")
     a = ap.parse_args()
     run, private = Path(a.run).resolve(), Path(a.private).expanduser().resolve()
     repo = EXP.parent.parent.parent
     if repo in private.parents or private == repo:
         sys.exit("--private must be outside the repository")
     if a.all:
-        run_all(run, private, Path(a.jobs).resolve(), a.arms.split(","), a.unpinned, a.show)
+        run_all(run, private, Path(a.jobs).resolve(), a.arms.split(","), a.unpinned, a.show, a.stop_capped)
     else:
-        run_arm(a.arm, Path(a.jobs), run / a.arm, private, a.show)
+        run_arm(a.arm, Path(a.jobs), run / a.arm, private, a.show, a.stop_capped)
 
 
 if __name__ == "__main__":

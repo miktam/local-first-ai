@@ -199,11 +199,18 @@ def score(t: dict) -> float:
 
 def allot(tpls: list, total: int, bias: float, rng: random.Random) -> dict:
     """How many jobs each template gets: one each, the rest by weight, at most MAX_PER_TEMPLATE."""
-    assert len(tpls) <= total <= len(tpls) * MAX_PER_TEMPLATE, (len(tpls), total)
+    assert total <= len(tpls) * MAX_PER_TEMPLATE, (len(tpls), total)
     s = [score(t) for t in tpls]
     mean = sum(s) / len(s)
     sd = math.sqrt(sum((x - mean) ** 2 for x in s) / len(s)) or 1.0
     w = {t["id"]: math.exp(bias * (x - mean) / sd) for t, x in zip(tpls, s)}
+    if total < len(tpls):       # a small draw for the tuning: that many templates, one job each, by the same weights
+        n, left = {}, [t["id"] for t in tpls]
+        for _ in range(total):
+            pick = rng.choices(left, weights=[w[i] for i in left])[0]
+            left.remove(pick)
+            n[pick] = 1
+        return n
     n = {t["id"]: 1 for t in tpls}
     for _ in range(total - len(tpls)):
         open_ = [i for i in n if n[i] < MAX_PER_TEMPLATE]
@@ -217,6 +224,8 @@ def draw(design: dict, seed: int, hard: int, easy: int, bias: float) -> list:
     jobs = []
     for kind in KINDS:
         for setting, total in (("hard", hard), ("easy", easy)):
+            if not total:
+                continue
             tpls = [t for t in templates() if t["kind"] == kind and t["setting"] == setting]
             for tid, count in allot(tpls, total, bias if setting == "hard" else 0.0, rng).items():
                 t = next(x for x in tpls if x["id"] == tid)

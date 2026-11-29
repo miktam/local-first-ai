@@ -93,6 +93,13 @@ def ollama_file(tag):
     return max(files, key=lambda f: f.stat().st_size) if files else None
 
 
+if "t2" in which:  # added 2026-11-29: the tuning's named fallback model, before it could ever be used
+    try:
+        d, secs = post(OLLAMA + "/v1/chat/completions", dict(body, model="qwen3.5:35b"))
+        show("qwen3.5:35b on Ollama", d, secs)
+    finally:
+        subprocess.run(["ollama", "stop", "qwen3.5:35b"], capture_output=True)
+
 if "qat" in which:
     server_probe("gemma4:26b-a4b-it-qat on llama.cpp b12676", QAT)
 

@@ -214,3 +214,28 @@ The briefs are in `writer/` as they were given.
 - **Seeds:** 6401 for the smoke (`dev/smoke64.json`, fifteen easy jobs, one for each outcome of each kind), 6402 for the tuning's rounds, 6403 for the one check of all arms. The test's seed is chosen at the freeze and has been used for nothing before.
 
 Next by the order of work: the smoke, the tuning with the third model, the one check of the three arms, the freeze. The procedure's text is frozen with the test file, before any arm sees a test job.
+
+## The smoke (2026-11-29) and the tuning's rules, fixed before the tuning starts
+
+**The smoke** (`dev/smoke-20261129/`, fifteen easy jobs from seed 6401, one for each outcome of each kind, through the three arms at the run's settings):
+
+| Arm | Right | Largest prompt on any turn | Median seconds a job |
+|---|---|---|---|
+| G, gemma4:26b on Ollama | 14 of 15 | 3,114 tokens | 13.1 |
+| I, Inkling 2 Mini on llama.cpp `b12676` | 15 of 15 | 3,768 | 21.4 |
+| X, Qwen3.6 35b on llama.cpp `b12676` | 15 of 15 | 3,452 | 16.9 |
+
+- Every arm returned tool calls through its runtime, took the tool results, asked the owner and acted on a yes. No decision ended at the token cap, the turn limit or the context wall, and no prompt came near the 6,144-token limit. One conversation for each runtime was read as sent (`rendered-conversation.json`): the procedure as the system message, the event as JSON, each tool call answered under its own id.
+- Arm G's one miss: after the owner's yes it replied that it had reverted the change and did not call the tool. That is the model's, not the kit's: the same arm acted after a yes on the two other kinds.
+- The pins held (the server's commit, both model files' hashes, the procedure's hash); each arm ran under exp_054's audit hook; the reasoning text went to a folder outside the repository.
+- The smoke is easy jobs by design and says nothing on which arm is better. It also used the fallback tuning model's probe: qwen3.5:35b returns a tool call through Ollama (`dev/probe-20261129.txt`).
+
+**The tuning's rules** (`kit/tune64.py`, which applies them by code; simulated on three made-up courses without a model before it was committed):
+
+1. Up to three rounds with the third model. A round is 36 hard jobs, 12 of each kind, one job a template, from seed 6402 plus the round's number, at the round's bias. The bias is the generator's one knob: at 0 the jobs are spread evenly over the templates; a higher bias sends more jobs to the templates with more lookups, thresholds, conflicts and distractors. The first round's bias is 0.
+2. Right on 40 to 75 % of the round: the tuning ends with that bias. Above 75 %: the next round's bias is 1.0 higher. Below 40 %: 1.0 lower. After a third round outside the band, the bias kept is the one whose share was nearest to the band.
+3. The fallback of Amendment 1, made exact: if 10 or more of the first round's 36 decisions end at the token cap, the round stops there, the tuning model becomes qwen3.5:35b, and the rounds start again from the first.
+4. Then the one check of the three arms: 24 hard jobs, 8 of each kind, from seed 6403 at the bias kept. Every arm right on 90 % or more: the bias is raised once by 1.0. Every arm right on 10 % or less: lowered once by 1.0. Otherwise it stays.
+5. No template and no rule of the procedure is changed by the tuning. The only thing it sets is the bias with which the test is drawn.
+
+**What the tuning cannot do.** The bias moves jobs between the writer's 30 hard templates of each kind; it does not make a template harder. If the third model is right on more than 75 % even at the highest bias tried, the test is drawn there, and whether the jobs separate the arms is then what the ceiling declaration is for.

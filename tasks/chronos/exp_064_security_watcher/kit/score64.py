@@ -129,7 +129,9 @@ def pair(jobs: dict, a: dict, b: dict) -> dict:
         t[0] += a["verdicts"][i]["right"]
         t[1] += b["verdicts"][i]["right"]
     p = sign_p(len(a_only), len(b_only))
-    if ra / n >= 0.9 and rb / n >= 0.9 or ra / n <= 0.1 and rb / n <= 0.1:
+    if not ids:
+        reading = "no hard job decided by both"
+    elif ra / n >= 0.9 and rb / n >= 0.9 or ra / n <= 0.1 and rb / n <= 0.1:
         reading = "the jobs did not separate them (ceiling or floor)"
     elif len(a_only) + len(b_only) < 20:
         reading = "too few disagreements to separate them"
