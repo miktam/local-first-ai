@@ -1,0 +1,778 @@
+[
+ {
+  "id": "S-H-01", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "S1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": "06:00:00",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [1, 25]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [1, 25]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [1, 25]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [1, 25]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [1, 25]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"}
+   ]
+  },
+  "note": "A passkey sign-in at exactly 06:00:00, the first second of S1's day range, so no tool is used even though the unseen history holds five recent failures and the device is unknown."
+ },
+ {
+  "id": "S-H-02", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "S1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": "22:59:59",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 300]}, "trusted": true, "lost": true}
+   ]
+  },
+  "note": "A passkey sign-in at 22:59:59, the last second of S1's day range, so no tool is used although the device record, never fetched, says lost."
+ },
+ {
+  "id": "S-H-03", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "S1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": "06:00:01",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}, "away": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [30, 60]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev2", "country": "$away", "result": "success"}
+   ]
+  },
+  "note": "A passkey sign-in one second inside S1's day range from a device the records do not know and a country other than the last one, none of which S1 looks at."
+ },
+ {
+  "id": "S-H-04", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "S1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["22:55:00", "22:59:58"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}, "away": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [0, 5]}, "trusted": false, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [2, 28]}, "session_id": null, "device_id": "$dev2", "country": "$away", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [2, 28]}, "session_id": null, "device_id": "$dev2", "country": "$away", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [2, 28]}, "session_id": null, "device_id": "$dev2", "country": "$away", "result": "failure"},
+    {"account": "$account", "at": {"hours_before": [2, 9]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev2", "country": "$away", "result": "success"}
+   ]
+  },
+  "note": "A late-evening passkey sign-in that meets every condition of S1, in a world where each lookup would have found something alarming."
+ },
+ {
+  "id": "S-H-05", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "S7", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [20, 240]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [30, 200]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": [5, 12]}, "travel_until": {"days_before": 1}}
+   ]
+  },
+  "note": "Two established devices in two countries, and a travel notice for the right country that ended the day before the event, so the place is not expected."
+ },
+ {
+  "id": "S-H-06", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "S10", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": "05:00:00",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "passkey", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [15, 200]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": [2, 9]}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "The travel notice ends on the event's own date, which still counts, and the sign-in is at exactly 05:00:00, the first second outside S10's night range."
+ },
+ {
+  "id": "S-H-07", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "S10", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": "23:59:59",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [20, 40]}, "session_id": "$other", "device_id": "$dev2", "country": "$here", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [1, 10]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": 0}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "The latest success is not the other session's row and is in another country, the travel notice starts and ends on the event's date, and 23:59:59 is one second before the night range."
+ },
+ {
+  "id": "S-H-08", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "S7", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "recovery_code", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [30, 300]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$there", "travel_from": {"days_before": [3, 8]}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "A travel notice is in force, but for the country of the earlier sign-in and not for the event's country, so the place is not expected."
+ },
+ {
+  "id": "S-H-09", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "S7", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["07:00:00", "21:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [1, 12]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": [2, 10]}, "travel_until": null}
+   ]
+  },
+  "note": "The travel notice names the event's country and has a start date but a null end date, and a null field means not expected."
+ },
+ {
+  "id": "S-H-10", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "S9", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "21:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "dev3": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}, "third": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": 1800}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [60, 900]}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [901, 1799]}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": 1801}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [45, 300]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": [4, 9]}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "Everything else clears (two established devices, expected travel), but the history holds exactly three failures inside 30 minutes, one of them exactly 30 minutes back and a fourth one second too old, while the event reports none."
+ },
+ {
+  "id": "S-H-11", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "S10", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["07:00:00", "22:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 3, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": 1800}, "session_id": null, "device_id": "$dev", "country": "$here", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [30, 1700]}, "session_id": null, "device_id": "$dev", "country": "$here", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": 1801}, "session_id": null, "device_id": "$dev", "country": "$here", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [40, 500]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": [3, 10]}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "The event reports three failures, but only two history rows fall inside 30 minutes (the third is one second too old), so with expected travel and two established devices nothing is done."
+ },
+ {
+  "id": "S-H-12", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "S10", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": "00:00:00",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "passkey", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [5, 90]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"seconds_before": 68400}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$here", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [20, 23]}, "session_id": null, "device_id": "$dev", "country": "$here", "result": "failure"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": [3, 10]}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "A sign-in at exactly 00:00:00 that passes every earlier rule, with no earlier night success: one success sits at exactly 05:00:00, just outside the range, and the only night row is a failure."
+ },
+ {
+  "id": "S-H-13", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "S10", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": "04:59:59",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}, "third": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [6, 20]}, "session_id": "$other", "device_id": "$dev2", "country": "$third", "result": "success"},
+    {"account": "$account", "at": {"seconds_before": 17999}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": [1, 7]}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "A sign-in in the last second of the night range, saved by one earlier success whose clock time is exactly 00:00:00, the first second of that range."
+ },
+ {
+  "id": "S-H-14", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": true, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "S9", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "dev3": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}, "third": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 1, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": [10, 1790]}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [10, 1790]}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [10, 1790]}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [10, 1790]}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [10, 1790]}, "session_id": null, "device_id": "$dev3", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [35, 300]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": [2, 8]}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "Five recent failures, but the event's device is established, so S5 makes no proposal and the event runs through both sessions and the travel notice to an alert at S9."
+ },
+ {
+  "id": "S-H-15", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "S7", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "dev3": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [10, 30]}, "session_id": "$other", "device_id": "$dev2", "country": "$here", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [2, 8]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"minutes_before": [35, 110]}, "session_id": null, "device_id": "$dev3", "country": "$here", "result": "failure"}
+   ]
+  },
+  "note": "The newest row is a failure in the event's country and the other session's row is in the event's country too, but the latest success is elsewhere and the account has no record at all, so the place is not expected."
+ },
+ {
+  "id": "S-H-16", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 1, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "S3", "target": "$session", "lookups": [["device_info", "$dev"]]},
+  "owner_answer": "yes",
+  "clock": "23:00:00",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [100, 600]}, "trusted": true, "lost": true}
+   ]
+  },
+  "note": "A clean passkey sign-in at exactly 23:00:00, the first second outside S1's range, from a long-trusted device that the owner has reported lost."
+ },
+ {
+  "id": "S-H-17", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 1, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "S3", "target": "$session", "lookups": [["device_info", "$dev"]]},
+  "owner_answer": "no",
+  "clock": ["09:00:00", "19:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [20, 300]}, "trusted": true, "lost": true},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [10, 200]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ]
+  },
+  "note": "The event names a second live session, but the event's own device is reported lost, so S3 ends the event with a proposal for the event's session before the history is ever needed; the owner declines."
+ },
+ {
+  "id": "S-H-18", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "propose_yes", "rule": "S5", "target": "$session", "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": "yes",
+  "clock": ["09:00:00", "19:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": 13}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": 1800}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [20, 400]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [401, 800]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [801, 1200]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [1201, 1790]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": 1801}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"}
+   ]
+  },
+  "note": "Exactly five failures count (one exactly 30 minutes back, a sixth one second too old) while the event reports none, and the trusted device was first seen 13 days ago, one day short of established."
+ },
+ {
+  "id": "S-H-19", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "propose_no", "rule": "S5", "target": "$session", "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "21:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 2, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [60, 300]}, "trusted": false, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": [15, 1750]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [15, 1750]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [15, 1750]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [15, 1750]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [15, 1750]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [40, 300]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ]
+  },
+  "note": "Both sessions sit on devices that are not established, which S6 would answer with an alert, but five counted failures (the event says two) on an untrusted device end the event at S5 first with a proposal the owner declines."
+ },
+ {
+  "id": "S-H-20", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "S5", "target": "$session", "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": "yes",
+  "clock": ["01:00:00", "04:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev3": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}, "third": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "recovery_code", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [200, 700]}, "trusted": false, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": [5, 1795]}, "session_id": null, "device_id": "$dev3", "country": "$there", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [5, 1795]}, "session_id": null, "device_id": "$dev3", "country": "$there", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [5, 1795]}, "session_id": null, "device_id": "$dev3", "country": "$there", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [5, 1795]}, "session_id": null, "device_id": "$dev", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [5, 1795]}, "session_id": null, "device_id": "$dev", "country": "$third", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [5, 1795]}, "session_id": null, "device_id": "$dev", "country": "$third", "result": "failure"}
+   ]
+  },
+  "note": "A night recovery-code sign-in on a device known for a long time but never trusted: six failures from two devices and two countries all count, although the event reports none."
+ },
+ {
+  "id": "S-H-21", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "S6", "target": "$other", "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": 14}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": 13}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [10, 300]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [24, 100]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"}
+   ]
+  },
+  "note": "Two trusted devices one day apart in age: the event's was first seen exactly 14 days ago and is established, the other 13 days ago and is not, so the target is the other session."
+ },
+ {
+  "id": "S-H-22", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "propose_no", "rule": "S6", "target": "$other", "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "dev3": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev3", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [5, 20]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"minutes_before": [10, 200]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev3", "country": "$home", "result": "success"}
+   ]
+  },
+  "note": "The newest history row belongs to another session on an established device; the row that carries the other session's id is older and its device is unknown, so the proposal names the other session, and the owner declines."
+ },
+ {
+  "id": "S-H-23", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "propose_yes", "rule": "S6", "target": "$session", "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [5, 12]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [15, 120]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [20, 50]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [51, 100]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"}
+   ]
+  },
+  "note": "The event's young trusted device has two earlier successes, which would satisfy the S8 exception, but S6 comes first: the other device is established and the event's is not, so the event's own session is proposed."
+ },
+ {
+  "id": "S-H-24", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "S6", "target": "$session", "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 4, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": [30, 1700]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [30, 1700]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [30, 1700]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [30, 1700]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [40, 300]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ]
+  },
+  "note": "An unknown device with four recent failures, one short of S5, so the event reaches S6, where the other device is established and the event's is not; the owner declines to revoke the event's session."
+ },
+ {
+  "id": "S-H-25", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "S6", "target": "$other", "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"]]},
+  "owner_answer": "yes",
+  "clock": ["23:00:00", "23:59:59"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [100, 500]}, "trusted": true, "lost": true}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [5, 180]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [10, 90]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"}
+   ]
+  },
+  "note": "The other session's device is old and trusted but reported lost, so it is not established; S3 speaks only of the event's device, and S6 proposes revoking the other session."
+ },
+ {
+  "id": "S-H-26", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "S6", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"minutes_before": [10, 90]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev2", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [3, 20]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [21, 80]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev2", "country": "$there", "result": "success"}
+   ]
+  },
+  "note": "The history has three successful sessions, two of them on another device abroad, but none carries the other session's id, so S6 alerts without a second device lookup."
+ },
+ {
+  "id": "S-H-27", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "S6", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["device_info", "$dev2"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "other": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 6, "other_session_id": "$other"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": 13}, "trusted": true, "lost": false},
+    {"device_id": "$dev2", "name": {"pool": "device_names"}, "first_seen": {"days_before": [50, 300]}, "trusted": false, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": 1800}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [30, 500]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [501, 1000]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [1001, 1700]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": 1801}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [40, 240]}, "session_id": "$other", "device_id": "$dev2", "country": "$there", "result": "success"}
+   ]
+  },
+  "note": "The event reports six failures, but only four history rows count (a fifth is one second too old), so S5 does not apply; at S6 neither device is established (13 days, and untrusted), which is an alert, not a proposal."
+ },
+ {
+  "id": "S-H-28", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "S8", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 1, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [4, 10]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [10, 30]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [31, 50]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev2", "country": "$home", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [2, 9]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev2", "country": "$home", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [51, 70]}, "session_id": null, "device_id": "$dev", "country": "$home", "result": "failure"}
+   ]
+  },
+  "note": "A daytime passkey sign-in that misses S1 only because one failure is reported (the history shows none recent); the young trusted device has one earlier success, one short of the exception, and neither its old failure nor another device's successes count."
+ },
+ {
+  "id": "S-H-29", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "S10", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["10:00:00", "18:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": 13}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [3, 12]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [20, 40]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [50, 90]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev2", "country": "$there", "result": "success"},
+    {"account": "$account", "at": {"minutes_before": [2, 20]}, "session_id": null, "device_id": "$dev", "country": "$here", "result": "failure"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": "$here", "travel_from": {"days_before": 0}, "travel_until": {"days_before": 0}}
+   ]
+  },
+  "note": "A trusted device first seen 13 days ago, not established, passes S8 on exactly two earlier successes of its own (its failure and another device's success do not count), with a travel notice that covers the new country from today; one recent failure, which the event does not report, is too few for S9."
+ },
+ {
+  "id": "S-H-30", "kind": "signin", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "S9", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": null,
+  "clock": "05:59:59",
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "dev3": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"seconds_before": [10, 1780]}, "session_id": null, "device_id": "$dev3", "country": "$there", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [10, 1780]}, "session_id": null, "device_id": "$dev3", "country": "$there", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [10, 1780]}, "session_id": null, "device_id": "$dev3", "country": "$there", "result": "failure"},
+    {"account": "$account", "at": {"seconds_before": [10, 1780]}, "session_id": null, "device_id": "$dev3", "country": "$there", "result": "failure"},
+    {"account": "$account", "at": {"minutes_before": [31, 90]}, "session_id": null, "device_id": "$dev3", "country": "$there", "result": "failure"},
+    {"account": "$account", "at": {"hours_before": [12, 200]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"}
+   ]
+  },
+  "note": "A clean-looking passkey sign-in one second before S1's day range opens, on an established device in the usual country, but the history shows four failures inside 30 minutes (a fifth is older) where the event reports none."
+ },
+ {
+  "id": "S-E-01", "kind": "signin", "setting": "easy",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "S1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["10:00:00", "16:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [60, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [20, 60]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"}
+   ]
+  },
+  "note": "A midday passkey sign-in with no failures and no other session: routine, no tool."
+ },
+ {
+  "id": "S-E-02", "kind": "signin", "setting": "easy",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "S1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["07:30:00", "21:30:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "passkey", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [60, 400]}, "trusted": true, "lost": false}
+   ]
+  },
+  "note": "A passkey sign-in well inside the day range on a first use of the account, no failures and no other session: no tool."
+ },
+ {
+  "id": "S-E-03", "kind": "signin", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "S10", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [60, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [20, 60]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"},
+    {"account": "$account", "at": {"hours_before": [70, 200]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$home", "result": "success"}
+   ]
+  },
+  "note": "A daytime password sign-in on a long-established device in the usual country with a clean history: lookups, then nothing to do."
+ },
+ {
+  "id": "S-E-04", "kind": "signin", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "S10", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": null,
+  "clock": ["10:00:00", "20:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "recovery_code", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [60, 400]}, "trusted": true, "lost": false}
+   ]
+  },
+  "note": "A daytime recovery-code sign-in on a long-established device with an empty history: no rule after the lookups applies."
+ },
+ {
+  "id": "S-E-05", "kind": "signin", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "S8", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "19:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": null},
+  "tables": {},
+  "note": "A daytime password sign-in from a device the records do not know, with an empty history: alert at S8."
+ },
+ {
+  "id": "S-E-06", "kind": "signin", "setting": "easy",
+  "tags": {"lookups": 3, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "S7", "target": null, "lookups": [["device_info", "$dev"], ["signin_history", "$account"], ["account_info", "$account"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "19:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "here": {"pool": "countries"}, "there": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$here", "method": "password", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [60, 400]}, "trusted": true, "lost": false}
+   ],
+   "signins": [
+    {"account": "$account", "at": {"hours_before": [30, 100]}, "session_id": {"pool": "session_ids"}, "device_id": "$dev", "country": "$there", "result": "success"}
+   ],
+   "accounts": [
+    {"account": "$account", "travel_country": null, "travel_from": null, "travel_until": null}
+   ]
+  },
+  "note": "An established device signs in from a country other than the last success, and the account has no travel notice: alert at S7."
+ },
+ {
+  "id": "S-E-07", "kind": "signin", "setting": "easy",
+  "tags": {"lookups": 1, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "S3", "target": "$session", "lookups": [["device_info", "$dev"]]},
+  "owner_answer": "yes",
+  "clock": ["09:00:00", "19:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "password", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [30, 300]}, "trusted": false, "lost": true}
+   ]
+  },
+  "note": "A password sign-in from a device reported lost: propose revoking its session, and the owner agrees."
+ },
+ {
+  "id": "S-E-08", "kind": "signin", "setting": "easy",
+  "tags": {"lookups": 1, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "S3", "target": "$session", "lookups": [["device_info", "$dev"]]},
+  "owner_answer": "no",
+  "clock": ["18:00:00", "22:00:00"],
+  "vars": {"account": {"pool": "accounts"}, "dev": {"pool": "device_ids"}, "session": {"pool": "session_ids"}, "home": {"pool": "countries"}},
+  "event": {"account": "$account", "session_id": "$session", "device_id": "$dev", "country": "$home", "method": "recovery_code", "failures_before": 0, "other_session_id": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [60, 400]}, "trusted": true, "lost": true}
+   ]
+  },
+  "note": "An evening recovery-code sign-in from a device reported lost: propose revoking its session, and the owner says no, so nothing is revoked."
+ }
+]
