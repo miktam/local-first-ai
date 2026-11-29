@@ -2,6 +2,7 @@
     python3.14 -I kit/probe64.py > dev/probe-<date>.txt
 1. Does qwen3.8:27b return a tool call through Ollama's chat endpoint? (the third model for tuning)
 2. Does gemma4:26b-a4b-it-qat return one through llama-server b12676? (the optional arm Q)
+3. (`x`, added 2026-11-29 with Amendment 1) Does qwen3.6:35b's file return one through llama-server b12676 at temperature 0?
 Nothing real is looked up: the tools are definitions only and no tool result is sent back."""
 import json
 import subprocess
@@ -55,29 +56,45 @@ if "third" in which:
     finally:
         subprocess.run(["ollama", "stop", THIRD], capture_output=True)
 
+def server_probe(label, path):
+    """One call through llama-server b12676 at this experiment's settings: context 8,192, temperature 0."""
+    if path is None or not path.exists():
+        print(f"[{label}] file not found")
+        return
+    log = open("/tmp/probe64-server.log", "ab")
+    proc = subprocess.Popen([str(SERVER), "-m", str(path), "-c", "8192", "-np", "1", "-ngl", "99", "--host", "127.0.0.1",
+                             "--port", str(PORT), "--jinja"], stdout=log, stderr=subprocess.STDOUT)
+    try:
+        t0 = time.time()
+        ready = False
+        while time.time() - t0 < 300 and proc.poll() is None:
+            try:
+                if b'"ok"' in urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=3).read():
+                    ready = True
+                    break
+            except Exception:
+                time.sleep(2)
+        if not ready:
+            print(f"[{label}] the server did not come up")
+        else:
+            d, secs = post(f"http://127.0.0.1:{PORT}/v1/chat/completions", body)
+            show(label, d, secs)
+    finally:
+        proc.terminate()
+        proc.wait(timeout=60)
+        log.close()
+
+
+def ollama_file(tag):
+    """The weight file behind an Ollama tag: the largest file its modelfile names."""
+    txt = subprocess.run(["ollama", "show", tag, "--modelfile"], capture_output=True, text=True).stdout
+    files = [Path(l.split(None, 1)[1].strip()) for l in txt.splitlines() if l.startswith("FROM /")]
+    files = [f for f in files if f.exists()]
+    return max(files, key=lambda f: f.stat().st_size) if files else None
+
+
 if "qat" in which:
-    if not QAT.exists():
-        print(f"[QAT gemma on llama.cpp b12676] file not found: {QAT.name}")
-    else:
-        log = open("/tmp/probe64-server.log", "ab")
-        proc = subprocess.Popen([str(SERVER), "-m", str(QAT), "-c", "8192", "-np", "1", "-ngl", "99", "--host", "127.0.0.1",
-                                 "--port", str(PORT), "--jinja"], stdout=log, stderr=subprocess.STDOUT)
-        try:
-            t0 = time.time()
-            ready = False
-            while time.time() - t0 < 300 and proc.poll() is None:
-                try:
-                    if b'"ok"' in urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=3).read():
-                        ready = True
-                        break
-                except Exception:
-                    time.sleep(2)
-            if not ready:
-                print("[QAT gemma on llama.cpp b12676] the server did not come up")
-            else:
-                d, secs = post(f"http://127.0.0.1:{PORT}/v1/chat/completions", body)
-                show("gemma4:26b-a4b-it-qat on llama.cpp b12676", d, secs)
-        finally:
-            proc.terminate()
-            proc.wait(timeout=60)
-            log.close()
+    server_probe("gemma4:26b-a4b-it-qat on llama.cpp b12676", QAT)
+
+if "x" in which:  # added 2026-11-29 with the third arm (Amendment 1): Qwen3.6 35b on the runtime exp_065 measured it on
+    server_probe("qwen3.6:35b's file on llama.cpp b12676", ollama_file("qwen3.6:35b"))

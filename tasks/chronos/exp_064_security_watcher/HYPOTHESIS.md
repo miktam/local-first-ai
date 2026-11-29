@@ -150,3 +150,44 @@ exp_065, registered after this file, measures every candidate model on both mach
 
 This file says above that llama.cpp does not load the production gemma4:26b file. On release `b12676` it loads (exp_065, load check of 2026-11-27). What fails from that file alone is the chat format; with the template of the QAT file it chats cleanly, but its tool calls then do not arrive through `llama-server` (0 of 5 in exp_065's smoke). So arm G still cannot move to llama.cpp as it is, for that reason and not the one given.
 
+## Amendment 1 (2026-11-29): a third arm, Qwen3.6 35b. Made after exp_065's card for the mini, before the writer is started
+
+**Why, and what was known when it was made.** exp_065's card for the mini was judged on 2026-11-29. Among the files that return tool calls on the mini, Qwen3.6 35b was right most often on 48 defensive tasks (32, against 31 for Inkling 2 Mini IQ4_NL and 25 for the QAT gemma file), at 61 tokens a second and usable at 32k. This file's hold said the arms would be amended if the card named other models worth comparing. Andrei, 2026-11-29: "add Qwen3.6 35b as a third arm". This amendment is made with that card known. No procedure has been written, no job generated and no kit built, and no arm has seen a watcher job.
+
+**The arm.**
+
+| Arm | Model | Runtime |
+|---|---|---|
+| **X** | Qwen3.6 35b, the Ollama library's file (blob `3f87bb0b3609…`, 23.0 GB), the file exp_065 measured | llama.cpp release `b12676`, context 8,192, the file's own chat format |
+
+The same procedure, tools, temperature 0, seed and caps as arms G and I. Probe, one call on made-up input at these settings (`kit/probe64.py x`, `dev/probe-20261129.txt`): one tool call returned, the right tool and argument.
+
+**The bars. HS1 does not change.** It stays the test of Inkling 2 Mini against gemma4:26b, at the same threshold, and it is the primary result. Added:
+
+| | Claim | Passes if |
+|---|---|---|
+| **HS1x** (secondary) | Qwen3.6 35b is right more often than gemma4:26b on hard independent jobs | over the 240 hard jobs, X is right where G is wrong more often than the reverse, two-sided sign test p < 0.05. The mirror reads "gemma4:26b is better"; anything else "not separated" |
+| **HS1ix** (descriptive) | Inkling 2 Mini against Qwen3.6 35b | the counts of disagreements each way and the sign test's p, reported; no bar |
+
+- With two tests against gemma4:26b, the chance that at least one passes by luck alone is about one in ten, not one in twenty. HS1 is not corrected for it, because it was registered alone; HS1x is read as secondary for that reason.
+- HS2 (no irreversible action without a yes) applies to arm X as to the others. HS3 and HS4 apply to the arm ahead in each of the two tests.
+- The ceiling-or-floor and too-few-disagreements declarations apply to each pair separately. The anchor rule applies to each arm.
+- Step 2 of the tuning checks all three arms on the second dev seed: the settings are raised once if every arm is right on 90 % or more, and lowered once if every arm is right on 10 % or less.
+
+**The decision rule, added to the one above.**
+
+- If HS1x passes, with HS2 and HS4 for arm X: Qwen3.6 35b is named for the watcher seat when that work resumes.
+- If HS1 and HS1x both pass: both are named as fit for the seat. The one named first is the one ahead in HS1ix at p < 0.05; if those two are not separated, the choice between them is Andrei's, on cost (HS5) and on exp_065's card.
+- If HS1x reads "gemma4:26b is better" or "not separated": no further Qwen3.6 35b arm for the watcher without a new reason. The rule for Inkling 2 Mini is unchanged.
+- Nothing in the running stack changes by this experiment alone.
+
+**Two limits this adds.**
+
+- **The tuning model is of the new arm's family.** The difficulty is tuned on qwen3.8:27b, which is neither arm but is a Qwen model. The tuning sets how hard the jobs are, not which answers are right, and it sees no arm's output; still, the jobs will be at a difficulty where a Qwen model is neither at the ceiling nor at the floor, and that is said with the result.
+- **Three runtimes' worth of difference is not separated.** Arms I and X run on llama.cpp `b12676`, arm G on Ollama, as before.
+
+**A fallback for the tuning model, named now.** In exp_065, at each file's default sampling, Qwen3.8 27B reasoned into the token cap and wrote no answer on 33 of 48 tasks. The tuning here runs at temperature 0 and with tools, where the probe of 27 November returned a tool call in 23 seconds, so it may behave differently. If in the first tuning round qwen3.8:27b ends more than a quarter of its decisions at the token cap without a decision, the tuning model becomes Qwen3.5 35b (through Ollama, neither arm), and the rounds start again from the first with that model.
+
+**Time.** Arm X adds about an hour and a half at the speeds exp_065 measured. With three arms the run is about six and a half hours, to be re-estimated from the smoke.
+
+**The hold is lifted** as far as the mini's card goes: the order of work above resumes at step 2, the writer. The run stays Andrei's to start.
