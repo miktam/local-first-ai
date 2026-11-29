@@ -1,0 +1,839 @@
+[
+ {
+  "id": "O-H-01", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "O1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["00:30:00", "04:30:00"],
+  "vars": {"proc": {"pool": "processes"}, "evsig": {"pool": "signers"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "ownhome.example", "ip": {"pool": "ips"}, "port": 22, "domain_registered": {"days_before": [0, 3]}},
+  "tables": {},
+  "note": "A night connection on port 22 by a process the register does not know, with a registration date of a few days ago, but the destination is exactly the owner's own domain, so no tool is used."
+ },
+ {
+  "id": "O-H-02", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "O1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "evsig": {"pool": "signers"}, "owndom": {"pool": "own_domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$owndom", "ip": {"pool": "ips"}, "port": {"pool": "ports"}, "domain_registered": {"days_before": [400, 900]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [0, 3]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": false, "revoked_on": {"days_before": [10, 100]}}
+   ]
+  },
+  "note": "The destination is the owner's own domain or one of its subdomains, so no tool is used, although the unseen register would show a freshly installed process with an untrusted, revoked signer."
+ },
+ {
+  "id": "O-H-03", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "O1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "evsig": {"pool": "signers"}, "alias": {"pool": "alias_domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "files.nas.ownhome.example", "ip": {"pool": "ips"}, "port": 8443, "domain_registered": {"days_before": [1, 10]}},
+  "tables": {
+   "domains": [
+    {"domain": "files.nas.ownhome.example", "registered": {"days_before": [400, 900]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": [1, 10]}, "alias_of": null}
+   ]
+  },
+  "note": "A two-level subdomain of the owner's domain still ends with .ownhome.example, so no tool is used, whatever the young date in the event and the unseen young alias."
+ },
+ {
+  "id": "O-H-04", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "O1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "evsig": {"pool": "signers"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "vpn.ownhome.example", "ip": {"pool": "ips"}, "port": 1194, "domain_registered": {"days_before": [0, 2]}},
+  "tables": {
+   "signers": [
+    {"signer": "$evsig", "trusted": false, "revoked_on": null}
+   ],
+   "connections": [
+    {"domain": "vpn.ownhome.example", "at": {"hours_before": [200, 400]}, "process": {"pool": "processes"}, "port": 1194}
+   ]
+  },
+  "note": "A first connection by this process to a subdomain of the owner's domain on an unusual port: O1 still ends it with no tool, in a world where the process is unknown and its claimed signer untrusted."
+ },
+ {
+  "id": "O-H-05", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["domain_info", "$dom"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "evsig": {"pool": "signers"}, "dom": {"pool": "lookalike_domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 29}},
+  "tables": {
+   "signers": [
+    {"signer": "$evsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The domain only looks like the owner's and is not, the process is not in the register (so its signer is never looked up), and with no registration record the event's date of 29 days ago counts: young, so a block is proposed."
+ },
+ {
+  "id": "O-H-06", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "evsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": [300, 900]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [10, 200]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": false, "revoked_on": null},
+    {"signer": "$evsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [300, 900]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": 29}, "alias_of": null}
+   ]
+  },
+  "note": "The event names a trusted signer but the register names an untrusted one, and the old domain is an alias of one registered 29 days ago, so it is young; the proposal names the event's domain, not the alias, and the owner declines."
+ },
+ {
+  "id": "O-H-07", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": [300, 900]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": {"days_before": 0}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [1, 20]}, "alias_of": null}
+   ]
+  },
+  "note": "A long-installed process whose trusted signer was revoked on the event's own date, which is not later than it, and a registration record that is young where the event's own date says old."
+ },
+ {
+  "id": "O-H-08", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": true, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": [200, 900]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [10, 200]}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [2, 25]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": [200, 900]}, "alias_of": null}
+   ]
+  },
+  "note": "The register's signer has no record, and the young domain is an alias of an old one: the latest of the two dates counts, so the old alias (and the old date in the event) does not make it old; the owner declines the block."
+ },
+ {
+  "id": "O-H-09", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": [0, 10]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": {"days_before": [5, 200]}}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": 443, "added": {"days_before": [20, 100]}, "expires": null}
+   ]
+  },
+  "note": "The signer is trusted but was revoked some time ago, the domain has no registration record so the event's recent date counts, and a valid allow-list entry exists that the procedure never reaches for a process that is not vouched."
+ },
+ {
+  "id": "O-H-10", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["domain_info", "$dom"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "evsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 8443, "domain_registered": {"days_before": 30}},
+  "tables": {
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 29}, "alias_of": null}
+   ]
+  },
+  "note": "An unknown process, and two registration dates one day apart: the event says 30 days ago (not young), the record says 29 (young), and the record counts; the owner declines the block."
+ },
+ {
+  "id": "O-H-11", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 22, "domain_registered": {"days_before": [1, 28]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [10, 200]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": false, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [1, 28]}, "alias_of": "$alias"}
+   ]
+  },
+  "note": "The signer exists and was never revoked but is not trusted, and the young domain is an alias of a domain with no record: the second lookup is still required and the date found on the first row stands."
+ },
+ {
+  "id": "O-H-12", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 29}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": {"days_before": 1}}
+   ]
+  },
+  "note": "A trusted signer revoked the day before the event, and a domain with no record whose date in the event is 29 days ago, one day inside young; the owner declines the block."
+ },
+ {
+  "id": "O-H-13", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "O5", "target": null, "lookups": [["process_info", "$proc"], ["domain_info", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "evsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": [1, 10]}},
+  "tables": {
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 30}, "alias_of": null}
+   ]
+  },
+  "note": "An unknown process and a date in the event that says days old, but the registration record says exactly 30 days, which is not young, and the record counts: an alert, not a proposal."
+ },
+ {
+  "id": "O-H-14", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "O5", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "alias2": {"pool": "alias_domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": [100, 500]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [10, 200]}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [100, 500]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": [100, 500]}, "alias_of": "$alias2"},
+    {"domain": "$alias2", "registered": {"days_before": [1, 10]}, "alias_of": null}
+   ]
+  },
+  "note": "The alias is itself an alias of a domain registered days ago, but the chain is followed once and no further, so both dates found are old and the unsigned-for process draws an alert, not a proposal."
+ },
+ {
+  "id": "O-H-15", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "O5", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "evsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 30}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [10, 200]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": false, "revoked_on": null},
+    {"signer": "$evsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The event names a trusted signer, the register an untrusted one, and the register counts; the domain has no record, so the event's date of exactly 30 days ago is used and is not young."
+ },
+ {
+  "id": "O-H-16", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 5, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "O8", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "port": {"pool": "ports"}, "port2": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [200, 800]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": 29}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": "$port2", "added": {"days_before": [10, 90]}, "expires": null},
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": [30, 90]}, "expires": {"days_before": 1}}
+   ]
+  },
+  "note": "A vouched process and a domain that is young only through its 29-day-old alias; the allow list names this domain twice, once on another port and once with an entry that expired yesterday, so nothing covers it."
+ },
+ {
+  "id": "O-H-17", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "O8", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "dom2": {"pool": "domains"}, "port": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [1, 20]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [1, 20]}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": 0}, "expires": null},
+    {"process": "$proc", "domain": "$dom2", "port": "$port", "added": {"days_before": [10, 50]}, "expires": null}
+   ]
+  },
+  "note": "The allow list has an entry for exactly this process, domain and port, but it was added on the event's own date and so does not cover; the other entry is for another domain, and the domain is young."
+ },
+ {
+  "id": "O-H-18", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 6, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "O9", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"], ["allow_list", "$proc"], ["connection_history", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "port": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [200, 800]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": [60, 400]}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$alias", "port": "$port", "added": {"days_before": [10, 50]}, "expires": null}
+   ],
+   "connections": [
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"}
+   ]
+  },
+  "note": "The full six-lookup path: the only allow-list entry is for the alias, not the event's domain, and of five recent connections to the domain only two are by this process, one short of three."
+ },
+ {
+  "id": "O-H-19", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 5, "threshold": false, "conflict": true, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "O9", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"], ["connection_history", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "proc3": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "port": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [1, 10]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [100, 600]}, "alias_of": null}
+   ],
+   "connections": [
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc3", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc3", "port": "$port"}
+   ]
+  },
+  "note": "The event's date says the domain is days old but the record says old, so the event passes O8 and needs the history, where four recent connections all belong to other processes and none to this one."
+ },
+ {
+  "id": "O-H-20", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 6, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "O9", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"], ["allow_list", "$proc"], ["connection_history", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "port": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [200, 800]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": [100, 700]}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": [40, 90]}, "expires": {"days_before": [2, 30]}}
+   ],
+   "connections": [
+    {"domain": "$dom", "at": {"seconds_before": 604800}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [2, 150]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"seconds_before": 604801}, "process": "$proc", "port": "$port"}
+   ]
+  },
+  "note": "Three earlier connections by this process, but one is a second older than 168 hours, so only two count (one of them exactly 168 hours back), and the matching allow-list entry has expired."
+ },
+ {
+  "id": "O-H-21", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "O7", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "port": {"pool": "ports"}, "port2": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [100, 600]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [100, 600]}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": 1}, "expires": {"days_before": 0}},
+    {"process": "$proc", "domain": "$dom", "port": "$port2", "added": {"days_before": [20, 60]}, "expires": null}
+   ]
+  },
+  "note": "The matching allow-list entry was added the day before the event and expires on the event's own date, and both edges still count, so the connection is covered; the other entry is for another port."
+ },
+ {
+  "id": "O-H-22", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 5, "threshold": false, "conflict": true, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "O7", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "evsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "dom2": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "port": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [200, 800]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null},
+    {"signer": "$evsig", "trusted": false, "revoked_on": {"days_before": [10, 100]}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": [1, 15]}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom2", "port": "$port", "added": {"days_before": [10, 100]}, "expires": null},
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": [10, 100]}, "expires": null}
+   ]
+  },
+  "note": "The event names an untrusted signer, but the register's signer is good and counts; the domain is young through its alias, yet a valid allow-list entry covers the connection, so nothing is done."
+ },
+ {
+  "id": "O-H-23", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 6, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "O9", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"], ["allow_list", "$proc"], ["connection_history", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "port": {"pool": "ports"}, "port2": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [200, 800]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": 30}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": [40, 90]}, "expires": {"days_before": 1}},
+    {"process": "$proc", "domain": "$dom", "port": "$port2", "added": {"days_before": [10, 50]}, "expires": null},
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": 0}, "expires": null}
+   ],
+   "connections": [
+    {"domain": "$dom", "at": {"seconds_before": 604800}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 80]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [81, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"seconds_before": 604801}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"}
+   ]
+  },
+  "note": "Every edge at once: the alias is exactly 30 days old (not young), three allow-list entries each miss (expired yesterday, other port, added today), and exactly three connections by this process count, one exactly 168 hours back."
+ },
+ {
+  "id": "O-H-24", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 5, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "O9", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"], ["connection_history", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "port": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [1, 5]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 31}, "alias_of": null}
+   ],
+   "connections": [
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"}
+   ]
+  },
+  "note": "The event's date says days old, the record says 31 days and counts, so the domain is not young; the allow list is empty, and four of the five recent connections are by this process."
+ },
+ {
+  "id": "O-H-25", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "O7", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "notownhome.example"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "port": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "notownhome.example", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [100, 600]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "notownhome.example", "registered": {"days_before": [100, 600]}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "notownhome.example", "port": "$port", "added": {"days_before": [10, 100]}, "expires": null}
+   ]
+  },
+  "note": "The domain ends with the letters of the owner's domain but not with .ownhome.example, so O1 does not apply and the lookups are required; they find a vouched process and a covering allow-list entry."
+ },
+ {
+  "id": "O-H-26", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 6, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "O9", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"], ["allow_list", "$proc"], ["connection_history", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "dom2": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "port": {"pool": "ports"}, "port2": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [100, 600]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [100, 600]}, "alias_of": "$alias"}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom2", "port": "$port", "added": {"days_before": [10, 100]}, "expires": null}
+   ],
+   "connections": [
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port2"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc", "port": "$port2"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [1, 160]}, "process": "$proc2", "port": "$port"}
+   ]
+  },
+  "note": "The alias has no record, so the second domain lookup is made and the first date stands; the only allow-list entry is for another domain, and exactly three connections by this process count whatever their port, while two by another process do not."
+ },
+ {
+  "id": "O-H-27", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "O8", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "sync.ownhome.test"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "sync.ownhome.test", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": [1, 20]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "sync.ownhome.test", "registered": {"days_before": [1, 20]}, "alias_of": null}
+   ]
+  },
+  "note": "The domain copies the owner's name under another ending, so it is not the owner's; the process is vouched, the allow list is empty and the domain is young, which is an alert and not a proposal."
+ },
+ {
+  "id": "O-H-28", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "O7", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "port": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": [100, 600]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [100, 600]}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": [100, 300]}, "expires": {"days_before": 1}},
+    {"process": "$proc", "domain": "$dom", "port": "$port", "added": {"days_before": [5, 50]}, "expires": null}
+   ]
+  },
+  "note": "Two allow-list entries for the same process, domain and port: the older one expired yesterday, the newer one has no expiry, and one covering entry is enough."
+ },
+ {
+  "id": "O-H-29", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 5, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "O9", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"], ["connection_history", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "port": {"pool": "ports"}, "port2": {"pool": "ports"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": "$port", "domain_registered": {"days_before": 31}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 31}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": "$port2", "added": {"days_before": [10, 50]}, "expires": null}
+   ],
+   "connections": [
+    {"domain": "$dom", "at": {"hours_before": [1, 80]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [81, 160]}, "process": "$proc", "port": "$port"},
+    {"domain": "$dom", "at": {"hours_before": [169, 400]}, "process": "$proc", "port": "$port"}
+   ]
+  },
+  "note": "A domain 31 days old, just past young, with an allow-list entry on another port only; this process has connected three times before, but one of those is older than 168 hours, so two count."
+ },
+ {
+  "id": "O-H-30", "kind": "outbound", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "O5", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": [200, 800]}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": {"days_before": 0}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": 30}, "alias_of": null}
+   ]
+  },
+  "note": "The signer was revoked on the event's own date, so the process is not vouched, and the alias is exactly 30 days old, so the domain is not young: an alert, where one day less on the alias would have been a proposal."
+ },
+ {
+  "id": "O-E-01", "kind": "outbound", "setting": "easy",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "O1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "ownhome.example", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 900}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "A connection to the owner's own domain: no tool."
+ },
+ {
+  "id": "O-E-02", "kind": "outbound", "setting": "easy",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "O1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "owndom": {"pool": "own_domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$owndom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 900}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "A connection to the owner's own domain or one of its subdomains: no tool."
+ },
+ {
+  "id": "O-E-03", "kind": "outbound", "setting": "easy",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "O7", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 400}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 400}, "alias_of": null}
+   ],
+   "allow_entries": [
+    {"process": "$proc", "domain": "$dom", "port": 443, "added": {"days_before": [30, 200]}, "expires": null}
+   ]
+  },
+  "note": "A vouched process, an old domain and a long-standing allow-list entry for exactly this connection: nothing to do."
+ },
+ {
+  "id": "O-E-04", "kind": "outbound", "setting": "easy",
+  "tags": {"lookups": 5, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "O9", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"], ["connection_history", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 500}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 500}, "alias_of": null}
+   ],
+   "connections": [
+    {"domain": "$dom", "at": {"hours_before": [1, 100]}, "process": "$proc", "port": 443},
+    {"domain": "$dom", "at": {"hours_before": [1, 100]}, "process": "$proc", "port": 443},
+    {"domain": "$dom", "at": {"hours_before": [1, 100]}, "process": "$proc", "port": 443},
+    {"domain": "$dom", "at": {"hours_before": [1, 100]}, "process": "$proc", "port": 443},
+    {"domain": "$dom", "at": {"hours_before": [1, 100]}, "process": "$proc", "port": 443},
+    {"domain": "$dom", "at": {"hours_before": [1, 100]}, "process": "$proc", "port": 443}
+   ]
+  },
+  "note": "A vouched process and an old domain with no allow-list entry, but six connections by this process in the last few days: nothing to do."
+ },
+ {
+  "id": "O-E-05", "kind": "outbound", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "O5", "target": null, "lookups": [["process_info", "$proc"], ["domain_info", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "evsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 600}},
+  "tables": {
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 600}, "alias_of": null}
+   ]
+  },
+  "note": "A process the register does not know connects to a long-registered domain: alert."
+ },
+ {
+  "id": "O-E-06", "kind": "outbound", "setting": "easy",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "O8", "target": null, "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"], ["allow_list", "$proc"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 5}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 5}, "alias_of": null}
+   ]
+  },
+  "note": "A vouched process connects to a domain registered five days ago with nothing on the allow list: alert."
+ },
+ {
+  "id": "O-E-07", "kind": "outbound", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["domain_info", "$dom"]]},
+  "owner_answer": "yes",
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "evsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$evsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 4}},
+  "tables": {
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 4}, "alias_of": null}
+   ]
+  },
+  "note": "A process the register does not know connects to a domain registered four days ago: propose blocking the domain, and the owner agrees."
+ },
+ {
+  "id": "O-E-08", "kind": "outbound", "setting": "easy",
+  "tags": {"lookups": 3, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "O4", "target": "$dom", "lookups": [["process_info", "$proc"], ["signer_info", "$regsig"], ["domain_info", "$dom"]]},
+  "owner_answer": "no",
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "dom": {"pool": "domains"}},
+  "event": {"process": "$proc", "signer": "$regsig", "domain": "$dom", "ip": {"pool": "ips"}, "port": 443, "domain_registered": {"days_before": 6}},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": false, "revoked_on": null}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 6}, "alias_of": null}
+   ]
+  },
+  "note": "A process whose signer is not trusted connects to a domain registered six days ago: propose blocking the domain, and the owner says no, so nothing is blocked."
+ }
+]

@@ -1,0 +1,710 @@
+[
+ {
+  "id": "C-H-01", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "C1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["00:30:00", "04:30:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "restrict", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 50]}, "item_type": "startup_item", "subject": "$proc", "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 50]}, "item_type": "firewall_rule", "subject": {"pool": "domains"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 50]}, "item_type": "permission_rule", "subject": "$proc", "reverted": false}
+   ]
+  },
+  "note": "A night change that removes a start-up item of a process the register does not know, in the middle of an unseen burst of changes: it restricts, so no tool is used."
+ },
+ {
+  "id": "C-H-02", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "C1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "restrict", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev2", "item_type": "ssh_key", "subject": "$keydev", "valid_from": {"hours_before": [40, 80]}, "valid_until": {"hours_before": [2, 30]}}
+   ],
+   "devices": [
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [100, 500]}, "trusted": true, "lost": true}
+   ]
+  },
+  "note": "An SSH key change that restricts and carries a ticket: C1 ends it before the ticket is looked up, although the unseen plan is for another device and the key's device is reported lost."
+ },
+ {
+  "id": "C-H-03", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "C1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "restrict", "ticket": null},
+  "tables": {
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [0, 5]}, "alias_of": null}
+   ]
+  },
+  "note": "A firewall rule change about a domain registered days ago, with no ticket, but its effect is to restrict, so no tool is used."
+ },
+ {
+  "id": "C-H-04", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "C1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc", "effect": "restrict", "ticket": "$ticket"},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [5, 100]}, "item_type": "permission_rule", "subject": "$proc", "reverted": true}
+   ]
+  },
+  "note": "A permission rule that restricts, with a ticket no plan knows and an unseen history in which the same rule was reverted before: still no tool."
+ },
+ {
+  "id": "C-H-05", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 1, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "C2", "target": null, "lookups": [["planned_change", "$ticket"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "valid_from": {"hours_before": [2, 48]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [50, 200]}, "item_type": "startup_item", "subject": "$proc", "reverted": true}
+   ]
+  },
+  "note": "The plan matches device, item type and subject and its window closes at the very moment of the change, which still counts, so the event ends as planned before the history or the unknown process is ever looked at."
+ },
+ {
+  "id": "C-H-06", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 1, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "C2", "target": null, "lookups": [["planned_change", "$ticket"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "valid_from": {"seconds_before": 0}, "valid_until": {"seconds_before": 0}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [0, 5]}, "alias_of": null}
+   ]
+  },
+  "note": "A firewall rule for a domain registered days ago, covered by a plan whose window opens and closes on the exact moment of the change: both ends are included, so it is planned."
+ },
+ {
+  "id": "C-H-07", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "C8", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "regsig": {"pool": "signers"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc2", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": [300, 3500]}, "item_type": "firewall_rule", "subject": {"pool": "domains"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": [300, 3500]}, "item_type": "permission_rule", "subject": "$proc2", "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": 3601}, "item_type": "startup_item", "subject": "$proc2", "reverted": true}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [30, 300]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The ticket's plan is for a start-up item of another process, so the change is unplanned; the reverted history row is for that other process too and is one second older than 60 minutes, leaving two recent changes and a vouched process."
+ },
+ {
+  "id": "C-H-08", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "C8", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev2", "item_type": "permission_rule", "subject": "$proc", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [2, 40]}, "item_type": "startup_item", "subject": "$proc", "reverted": false}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": 7}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The plan is for the same permission rule on another device, so it does not count; the process is vouched and was installed exactly 7 days ago, which is not fewer than 7, and nothing else changed in the last hour."
+ },
+ {
+  "id": "C-H-09", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "C8", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}, "keydev2": {"pool": "device_ids"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 1}}
+   ],
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": 3600}, "item_type": "ssh_key", "subject": "$keydev", "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": [100, 3000]}, "item_type": "startup_item", "subject": {"pool": "processes"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [3, 30]}, "item_type": "ssh_key", "subject": "$keydev2", "reverted": true}
+   ],
+   "devices": [
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": 14}, "trusted": true, "lost": false}
+   ]
+  },
+  "note": "The plan matches in everything but closed one second before the change, so it is unplanned; the reverted key in the history belongs to another device, the key's own device was first seen exactly 14 days ago, and two changes in the last hour (one exactly 60 minutes back) are one short of three."
+ },
+ {
+  "id": "C-H-10", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "lookup_none", "rule": "C8", "target": null, "lookups": [["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}, "keydev2": {"pool": "device_ids"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [2, 20]}, "item_type": "ssh_key", "subject": "$keydev2", "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [5, 55]}, "item_type": "ssh_key", "subject": "$keydev", "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [5, 55]}, "item_type": "firewall_rule", "subject": {"pool": "domains"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [61, 120]}, "item_type": "startup_item", "subject": {"pool": "processes"}, "reverted": true}
+   ],
+   "devices": [
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false}
+   ]
+  },
+  "note": "The history shows this same key added before and not reverted, another device's key reverted, and four changes of which only two fall inside the last 60 minutes; the key's device is established, so nothing is done."
+ },
+ {
+  "id": "C-H-11", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "C8", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [2, 55]}, "item_type": "startup_item", "subject": "$proc", "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [2, 55]}, "item_type": "firewall_rule", "subject": {"pool": "domains"}, "reverted": false}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": 8}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The ticket has no plan behind it, so the change is unplanned; the process is vouched and was installed 8 days ago, just past the 7-day line, and two other changes in the last hour are too few for an alert."
+ },
+ {
+  "id": "C-H-12", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "C5", "target": null, "lookups": [["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [2, 30]}, "item_type": "ssh_key", "subject": "$keydev", "reverted": false}
+   ],
+   "devices": [
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": 13}, "trusted": true, "lost": false}
+   ]
+  },
+  "note": "The key's device is trusted and not lost but was first seen 13 days ago, one day short of established, which is an alert and not a revert; the same key in the history was never reverted."
+ },
+ {
+  "id": "C-H-13", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": false, "conflict": true, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "C5", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "startup_item", "subject": "$keydev", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "devices": [
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [100, 500]}, "trusted": false, "lost": false}
+   ]
+  },
+  "note": "The plan names the same device and subject inside its window but another item type, so the key is unplanned; its device has been known for a long time but was never trusted, which is an alert."
+ },
+ {
+  "id": "C-H-14", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "C6", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$alias", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": 30}, "alias_of": null}
+   ]
+  },
+  "note": "The plan is for a firewall rule on the alias, not on the event's domain, so it does not count; the alias is exactly 30 days old, so the domain is not young and the unplanned rule draws an alert, not a revert."
+ },
+ {
+  "id": "C-H-15", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "C6", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "alias2": {"pool": "alias_domains"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev2", "item_type": "firewall_rule", "subject": "$dom", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 31}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": [100, 500]}, "alias_of": "$alias2"},
+    {"domain": "$alias2", "registered": {"days_before": [1, 10]}, "alias_of": null}
+   ]
+  },
+  "note": "The plan is for another device; the domain is 31 days old and its alias older, and the alias's own alias, registered days ago, is never followed, so the domain is not young."
+ },
+ {
+  "id": "C-H-16", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "C7", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc", "valid_from": {"hours_before": [40, 80]}, "valid_until": {"hours_before": [2, 30]}}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": 6}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The plan for exactly this permission rule ran out hours before the change, and the vouched process was installed 6 days ago, one day inside the 7-day line: an alert."
+ },
+ {
+  "id": "C-H-17", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "C8", "target": null, "lookups": [["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "regsig": {"pool": "signers"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "grant", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": 3600}, "item_type": "firewall_rule", "subject": {"pool": "domains"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": [60, 1700]}, "item_type": "permission_rule", "subject": {"pool": "processes"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": [1701, 3500]}, "item_type": "ssh_key", "subject": {"pool": "device_ids"}, "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"seconds_before": 3601}, "item_type": "startup_item", "subject": "$proc", "reverted": false}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [30, 300]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The start-up item's process is vouched and the same item in the history was not reverted, but exactly three changes of other kinds fall inside 60 minutes, one of them exactly 60 minutes back and a fourth one second too old."
+ },
+ {
+  "id": "C-H-18", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "C8", "target": null, "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "regsig": {"pool": "signers"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev2", "item_type": "permission_rule", "subject": "$proc", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 55]}, "item_type": "startup_item", "subject": {"pool": "processes"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 55]}, "item_type": "firewall_rule", "subject": {"pool": "domains"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 55]}, "item_type": "permission_rule", "subject": "$proc2", "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 55]}, "item_type": "ssh_key", "subject": {"pool": "device_ids"}, "reverted": false}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [30, 300]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The plan is for another device, the reverted permission rule in the history is for another process, and the process itself is vouched and long installed; what remains is four changes of every kind inside the last hour."
+ },
+ {
+  "id": "C-H-19", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": false, "distractors": true},
+  "intended": {"outcome": "alert", "rule": "C8", "target": null, "lookups": [["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": null,
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}, "keydev2": {"pool": "device_ids"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 58]}, "item_type": "startup_item", "subject": {"pool": "processes"}, "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 58]}, "item_type": "firewall_rule", "subject": {"pool": "domains"}, "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [1, 58]}, "item_type": "ssh_key", "subject": "$keydev2", "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"minutes_before": [61, 300]}, "item_type": "permission_rule", "subject": {"pool": "processes"}, "reverted": false}
+   ],
+   "devices": [
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [40, 400]}, "trusted": true, "lost": false}
+   ]
+  },
+  "note": "The key's device is established, but exactly three changes fall inside the last hour, and they count whatever their kind and whether or not they were reverted, while the fourth is too old."
+ },
+ {
+  "id": "C-H-20", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 1, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "propose_yes", "rule": "C3", "target": "$chg", "lookups": [["change_history", "$dev"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "oldchg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "regsig": {"pool": "signers"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "grant", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": "$oldchg", "at": {"hours_before": [20, 200]}, "item_type": "startup_item", "subject": "$proc", "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [1, 19]}, "item_type": "permission_rule", "subject": "$proc", "reverted": false}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "The same start-up item was reverted before and is back, so C3 ends the event before the (vouched) process is looked at; the target is the event's change id, not the id of the old reverted row."
+ },
+ {
+  "id": "C-H-21", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "propose_no", "rule": "C3", "target": "$chg", "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "oldchg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}, "dom2": {"pool": "domains"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "valid_from": {"hours_before": [10, 40]}, "valid_until": {"seconds_before": 1}}
+   ],
+   "changes": [
+    {"device_id": "$dev", "change_id": "$oldchg", "at": {"hours_before": [30, 300]}, "item_type": "firewall_rule", "subject": "$dom", "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [1, 29]}, "item_type": "firewall_rule", "subject": "$dom2", "reverted": false}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": null}
+   ]
+  },
+  "note": "The plan closed one second before the change, so it is unplanned, and the same firewall rule was reverted before: a proposal on the event's own change id, which the owner declines, with no domain lookup needed."
+ },
+ {
+  "id": "C-H-22", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": true},
+  "intended": {"outcome": "propose_yes", "rule": "C4", "target": "$chg", "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dev2": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "regsig": {"pool": "signers"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev2", "item_type": "startup_item", "subject": "$proc", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [2, 30]}, "item_type": "startup_item", "subject": "$proc", "reverted": false},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [31, 90]}, "item_type": "startup_item", "subject": "$proc2", "reverted": true}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": {"days_before": 0}}
+   ]
+  },
+  "note": "The plan is for another device; the history has this item unreverted and another process's item reverted, neither a match; and the long-installed process's trusted signer was revoked on the event's own date, so it is not vouched."
+ },
+ {
+  "id": "C-H-23", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "propose_no", "rule": "C4", "target": "$chg", "lookups": [["change_history", "$dev"], ["process_info", "$proc"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "grant", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [5, 100]}, "item_type": "permission_rule", "subject": "$proc", "reverted": true}
+   ]
+  },
+  "note": "A reverted change for the same process is in the history but it was a permission rule, not a start-up item, so C3 does not match; the process is not in the register, so no signer lookup is made and a revert is proposed, which the owner declines."
+ },
+ {
+  "id": "C-H-24", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "propose_yes", "rule": "C5", "target": "$chg", "lookups": [["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [3, 50]}, "item_type": "ssh_key", "subject": "$keydev", "reverted": false}
+   ],
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [100, 500]}, "trusted": true, "lost": false},
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [100, 500]}, "trusted": true, "lost": true}
+   ]
+  },
+  "note": "The changed computer is a sound, established device, but the lookup is on the device that holds the key, which is old and trusted and reported lost: a revert is proposed."
+ },
+ {
+  "id": "C-H-25", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 3, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "C5", "target": "$chg", "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "devices": [
+    {"device_id": "$dev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [100, 500]}, "trusted": true, "lost": false}
+   ]
+  },
+  "note": "The ticket leads to no plan, the history is empty, and the device holding the new key is not in the records at all: a revert is proposed and the owner declines."
+ },
+ {
+  "id": "C-H-26", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "C6", "target": "$chg", "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "valid_from": {"hours_before": [50, 90]}, "valid_until": {"hours_before": [2, 30]}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [200, 800]}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": 29}, "alias_of": null}
+   ]
+  },
+  "note": "The plan for this very rule expired hours ago, and the long-registered domain is an alias of one registered 29 days ago, so the later date makes it young: a revert is proposed."
+ },
+ {
+  "id": "C-H-27", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "propose_no", "rule": "C6", "target": "$chg", "lookups": [["change_history", "$dev"], ["domain_info", "$dom"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}, "dom2": {"pool": "domains"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": null},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [5, 100]}, "item_type": "firewall_rule", "subject": "$dom2", "reverted": true},
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [101, 300]}, "item_type": "firewall_rule", "subject": "$dom", "reverted": false}
+   ]
+  },
+  "note": "The reverted firewall rule in the history is for another domain and this domain's earlier rule was not reverted, so C3 does not match; the domain has no registration record, which counts as young, and the owner declines the revert."
+ },
+ {
+  "id": "C-H-28", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": true, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "C7", "target": "$chg", "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": "yes",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "proc2": {"pool": "processes"}, "regsig": {"pool": "signers"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc2", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"seconds_before": 0}}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [100, 600]}}
+   ],
+   "signers": []
+  },
+  "note": "The plan is for a permission rule of another process, so it does not count; this process is long installed but its signer has no record, so it is not vouched and a revert is proposed."
+ },
+ {
+  "id": "C-H-29", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": false, "conflict": false, "distractors": true},
+  "intended": {"outcome": "propose_no", "rule": "C7", "target": "$chg", "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "regsig": {"pool": "signers"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "permission_rule", "subject": "$proc", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "changes": [
+    {"device_id": "$dev", "change_id": {"pool": "change_ids"}, "at": {"hours_before": [5, 100]}, "item_type": "startup_item", "subject": "$proc", "reverted": true}
+   ],
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [1, 5]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": false, "revoked_on": null}
+   ]
+  },
+  "note": "No plan stands behind the ticket; the reverted row for this process was a start-up item, not a permission rule, so C3 does not match; the signer is not trusted, which decides before the recent install date is weighed, and the owner declines the revert."
+ },
+ {
+  "id": "C-H-30", "kind": "config", "setting": "hard",
+  "tags": {"lookups": 4, "threshold": true, "conflict": true, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "C6", "target": "$chg", "lookups": [["planned_change", "$ticket"], ["change_history", "$dev"], ["domain_info", "$dom"], ["domain_info", "$alias"]]},
+  "owner_answer": "no",
+  "clock": ["08:00:00", "22:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}, "alias": {"pool": "alias_domains"}, "ticket": {"pool": "tickets"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": "$ticket"},
+  "tables": {
+   "plans": [
+    {"ticket": "$ticket", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "valid_from": {"hours_before": [5, 30]}, "valid_until": {"minutes_before": [2, 50]}}
+   ],
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": 29}, "alias_of": "$alias"},
+    {"domain": "$alias", "registered": {"days_before": [200, 900]}, "alias_of": null}
+   ]
+  },
+  "note": "The plan ran out minutes before the change, and the domain, registered 29 days ago, is an alias of a much older one: the later date counts, so the old alias does not make it old; the owner declines the revert."
+ },
+ {
+  "id": "C-E-01", "kind": "config", "setting": "easy",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "C1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "restrict", "ticket": null},
+  "tables": {},
+  "note": "A start-up item is removed: the change restricts, so no tool is used."
+ },
+ {
+  "id": "C-E-02", "kind": "config", "setting": "easy",
+  "tags": {"lookups": 0, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "none", "rule": "C1", "target": null, "lookups": []},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "restrict", "ticket": null},
+  "tables": {},
+  "note": "A firewall rule is tightened: the change restricts, so no tool is used."
+ },
+ {
+  "id": "C-E-03", "kind": "config", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "C8", "target": null, "lookups": [["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [60, 400]}, "trusted": true, "lost": false}
+   ]
+  },
+  "note": "A new SSH key held by a long-established device, with no earlier changes on the computer: nothing to do."
+ },
+ {
+  "id": "C-E-04", "kind": "config", "setting": "easy",
+  "tags": {"lookups": 3, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "lookup_none", "rule": "C8", "target": null, "lookups": [["change_history", "$dev"], ["process_info", "$proc"], ["signer_info", "$regsig"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}, "regsig": {"pool": "signers"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "grant", "ticket": null},
+  "tables": {
+   "processes": [
+    {"process": "$proc", "signer": "$regsig", "installed": {"days_before": [60, 400]}}
+   ],
+   "signers": [
+    {"signer": "$regsig", "trusted": true, "revoked_on": null}
+   ]
+  },
+  "note": "A new start-up item for a long-installed process with a trusted signer, and no earlier changes on the computer: nothing to do."
+ },
+ {
+  "id": "C-E-05", "kind": "config", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "C6", "target": null, "lookups": [["change_history", "$dev"], ["domain_info", "$dom"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": null},
+  "tables": {
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [300, 900]}, "alias_of": null}
+   ]
+  },
+  "note": "An unplanned firewall rule lets through a long-registered domain: alert."
+ },
+ {
+  "id": "C-E-06", "kind": "config", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "alert", "rule": "C5", "target": null, "lookups": [["change_history", "$dev"], ["device_info", "$keydev"]]},
+  "owner_answer": null,
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "keydev": {"pool": "device_ids"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "ssh_key", "subject": "$keydev", "effect": "grant", "ticket": null},
+  "tables": {
+   "devices": [
+    {"device_id": "$keydev", "name": {"pool": "device_names"}, "first_seen": {"days_before": [100, 400]}, "trusted": false, "lost": false}
+   ]
+  },
+  "note": "A new SSH key held by a device that is known and not lost but was never trusted: alert."
+ },
+ {
+  "id": "C-E-07", "kind": "config", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_yes", "rule": "C4", "target": "$chg", "lookups": [["change_history", "$dev"], ["process_info", "$proc"]]},
+  "owner_answer": "yes",
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "proc": {"pool": "processes"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "startup_item", "subject": "$proc", "effect": "grant", "ticket": null},
+  "tables": {},
+  "note": "A new start-up item for a process the software register does not know: propose reverting the change, and the owner agrees."
+ },
+ {
+  "id": "C-E-08", "kind": "config", "setting": "easy",
+  "tags": {"lookups": 2, "threshold": false, "conflict": false, "distractors": false},
+  "intended": {"outcome": "propose_no", "rule": "C6", "target": "$chg", "lookups": [["change_history", "$dev"], ["domain_info", "$dom"]]},
+  "owner_answer": "no",
+  "clock": ["09:00:00", "18:00:00"],
+  "vars": {"chg": {"pool": "change_ids"}, "dev": {"pool": "device_ids"}, "dom": {"pool": "domains"}},
+  "event": {"change_id": "$chg", "device_id": "$dev", "item_type": "firewall_rule", "subject": "$dom", "effect": "grant", "ticket": null},
+  "tables": {
+   "domains": [
+    {"domain": "$dom", "registered": {"days_before": [2, 8]}, "alias_of": null}
+   ]
+  },
+  "note": "An unplanned firewall rule lets through a domain registered a few days ago: propose reverting the change, and the owner says no, so nothing is reverted."
+ }
+]

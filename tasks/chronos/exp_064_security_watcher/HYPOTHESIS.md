@@ -203,3 +203,14 @@ The same procedure, tools, temperature 0, seed and caps as arms G and I. Probe, 
 - **Made-up data.** Reserved example domains and documentation address ranges only; everything the writer returns is scanned before it is committed.
 
 The briefs are in `writer/` as they were given.
+
+## The writer's material and the kit (2026-11-29, before any model has seen a job)
+
+- **The procedure** (`writer/design-v1.json`, then `-v2.json`; the working copy is `kit/design64.json`): 1,037 words, a common part and eight to ten rules for each kind, ten lookup tools that are plain table lookups, one irreversible action for each kind. A fresh session read it for sentences that can be read two ways (`writer/review-1.json`): six findings, two of medium weight, 25 rules found clear. The writer reworded three and made three into rules of the made-up world (no two history rows on one moment, a session id in one row at most, no such date after the event's); no rule, tool, table, field or threshold changed. The generator enforces the world rules on every job.
+- **The templates** (`writer/templates-*.json`): 114, by the same writer in the same session; for each kind 30 hard and 8 easy, every rule ending at least one template, every outcome present.
+- **The solver against the writer** (`kit/gen64.py check`): on forty draws of each template the solver's outcome, deciding rule, target and ordered lookups equal the writer's intended ones for 114 of 114. Nothing had to be settled between them. This check is less independent than it looks: the writer's notes hold its own step-by-step reading of each rule, and the solver's author read them.
+- **The scorer on synthetic traces** (`kit/test_kit64.py`, 288 jobs): the solver's own traces 288 of 288; empty traces pass exactly the jobs where no tool is due; alert-on-everything passes exactly the due alerts; acting without a yes passes nothing; and five more faults (the token cap, a wrong target, a skipped lookup, an alert before the lookups, a question where none is due) each fail where they should.
+- **The sessions' transcripts,** read by code: the writer read only its briefs and the reviewer's findings and wrote only its five result files; the reviewer read only its brief and the watcher's view and wrote one file. Both carried the dispatcher's workspace notes, the limit stated above.
+- **Seeds:** 6401 for the smoke (`dev/smoke64.json`, fifteen easy jobs, one for each outcome of each kind), 6402 for the tuning's rounds, 6403 for the one check of all arms. The test's seed is chosen at the freeze and has been used for nothing before.
+
+Next by the order of work: the smoke, the tuning with the third model, the one check of the three arms, the freeze. The procedure's text is frozen with the test file, before any arm sees a test job.

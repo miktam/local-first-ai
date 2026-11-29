@@ -230,10 +230,27 @@ def draw(design: dict, seed: int, hard: int, easy: int, bias: float) -> list:
     return jobs
 
 
+def smoke(design: dict, seed: int) -> list:
+    """One easy job for each outcome of each kind: fifteen jobs for the smoke."""
+    rng, jobs = random.Random(seed), []
+    for kind in KINDS:
+        for outcome in world64.OUTCOMES:
+            t = next(x for x in templates() if x["kind"] == kind and x["setting"] == "easy" and x["intended"]["outcome"] == outcome)
+            job = draw_job(design, t, rng)
+            assert not job["faults"] and not differs(job), t["id"]
+            job["id"] = f"{t['id']}#smoke"
+            del job["faults"]
+            jobs.append(job)
+    return jobs
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
+    k = sub.add_parser("smoke")
+    k.add_argument("--seed", type=int, required=True)
+    k.add_argument("--out", required=True)
     d = sub.add_parser("draw")
     d.add_argument("--seed", type=int, required=True)
     d.add_argument("--out", required=True)
@@ -246,8 +263,8 @@ def main():
         sys.exit("kit/design64.json is missing: the procedure is not frozen yet")
     if a.cmd == "check":
         sys.exit(check(design))
-    jobs = draw(design, a.seed, a.hard, a.easy, a.bias)
-    text = json.dumps({"seed": a.seed, "bias": a.bias, "jobs": jobs}, ensure_ascii=False, indent=1) + "\n"
+    jobs = smoke(design, a.seed) if a.cmd == "smoke" else draw(design, a.seed, a.hard, a.easy, a.bias)
+    text = json.dumps({"seed": a.seed, "bias": getattr(a, "bias", None), "jobs": jobs}, ensure_ascii=False, indent=1) + "\n"
     Path(a.out).write_text(text)
     out = {}
     for j in jobs:

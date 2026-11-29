@@ -258,7 +258,8 @@ def run_all(run: Path, private: Path, jobs_file: Path, arms: list, unpinned: boo
             try:
                 rc = subprocess.run(argv, env=env).returncode
             finally:
-                subprocess.run(["ollama", "stop", OLLAMA_MODELS[arm]], capture_output=True)
+                if arm != "G":      # gemma4:26b is the production model and stays loaded; a tuning model is unloaded after its turn
+                    subprocess.run(["ollama", "stop", OLLAMA_MODELS[arm]], capture_output=True)
         else:
             log = open(run / f"server-{arm}.log", "ab")
             server = subprocess.Popen([str(SERVER), *args], stdout=log, stderr=subprocess.STDOUT)
