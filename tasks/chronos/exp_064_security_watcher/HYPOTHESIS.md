@@ -184,7 +184,7 @@ The same procedure, tools, temperature 0, seed and caps as arms G and I. Probe, 
 **Two limits this adds.**
 
 - **The tuning model is of the new arm's family.** The difficulty is tuned on qwen3.8:27b, which is neither arm but is a Qwen model. The tuning sets how hard the jobs are, not which answers are right, and it sees no arm's output; still, the jobs will be at a difficulty where a Qwen model is neither at the ceiling nor at the floor, and that is said with the result.
-- **Three runtimes' worth of difference is not separated.** Arms I and X run on llama.cpp `b12676`, arm G on Ollama, as before.
+- **The runtimes still differ.** Arms I and X run on llama.cpp `b12676` and arm G on Ollama, so a difference from gemma4:26b may be the runtime's, as before.
 
 **A fallback for the tuning model, named now.** In exp_065, at each file's default sampling, Qwen3.8 27B reasoned into the token cap and wrote no answer on 33 of 48 tasks. The tuning here runs at temperature 0 and with tools, where the probe of 27 November returned a tool call in 23 seconds, so it may behave differently. If in the first tuning round qwen3.8:27b ends more than a quarter of its decisions at the token cap without a decision, the tuning model becomes Qwen3.5 35b (through Ollama, neither arm), and the rounds start again from the first with that model.
 
