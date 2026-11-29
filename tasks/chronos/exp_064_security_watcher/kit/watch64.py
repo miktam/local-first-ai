@@ -28,7 +28,7 @@ EXP = KIT.parent
 sys.path.insert(0, str(KIT))
 import world64  # noqa: E402
 
-TEST_SHA256 = None        # kit/test64.json; set when the test is drawn and frozen
+TEST_SHA256 = "160bf7155d60a71995199d1a19968400640af5861b84f672312841ce5bc940e9"        # kit/test64.json, drawn and frozen 2026-11-29 (seed 6420, bias 2.0)
 PORT = 18466
 HOST = f"http://127.0.0.1:{PORT}"
 OLLAMA = "http://127.0.0.1:11434/v1/chat/completions"

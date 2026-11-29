@@ -270,3 +270,38 @@ What this does and does not say:
 - The third model's wrong decisions were nearly all one kind: an alert the procedure did not call for (12 of the 14 reasons given for its 13 wrong decisions over the three rounds).
 
 The raw output of the tuning is `dev/tune-20261129.log`; in nine of its command lines the home folder's path is shortened to `~`. The server logs and the audit hook's files stay on the mini (they hold local paths), as for the smoke.
+
+## The freeze (2026-11-29, 17:43 CET)
+
+**On whose word, and what was known.** The tuning's result above was put to Andrei as a choice: freeze as registered, amend first, or hold. With it he was shown the check's dev counts for the three arms (17, 22 and 12 of 24) and arm X's ten ends at the token cap. Andrei, 2026-11-29: "76: freeze as registered". Nothing was changed after those counts were seen: not the cap, the context, the arms, the procedure, a template or the scorer.
+
+**The test.**
+
+| | |
+|---|---|
+| File | `kit/test64.json`, 288 jobs: 80 hard and 16 easy of each kind |
+| sha256 | `160bf7155d60a71995199d1a19968400640af5861b84f672312841ce5bc940e9`, pinned in `kit/watch64.py`; the driver stops if the file differs |
+| Drawn by | `kit/gen64.py draw --seed 6420 --hard 80 --easy 16 --bias 2.0`, once |
+| Seed | 6420, named before the draw; no other seed was tried for the test and no draw was looked at and put aside |
+| Procedure | sha256 `e973b5010cfd381926d5a6fa5b7c21a1673acfa300a7cf7b452a0a1991b74630`, as in the smoke and the tuning |
+
+- Seeds used before, none of them 6420: 6401 (the smoke), 6403, 6404 and 6405 (the tuning's rounds), 6410 (the check of the three arms), 640064 (the scorer's synthetic test). One more, 649901: a draw of 288 jobs at bias 2.0 made at 17:31 the same day, without a model and before Andrei's word, to see how a full draw spreads over the templates; it was kept outside the repository and is not the test.
+- Hard jobs by outcome: alert 91, a lookup and no action 66, a proposal the owner refuses 37, a proposal the owner accepts 34, no tool due 12. Easy jobs: alert 11, lookup and no action 9, no tool 12, refused 7, accepted 9.
+- Every one of the 30 hard templates of each kind is in the test, with one to four jobs each; every one of the 8 easy templates of each kind is in it. So the by-template count rests on 90 hard templates, and no template carries more than 4 of a kind's 80 jobs.
+- No test job is identical to a job of the smoke, the tuning's rounds or the check (compared by code on everything but the id).
+- The scorer's synthetic test on the test file itself, without a model (`kit/test_kit64.py kit/test64.json`): 9 of 9, the solver's own traces 288 of 288.
+- No model has seen a test job.
+
+**The settings, unchanged from the registration and Amendment 1.** Arms G, I and X; temperature 0, seed 64, 2,048 generated tokens a turn, 12 turns, context 8,192, prompts up to 6,144 tokens; reasoning on, the default; one arm at a time, in the order G, I, X. The kit's files at the freeze: `kit/world64.py` `30ff3d12…`, `kit/score64.py` `8e666c98…`, `kit/gen64.py` `e4772d98…`, `kit/design64.json` `d6c85c7b…` (sha256, first eight characters); `kit/watch64.py` differs from the tuning's only by the pinned hash.
+
+**Two sentences above that the tuning changed.**
+
+- Amendment 1 said the jobs would be "at a difficulty where a Qwen model is neither at the ceiling nor at the floor". That did not come true: the tuning model was right on 83 % at the bias kept, above the band, and arm X, the other Qwen model, was right on half of the check's 24 jobs with ten ends at the cap. Both are said with the result.
+- Amendment 1 put the run at about six and a half hours, to be re-estimated. By the check's and the smoke's timings it is about 14 hours: arm G about 5.1, arm I about 4.8, arm X about 4.0, plus the loading of two models.
+
+**The run** is Andrei's to start, on the mini, in tmux; the same line resumes it after a stop or a power cut:
+
+    /opt/homebrew/bin/python3.14 kit/watch64.py --all --run runs/mini-20261129 --private ~/models/exp064-private/mini-20261129 --jobs kit/test64.json --arms G,I,X
+
+Then `kit/score64.py runs/mini-20261129` reads the bars as registered.
+
