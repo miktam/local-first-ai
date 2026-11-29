@@ -1,0 +1,63 @@
+{
+ "findings": [
+  {
+   "where": "S7",
+   "problem": "The travel window is tested with `travel_from` and `travel_until`, which the accounts table allows to be null, and S7 does not say what a null bound means. O6 spells out the null case for `expires`; S7 does not, so a null bound can be read as 'no window' or as 'open-ended'.",
+   "reading_a": "A null bound cannot contain the date, so the place is not expected: alert.",
+   "reading_b": "A null `travel_until` (or `travel_from`) means the trip has no end (or no start) date, so the date is inside the window: the place is expected, go on to S8.",
+   "case": "signin at 2026-11-29T10:00:00, country PT, method password, other_session_id null; device established; F = 0; L is a success row with country ES; account_info returns travel_country PT, travel_from 2026-11-20, travel_until null. Reading A: alert. Reading B: go on, S8 to S10 pass, end with no action.",
+   "seriousness": "medium",
+   "suggested_text": "The place is expected only when `travel_country`, `travel_from` and `travel_until` are all not null, `travel_country` equals the event's `country` and the date of `at` is from `travel_from` to `travel_until`, both included."
+  },
+  {
+   "where": "S7",
+   "problem": "L is 'the history row with result success and the latest at', but nothing says which row is L when two success rows share the latest `at` and have different countries.",
+   "reading_a": "Take the tied row whose country equals the event's (or the first listed): the country does not differ, no `account_info` call, go on.",
+   "reading_b": "Take the tied row whose country differs (or treat any differing row among the latest as a difference): call `account_info(account)` and alert if the place is not expected.",
+   "case": "signin at 2026-11-29T10:00:00, country ES, other_session_id null, device established, F = 0. History has two success rows both at 2026-11-28T09:00:00, one with country ES and one with country FR; account_info would return found false. Reading A: no account_info, end with no action. Reading B: account_info(account), then alert.",
+   "seriousness": "medium",
+   "suggested_text": "Let L be the history row with `result` `success` and the latest `at`; if several rows share the latest `at`, the countries differ when any of them has a `country` other than the event's."
+  },
+  {
+   "where": "S7",
+   "problem": "'Only if ...:' strictly governs only the `account_info` call. The two following sentences ('The place is expected only when ...', 'Not expected: alert') are separate sentences and can be read as applying whether or not the lookup was made.",
+   "reading_a": "The whole of S7 is conditional: when L does not exist or its country equals the event's, skip S7 and go on to S8.",
+   "reading_b": "Only the lookup is conditional: with no lookup made there is no `travel_country` equal to the event's country, so the place is not expected: alert.",
+   "case": "signin at 2026-11-29T10:00:00, method password, other_session_id null, device established, signin_history(account) returns an empty list (no L). Reading A: S8 to S10 pass, end with no action. Reading B: alert at S7.",
+   "seriousness": "low",
+   "suggested_text": "If L does not exist or its `country` equals the event's: go on to S8. Otherwise call `account_info(account)`. The place is expected only when ... Not expected: alert. Expected: go on."
+  },
+  {
+   "where": "DEFINITIONS (young), C7 (`installed`), O6 (`added`)",
+   "problem": "'Fewer than N days before `at`' is not fixed for a date that is later than the date of `at`. Such a date is not 'before' `at` at all, so it can be read as failing the test or as trivially passing it.",
+   "reading_a": "A date after `at` is a negative number of days before it, which is fewer than 30 (or 7): the domain is young; the process counts as recently installed.",
+   "reading_b": "The test only speaks of dates before `at`; a date that is not before `at` is not 'fewer than 30 days before' it: the domain is not young; the process is not recently installed.",
+   "case": "outbound at 2026-11-29T10:00:00; process_info(process) finds nothing (not vouched); domain_info(domain) returns registered 2026-12-02, alias_of null. Reading A: young, O4, propose block_domain(domain). Reading B: not young, O5, alert.",
+   "seriousness": "low",
+   "suggested_text": "The domain is young when its date is later than the date 30 days before `at` (a date after `at` is young). In C7: `installed` later than the date 7 days before `at`."
+  },
+  {
+   "where": "S6",
+   "problem": "'Find the history row with that `session_id`' assumes there is at most one. The signins table does not say `session_id` is unique among success rows, and no rule says which row to use when two carry it.",
+   "reading_a": "Use the first (or latest) matching row and its `device_id`.",
+   "reading_b": "Use the other matching row, or look up every matching row's device.",
+   "case": "signin with other_session_id 's-77', event's device established. History has two success rows with session_id 's-77': one with device_id D2 (established), one with device_id D3 (device_info finds nothing). Row D2: one lookup device_info(D2), both established, go on. Row D3: lookup device_info(D3), other not established, propose revoke_session('s-77').",
+   "seriousness": "low",
+   "suggested_text": "find the history row with that `session_id`; if several rows have it, use the one with the latest `at`."
+  },
+  {
+   "where": "COMMON RULES, days and clock times (used by S1, S10 and every date test)",
+   "problem": "The 'clock time of `at`' and the 'date of `at`' are not tied to a time zone. The one example moment has no offset; if any event or row moment carries an offset or a 'Z', the clock time and date can be read as written or as converted.",
+   "reading_a": "Take the clock time and date exactly as the digits of the moment show them.",
+   "reading_b": "Convert the moment to one reference zone (UTC, or the owner's zone) before taking the clock time and date.",
+   "case": "signin with at 2026-11-29T05:30:00+02:00, method passkey, failures_before 0, other_session_id null, device established, history empty. Reading A: 05:30 is outside S1's range and outside S10's range: lookups, then end with no action. Reading B: 03:30 UTC is inside S10's range and no success row has a clock time there: alert. (No split if moments never carry an offset.)",
+   "seriousness": "low",
+   "suggested_text": "Every moment is written without an offset; its clock time and its date are the digits as written, with no conversion."
+  }
+ ],
+ "rules_read_and_found_clear": [
+  "S1", "S2", "S3", "S4", "S5", "S8", "S9", "S10",
+  "O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "O9",
+  "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"
+ ]
+}
