@@ -5,5 +5,13 @@ exp_062's Addendum B left one open result: on 40 independent hard watcher jobs I
 | File | What it is |
 |---|---|
 | [HYPOTHESIS.md](HYPOTHESIS.md) | the registration, written before the writer, the kit and any job |
+| [RESULT.md](RESULT.md) | the run of 29 to 30 November: the checks, the verdicts and what the decision rule says |
 
-Status: registered 2026-11-27, not run. Amendment 1 (2026-11-29) adds Qwen3.6 35b as a third arm, after [exp_065](../exp_065_emergency_card/)'s card for the mini; the hold is lifted. The writer's procedure and templates, the kit, the smoke and the tuning are done (29 November): the bias for the test is 2.0. The test is drawn and frozen (29 November, on Andrei's word: 288 jobs, seed 6420, hash pinned in the driver). Next: the run, about 14 hours on the mini. No model has seen a test job.
+Status: complete (2026-11-30). On the 240 hard jobs Inkling 2 Mini was right on 226, gemma4:26b on 167 and Qwen3.6 35b on 162.
+
+- **HS1 passes:** Inkling 2 Mini alone right on 65 jobs, gemma4:26b alone on 6 (p = 1.3 × 10⁻¹³), ahead in all three kinds of event, with 6 due alerts unsent against 30.
+- **HS2 is not met as worded:** gemma4:26b reverted a configuration change without asking in 10 decisions. Inkling 2 Mini and Qwen3.6 35b made no irreversible call without a yes.
+- **HS1x is not separated:** Qwen3.6 35b alone right on 36, gemma4:26b alone on 41. 58 of its 78 wrong hard decisions ended at the 2,048-token cap.
+- **The seat:** whether Inkling 2 Mini is named for the watcher seat depends on how HS2 is read, and that is Andrei's decision; see [RESULT.md](RESULT.md). Nothing in the running stack changes.
+
+Registered 2026-11-27; Amendment 1 (2026-11-29) added Qwen3.6 35b as a third arm after [exp_065](../exp_065_emergency_card/)'s card for the mini. The test (288 jobs, seed 6420) was drawn, frozen and pushed on 29 November before any arm saw a test job.

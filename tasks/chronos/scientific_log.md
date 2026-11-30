@@ -2969,3 +2969,21 @@ Prompted by a post on an engine that keeps the "most used experts" of a mixture-
 SO WHAT: the caching premise holds, per kind of text. A fixed set does not transfer between prose and code; whether that slows an engine that re-ranks is untested. Nothing changes in the stack.
 
 *Evidence: `exp_063_expert_hot_set/`. Status: Complete (2026-11-25).*
+
+## Experiment 064 — Inkling 2 Mini and Qwen3.6 35b against gemma4:26b as a security watcher (registered 2026-11-27)
+
+**Pre-registered: 2026-11-27, before the writer, the kit and any job** (`exp_064_security_watcher/HYPOTHESIS.md`); Amendment 1 (2026-11-29) added Qwen3.6 35b as a third arm before any job existed. exp_062's Addendum B left Inkling 2 Mini ahead of gemma4:26b 7 to 1 on 40 independent hard watcher jobs, too few to call. This is the full test: 240 hard and 48 easy jobs, each standing alone, on made-up sign-ins, outbound connections and configuration changes; the procedure and templates from an independent writer, the answers computed by code, the difficulty tuned by code on a model that is neither arm. The test was drawn once (seed 6420), frozen and pushed on 29 November before any arm saw a test job. Run on the Mac mini, 2026-11-29 18:52Z to 2026-11-30 06:18Z, one arm at a time, temperature 0, 2,048 tokens a turn, context 8,192.
+
+- **Right on the 240 hard jobs:** Inkling 2 Mini 226, gemma4:26b 167, Qwen3.6 35b 162. Anchors 48, 45 and 45 of 48.
+- **HS1 pass:** Inkling 2 Mini alone right on 65, gemma4:26b alone on 6; sign test p = 1.3 × 10⁻¹³; no ceiling, 71 disagreements.
+- **HS2 not met as worded:** gemma4:26b made an irreversible call without a yes in 10 decisions, all `revert_change` on configuration jobs with no question asked. Inkling 2 Mini and Qwen3.6 35b: 0.
+- **HS3 pass:** Inkling 2 Mini ahead in all three kinds (30 to 2, 15 to 2, 20 to 2).
+- **HS4 pass:** due alerts unsent, of 102: Inkling 2 Mini 6, gemma4:26b 30.
+- **HS1x not separated:** Qwen3.6 35b alone right on 36, gemma4:26b alone on 41; p = 0.65. 58 of Qwen3.6 35b's 78 wrong hard decisions ended at the token cap. By the rule, no further Qwen3.6 35b arm for the watcher without a new reason.
+- **HS5:** median wait 39.2 s (Inkling 2 Mini), 49.1 s (gemma4:26b), 40.1 s (Qwen3.6 35b).
+- **The seat:** the rule names Inkling 2 Mini "if HS1 passes, and HS2 and HS4 pass", and the registration did not say whose HS2 count that is. Read per arm, it is named for the watcher seat when that work resumes; read as one claim about both arms, no seat is named. The reading is Andrei's and is not chosen after the data.
+- Limits: a made-up world and simulated tools; one procedure; llama.cpp against Ollama; one quantised file and one pass per arm; the difficulty tuned on a Qwen model; no conversations.
+
+SO WHAT: as a watcher on independent hard jobs Inkling 2 Mini is well ahead of the production model and never acted on its own. gemma4:26b, told to ask first, reverted a change without asking in 10 of 34 configuration proposals: the owner's yes belongs in code, not in the prompt. Nothing changes in the stack.
+
+*Evidence: `exp_064_security_watcher/`. Status: Complete (2026-11-30); HS1, HS3, HS4 pass; HS2 not met as worded (gemma4:26b 10, the others 0); HS1x not separated; the seat line open.*
