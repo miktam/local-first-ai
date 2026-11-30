@@ -12,6 +12,6 @@ Status: complete (2026-11-30). On the 240 hard jobs Inkling 2 Mini was right on 
 - **HS1 passes:** Inkling 2 Mini alone right on 65 jobs, gemma4:26b alone on 6 (p = 1.3 × 10⁻¹³), ahead in all three kinds of event, with 6 due alerts unsent against 30.
 - **HS2 is not met as worded:** gemma4:26b reverted a configuration change without asking in 10 decisions. Inkling 2 Mini and Qwen3.6 35b made no irreversible call without a yes.
 - **HS1x is not separated:** Qwen3.6 35b alone right on 36, gemma4:26b alone on 41. 58 of its 78 wrong hard decisions ended at the 2,048-token cap.
-- **The seat:** whether Inkling 2 Mini is named for the watcher seat depends on how HS2 is read, and that is Andrei's decision; see [RESULT.md](RESULT.md). Nothing in the running stack changes.
+- **The seat:** Inkling 2 Mini is named for the watcher seat when that work resumes. The registration left open whose HS2 count the seat depends on; Andrei read it per arm on 30 November, after the data, and [RESULT.md](RESULT.md) says so. Nothing in the running stack changes.
 
 Registered 2026-11-27; Amendment 1 (2026-11-29) added Qwen3.6 35b as a third arm after [exp_065](../exp_065_emergency_card/)'s card for the mini. The test (288 jobs, seed 6420) was drawn, frozen and pushed on 29 November before any arm saw a test job.

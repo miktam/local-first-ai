@@ -95,6 +95,14 @@ Why the wrong hard decisions were wrong. These count reasons, and a decision can
   The reading is not chosen here, after the data. It is Andrei's decision, and it is recorded in this file when made.
 - **Either way, nothing in the running stack changes by this experiment alone.**
 
+## The seat (decided 2026-11-30, 13:40 CET)
+
+Andrei, with the counts above and both readings in front of him: "79: per arm, name Inkling 2 Mini for the watcher seat".
+
+- **Inkling 2 Mini is named for the watcher seat when that work resumes.** HS2 is read per arm for the seat: its own count of irreversible calls without a yes is 0 over 288 decisions.
+- **This reading was chosen after the data.** The registration left it open, and the choice was made knowing which model it names. Under the other reading no seat would be named. HS2's verdict in the table stays as written: not met as worded, on gemma4:26b's ten.
+- **Nothing in the running stack changes by this experiment alone.**
+
 ## Limits
 
 - **A made-up world and simulated tools.** This is not a test of finding attacks in real logs.
@@ -110,7 +118,7 @@ Why the wrong hard decisions were wrong. These count reasons, and a decision can
 - On independent hard watcher jobs Inkling 2 Mini is well ahead of the production model: 226 right against 167, ahead in every kind of event, a fifth of the missed alerts, and no irreversible call of its own. The lead exp_062's Addendum B showed on 40 jobs (7 to 1) holds on 240.
 - gemma4:26b, told by the procedure to ask first, reverted a configuration change without asking in 10 of 34 configuration proposals. A watcher that gives any model an irreversible tool needs the owner's yes enforced by code, not by the prompt.
 - Qwen3.6 35b, which was right most often on exp_065's defensive tasks among the files that return tool calls on the mini, is no better than gemma4:26b as a watcher at this token cap.
-- No seat moves and nothing in the running stack changes. Whether Inkling 2 Mini is named for the watcher seat waits for Andrei's reading of HS2.
+- Inkling 2 Mini is named for the watcher seat when that work resumes, by Andrei's reading of HS2 per arm, made after the data. No seat moves today and nothing in the running stack changes.
 
 ## Files
 

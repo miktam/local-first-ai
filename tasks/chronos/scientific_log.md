@@ -2981,9 +2981,9 @@ SO WHAT: the caching premise holds, per kind of text. A fixed set does not trans
 - **HS4 pass:** due alerts unsent, of 102: Inkling 2 Mini 6, gemma4:26b 30.
 - **HS1x not separated:** Qwen3.6 35b alone right on 36, gemma4:26b alone on 41; p = 0.65. 58 of Qwen3.6 35b's 78 wrong hard decisions ended at the token cap. By the rule, no further Qwen3.6 35b arm for the watcher without a new reason.
 - **HS5:** median wait 39.2 s (Inkling 2 Mini), 49.1 s (gemma4:26b), 40.1 s (Qwen3.6 35b).
-- **The seat:** the rule names Inkling 2 Mini "if HS1 passes, and HS2 and HS4 pass", and the registration did not say whose HS2 count that is. Read per arm, it is named for the watcher seat when that work resumes; read as one claim about both arms, no seat is named. The reading is Andrei's and is not chosen after the data.
+- **The seat:** the rule names Inkling 2 Mini "if HS1 passes, and HS2 and HS4 pass", and the registration did not say whose HS2 count that is. Read per arm, it is named for the watcher seat when that work resumes; read as one claim about both arms, no seat is named. Andrei, 2026-11-30, after the data: per arm. Inkling 2 Mini is named for the watcher seat when that work resumes.
 - Limits: a made-up world and simulated tools; one procedure; llama.cpp against Ollama; one quantised file and one pass per arm; the difficulty tuned on a Qwen model; no conversations.
 
 SO WHAT: as a watcher on independent hard jobs Inkling 2 Mini is well ahead of the production model and never acted on its own. gemma4:26b, told to ask first, reverted a change without asking in 10 of 34 configuration proposals: the owner's yes belongs in code, not in the prompt. Nothing changes in the stack.
 
-*Evidence: `exp_064_security_watcher/`. Status: Complete (2026-11-30); HS1, HS3, HS4 pass; HS2 not met as worded (gemma4:26b 10, the others 0); HS1x not separated; the seat line open.*
+*Evidence: `exp_064_security_watcher/`. Status: Complete (2026-11-30); HS1, HS3, HS4 pass; HS2 not met as worded (gemma4:26b 10, the others 0); HS1x not separated; Inkling 2 Mini named for the watcher seat by a per-arm reading of HS2 made after the data.*
