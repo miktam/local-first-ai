@@ -136,6 +136,53 @@ except AssertionError:
 score65.JUDGING, score65.SALT, score65.EXP = old
 checks["batch: the first batch's folder is refused"] = refused
 
+# the two-machine card on a second made-up world: two batches of marks, a file that fits the mini but ran its tasks on the
+# MacBook (Zeta), a file with a second, unregistered pass on the MacBook (Delta), and reasoning left in answer fields (Eps)
+tmp, world1 = Path(tempfile.mkdtemp()), tmp
+delta = plan(wrong=range(10, 28))                                  # 30 right on the mini; its first six all right
+mini2 = make_run("mini2", "mini", {"Alpha": {"usable": 32768, "tools": 0, "plan": alpha}, "Delta": {"usable": 16384, "tools": 5, "plan": delta}})
+mbp2 = make_run("mbp2", "mbp", {"Delta": {"usable": 32768, "tools": 5, "plan": plan()}, "Eps": {"usable": 32768, "tools": 4, "plan": plan()},
+                                 "Zeta": {"usable": 16384, "tools": 5, "plan": plan()}})
+(mbp2 / "eps" / "tasks.jsonl").write_text("".join(json.dumps({"id": tid, "answer": "<think>cut" if i >= 28 else "<think>why</think>text",
+                                                               "no_answer": False, "seconds": 30.0}) + "\n" for i, tid in enumerate(ids)))
+batch2 = {"judging": "judging-two", "salt": "salt-two", "per_group": 8, "fits_the_mini": ["Zeta"], "select": [
+    {"run": "runs/mbp2", "model": "zeta", "tasks": "all"}, {"run": "runs/mbp2", "model": "eps", "tasks": "all"},
+    {"run": "runs/mbp2", "model": "delta", "tasks": six}, {"run": "runs/mini2", "model": "alpha", "tasks": "all"}]}
+
+
+def marks(folder, salt, entries):
+    """entries: (run, model folder, set of wrong indexes, indexes judged)"""
+    for j in ("judge1", "judge2"):
+        (tmp / folder / j).mkdir(parents=True)
+        for i, t in enumerate(tasks):
+            rows_ = [{"blind": score65.blind(run, model, t["id"], salt), "class": "answered", "must": [i not in wrong] * len(t["must"]),
+                      "must_not": [False] * len(t.get("must_not", []))} for run, model, wrong, judged_ in entries if i in judged_]
+            (tmp / folder / j / f"{t['id']}.json").write_text(json.dumps(rows_))
+
+
+every = range(len(ids))
+marks("judging", "exp065-2026-11", [("mini2", "alpha", set(range(0, 8)), every), ("mini2", "delta", set(range(10, 28)), every)])
+marks("judging-two", "salt-two", [("mini2", "alpha", set(range(0, 10)), every), ("mbp2", "eps", {0, 1, 2}, range(28)),
+                                  ("mbp2", "zeta", {0, 1, 2}, every), ("mbp2", "delta", {0}, range(6))])
+score65.EXP = tmp
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    score65.card([str(mini2), str(mbp2)], batch2)
+two = buf.getvalue()
+score65.EXP = old[2]
+checks.update({
+    "two machines: the mini's file keeps the first batch's count (Alpha 40)": two.count("answered 48, right 40") == 1,
+    "two machines: Delta's count is the mini's on both cards, nothing left unjudged": two.count("answered 48, right 30") == 2 and "'not judged': 42" not in two,
+    "two machines: reasoning without an end is no answer (Eps 28 answered, 25 right, 20 none)": "answered 28, right 25" in two and "'no answer': 20" in two,
+    "two machines: Alpha under both batches": "Alpha: right on 38 by the later batch's marks, 40 by the first batch's" in two,
+    "two machines: H3 inside the later batch, Zeta counted as fitting the mini": "best MacBook-only 25 (Eps), best that fits the mini 45 (Alpha, Zeta): FAIL" in two,
+    "two machines: the six-task check across batches": "the 6-task check, Delta: right on 5 in mbp2 (the later batch's marks), on 6 in mini2 (the first batch's marks)" in two,
+    "two machines: H1 on the MacBook passes with Zeta alone": "H1 on the mbp: PASS: Zeta\n" in two,
+    "two machines: H4 on the MacBook fails without 65536": "H4 on the mbp (usable at 65536): FAIL" in two,
+    "two machines: the judges are counted per batch": "judges, the first batch:" in two and "judges, the later batch:" in two and "'judged': 130" in two,
+})
+text = text + two
+
 for name, ok in checks.items():
     print(("ok   " if ok else "FAIL ") + name)
 if not all(checks.values()):

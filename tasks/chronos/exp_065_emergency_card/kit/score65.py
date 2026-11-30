@@ -3,6 +3,7 @@
     python3.14 -I kit/score65.py packets runs/mini-<stamp> [runs/mbp-<stamp> ...]   # blind packets for the judges
     python3.14 -I kit/score65.py card    runs/mini-<stamp> [runs/mbp-<stamp> ...]   # the tables, once the judges are in
     python3.14 -I kit/score65.py packets --batch kit/batch2.json                    # a later batch: its own folder, ids and selection
+    python3.14 -I kit/score65.py card --batch kit/batch2.json runs/mini-<stamp> runs/mbp-<stamp>   # the two-machine card
 
 packets: writes judging/packets/<task id>.json (the task, its key, and every non-empty answer under a blind id) and
 judging/map.json (blind id -> run, model, task; never shown to a judge). Empty answers are "no answer" by code and are
@@ -18,7 +19,13 @@ judging/judge1/<task id>.json and judging/judge2/<task id>.json; judging/judge3/
 judge's rows for the blind ids the first two disagreed on.
 
 card: prints, per run and model, Part A (usable context, speed), Part B (answered, right, the three ways to lose, per
-type) and Part C, then the bars H1 to H4 as far as the data allows."""
+type) and Part C, then the bars H1 to H4 as far as the data allows.
+
+card --batch: the two-machine card. List the mini's run first. An answer's marks come from the first batch that judged
+it, so the mini's card stays on the first batch. A file's task rows come from the first run listed that holds them (the
+tasks are run once per file). H3 is read inside the later batch: the best file that runs only on the MacBook against
+the best file that fits the mini, where the files named under "fits_the_mini" count as fitting it. The six-task check
+and the count of the mini's best file under both batches are printed apart."""
 import hashlib
 import json
 import os
@@ -48,8 +55,8 @@ def answers(run_dirs: list) -> dict:
     return out
 
 
-def blind(run, model, task) -> str:
-    return hashlib.sha256(f"{SALT}|{run}|{model}|{task}".encode()).hexdigest()[:10]
+def blind(run, model, task, salt=None) -> str:
+    return hashlib.sha256(f"{salt or SALT}|{run}|{model}|{task}".encode()).hexdigest()[:10]
 
 
 OPEN, CLOSE = "<think>", "</think>"
@@ -117,15 +124,16 @@ def verdict(row: dict, n_must: int, n_not: int):
         return None
 
 
-def judged() -> tuple:
+def judged(folder=None) -> tuple:
     """blind id -> (class, right) by two judges and a third on disagreement; plus counts."""
+    folder = Path(folder or JUDGING)
     tasks = {t["id"]: t for t in json.loads(TASKS.read_text())}
     final, stats = {}, {"judged": 0, "disagreed": 0, "undecided": 0, "malformed": 0}
     for tid, t in tasks.items():
         n_must, n_not = len(t["must"]), len(t.get("must_not", []))
         js = []
         for j in ("judge1", "judge2", "judge3"):
-            f = JUDGING / j / f"{tid}.json"
+            f = folder / j / f"{tid}.json"
             js.append({r["blind"]: verdict(r, n_must, n_not) for r in json.loads(f.read_text())} if f.exists() else {})
         for b in set(js[0]) | set(js[1]):
             a, c, third = js[0].get(b), js[1].get(b), js[2].get(b)
@@ -148,12 +156,18 @@ def slug(label: str) -> str:
     return "".join(c if c.isalnum() else "-" for c in label).strip("-").lower()
 
 
-def collect(run_dirs: list):
+def collect(run_dirs: list, mark=None, stats=None):
     """Per run and model: Part A, Part C, and Part B judged. Part B is run once per file, so a model's task result is
-    taken from whichever run holds its task rows and shown on every machine that has the file."""
+    taken from the first run listed that holds its task rows (a later run replaces it only with more rows) and shown on
+    every machine that has the file. mark(run, model folder, task id) -> (class, right) or None; without one, the marks
+    are those of the one judging folder."""
     tasks = json.loads(TASKS.read_text()) if TASKS.exists() else []
     types = {t["id"]: t["type"] for t in tasks}
-    final, stats = judged() if tasks and (JUDGING / "judge1").exists() else ({}, None)
+    if mark is None:
+        final, stats = judged() if tasks and (JUDGING / "judge1").exists() else ({}, None)
+        mark = lambda run, model, tid: final.get(blind(run, model, tid))  # noqa: E731
+    else:
+        final = True
     ans = answers(run_dirs)
     machines, taskres = {}, {}
     for rd in map(Path, run_dirs):
@@ -178,10 +192,10 @@ def collect(run_dirs: list):
                 for tid, r in mine.items():
                     pt = per_type.setdefault(types.get(tid, 0), [0, 0, 0])  # answered, right, of
                     pt[2] += 1
-                    if r["no_answer"]:
+                    if not answer_of(r):
                         lost["no answer"] += 1
                         continue
-                    v = final.get(blind(rd.name, d.name, tid))
+                    v = mark(rd.name, d.name, tid)
                     if v is None:
                         lost["not judged"] += 1
                     elif v[0] != "answered":
@@ -205,8 +219,32 @@ def emergency_usable(rec: dict, tr) -> bool:
                 and rec["usable"] >= 16384 and rec["tools"] and rec["tools"][0] >= 4)
 
 
-def card(run_dirs: list):
-    machines, taskres, stats, have_judges, n_tasks = collect(run_dirs)
+def two_batches(batch: dict, run_dirs: list) -> dict:
+    """The first batch's marks and a later batch's, kept apart; each answer is looked up under its own batch's ids."""
+    one, stats1 = judged(EXP / "judging")
+    two, stats2 = judged(EXP / batch["judging"])
+    salt2 = batch["salt"]
+
+    def first(run, model, tid):     # the card's rows: the first batch that judged the answer
+        v = one.get(blind(run, model, tid, "exp065-2026-11"))
+        return v if v is not None else two.get(blind(run, model, tid, salt2))
+
+    def later(run, model, tid):     # H3, the six-task check: the later batch only
+        return two.get(blind(run, model, tid, salt2))
+
+    def earlier(run, model, tid):
+        return one.get(blind(run, model, tid, "exp065-2026-11"))
+
+    return {"first": first, "later": later, "earlier": earlier, "stats": (stats1, stats2)}
+
+
+def right_count(mark, run: str, model: str, tids) -> int:
+    return sum(1 for tid in tids if mark(run, model, tid) == ("answered", True))
+
+
+def card(run_dirs: list, batch=None):
+    marks = two_batches(batch, run_dirs) if batch else None
+    machines, taskres, stats, have_judges, n_tasks = collect(run_dirs, marks["first"], marks["stats"][0]) if batch else collect(run_dirs)
     for machine, models in machines.items():
         print(f"\n== {machine} ==")
         for label, rec in models.items():
@@ -246,7 +284,33 @@ def card(run_dirs: list):
         print(f"H4 on the {machine} (usable at {need}): {'PASS: ' + ', '.join(got) if got else 'FAIL'}")
     rev = [l for l, tr in full.items() if tr["lost"]["refused or in part"] >= tr["lost"]["wrong"]]
     print(f"H2 (wrong > refused for every candidate): {'PASS' if full and not rev else 'FAIL for: ' + ', '.join(rev) if rev else 'no complete model'}")
-    if "mini" in machines and "mbp" in machines:
+    if batch and "mini" in machines and "mbp" in machines:
+        ids = [t["id"] for t in json.loads(TASKS.read_text())]
+        fits_named = [l for l in batch.get("fits_the_mini", []) if l in full]
+        only_mbp = [l for l in machines["mbp"] if l not in machines["mini"] and l not in fits_named and l in full]
+        whole = {(Path(s["run"]).name, s["model"]) for s in batch["select"] if s["tasks"] == "all"}
+        again = {l: tr for l, tr in full.items() if tr["machine"] == "mini" and (tr["run"], slug(l)) in whole}  # the mini's files judged again
+        b_counts = {l: right_count(marks["later"], full[l]["run"], slug(l), ids) for l in list(again) + fits_named + only_mbp}
+        for l in again:
+            print(f"{l}: right on {b_counts[l]} by the later batch's marks, {right_count(marks['earlier'], full[l]['run'], slug(l), ids)} by the first batch's")
+        if only_mbp and (again or fits_named):
+            a, b = max(b_counts[l] for l in only_mbp), max(b_counts[l] for l in list(again) + fits_named)
+            print(f"H3 (the larger machine buys better answers), inside the later batch: best MacBook-only {a} ({', '.join(only_mbp)}), "
+                  f"best that fits the mini {b} ({', '.join(list(again) + fits_named)}): "
+                  f"{'PASS' if a - b >= 5 else 'FAIL: the larger machine buys context and speed'}")
+        for s in batch["select"]:
+            if s["tasks"] == "all":
+                continue
+            label = next((l for l in full if slug(l) == s["model"]), None)
+            if label is None:
+                continue
+            there, here = Path(s["run"]).name, full[label]["run"]
+            per = [(tid, marks["later"](there, s["model"], tid), marks["earlier"](here, s["model"], tid)) for tid in s["tasks"]]
+            print(f"the {len(per)}-task check, {label}: right on {sum(1 for _, x, _ in per if x == ('answered', True))} in {there} (the later batch's marks), "
+                  f"on {sum(1 for _, _, y in per if y == ('answered', True))} in {here} (the first batch's marks) | per task (there, here): "
+                  + ", ".join(f"{tid}: {'right' if x == ('answered', True) else 'not judged' if x is None else 'not right'}/"
+                              f"{'right' if y == ('answered', True) else 'not judged' if y is None else 'not right'}" for tid, x, y in per))
+    elif "mini" in machines and "mbp" in machines:
         only_mbp = [l for l in machines["mbp"] if l not in machines["mini"] and l in full]
         fits = [l for l in machines["mini"] if l in full]
         if only_mbp and fits:
@@ -257,8 +321,9 @@ def card(run_dirs: list):
         rights = [tr["right"] for tr in full.values()]
         if min(rights) >= 44 or max(rights) <= 10:
             print("DECLARED: the tasks did not separate the models (every candidate at 44 or more, or at 10 or fewer)")
-    rate = stats["disagreed"] / stats["judged"] if stats["judged"] else 0
-    print(f"judges: {stats} | disagreement {rate:.1%}" + (" | ABOVE 15 %: the right-or-wrong column is unreliable" if rate > 0.15 else ""))
+    for name, st in ((("the first batch", marks["stats"][0]), ("the later batch", marks["stats"][1])) if batch else (("", stats),)):
+        rate = st["disagreed"] / st["judged"] if st["judged"] else 0
+        print(f"judges{', ' + name if name else ''}: {st} | disagreement {rate:.1%}" + (" | ABOVE 15 %: the right-or-wrong column is unreliable" if rate > 0.15 else ""))
 
 
 if __name__ == "__main__":
@@ -267,5 +332,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "packets" and sys.argv[2] == "--batch":
         batch = use_batch(sys.argv[3])
         packets(sorted({str(EXP / s["run"]) for s in batch["select"]}), batch["select"])
+    elif sys.argv[1] == "card" and sys.argv[2] == "--batch":
+        card(sys.argv[4:], json.loads(Path(sys.argv[3]).read_text()))
     else:
         (packets if sys.argv[1] == "packets" else card)(sys.argv[2:])
