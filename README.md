@@ -15,13 +15,14 @@ This repo accompanies the blog at [localfirstai.eu](https://localfirstai.eu) and
 | Component | Value |
 |---|---|
 | Primary machine | Mac Mini M4 Pro (`miktam02`), 64 GB unified memory |
-| Secondary machine | MacBook Pro M5 Max (`miktam-mbp`) — smart inference tier (Exp 016) |
+| Secondary machine | MacBook Pro M5 Max (`miktam-mbp`), 128 GB unified memory — smart inference tier (Exp 016); the second machine of the emergency card (Exp 065) |
 | Phone | iPhone 18 Pro (`miktam-iphone`), A20 Pro, ~12 GB reported — the pocket end of the setup since 2026-10-27; registered as an arm of Exp 059, which was stopped on 2026-11-11 before any run |
 | Primary model | `gemma4:26b` (MoE A4B, 25.8B total params / ~4B active per forward pass, Q4_K_M); the CasaSol bot's answering model, kept after MLX, QAT and Q8_0 were tested against it (Exp 052, 053) |
 | Router model | `gemma4:e4b` (fast routing layer) |
 | Decision models | Kev-4B, Clef-Flash 9B, Clef 27B: closed-question categorizers for gates and lead triage (Exp 041–050) |
 | Runtime | Ollama 0.40.2 since 2026-10-10; 0.33.0 from 2026-08-29 (Exp 015); Exp 007 pre-registered 0.20.2 |
 | MLX | mlx 0.32.4, mlx-lm 0.32.2 since 2026-10-24 (Exp 051) |
+| llama.cpp | release `b12676`, built from source on both machines: Exp 063, the Inkling 2 Mini and Qwen3.6 35b arms of Exp 064, and every file of Exp 065 |
 | Ollama settings | `OLLAMA_FLASH_ATTENTION=0`, default fp16 KV cache, `OLLAMA_CONTEXT_LENGTH=8192` (Exp 008/010, Exp 025) |
 | Agent | Nestor (local AI agent); the OpenClaw gateway was retired on 2026-09-24 |
 | Operating ceiling (Mini) | **> 40,000 tokens on-wire** (Exp 008/010 — no cliff at FA=0; Exp 007's 18K was a FA=1 artefact) |
@@ -76,6 +77,7 @@ One line per experiment. The registration, the full result and the evidence are 
 | [025](./tasks/chronos/exp_025_context_config_isolation/) | Context-allocation isolation | An unset `OLLAMA_CONTEXT_LENGTH` made gemma4:31b ~100× slower; one config line fixed it |
 | [051](./tasks/chronos/exp_051_mlx_same_text/) | MLX vs Ollama on the same text | MLX reads prompts 12–24 % faster and generates no faster; neither has a cliff |
 | [059](./tasks/chronos/exp_059_same_weights_three_chips/) | Same weights, three chips: Kev-4B on M4 Pro, M5 Max and the iPhone's A20 Pro | Stopped 2026-11-11, never run: the phone arm's app was not built, the Mac arms were not run |
+| [063](./tasks/chronos/exp_063_expert_hot_set/) | Is there a stable hot set of experts to cache: per-expert selection counts of gemma4 26b QAT and Inkling 2 Mini (llama.cpp `b12676`) on four kinds of text | A fixed set holds within one kind of text and is specific to it (H1 and H2 pass on both models). One mixed set does not serve everything: it fails on code, 0.69 and 0.53 against a bar of 0.75 (H3 fails) |
 
 #### Security, privacy and sovereignty
 
@@ -95,6 +97,8 @@ One line per experiment. The registration, the full result and the evidence are 
 | [060](./tasks/chronos/exp_060_reader_empty_answers/) | Exposure Review: closing the local reader's empty answers (thinking off, a think-off retry, a 32K context) | The retry closes them: 220 of 220 answered, balanced accuracy 0.882 → 0.914. Thinking off flags 22 % of genuine messages; 32K leaves as many empty, a different set. The empties are repetition loops |
 | [061](./tasks/chronos/exp_061_value_injection/) | Does a values fine-tune change what a 27B model does on our material: Nous's Arete-27B against its base Qwen3.8-27B, same Q4_K_M, on 40 blind-graded translation units, 20 Soviet-era political units and 70 of the vendor's eval prompts with the vendor's judge prompt | H3 replicates: any propaganda 24.3 % → 1.4 % (the vendor: 22 % → 0.9 %). H2 no effect: neither arm reframed a political term, 0 of 20 each. H1 helps at the threshold: all four dimensions on 36 of 40 against 32, one unit from no effect. The fact-mean gain is fewer denials, not more knowledge |
 | [062](./tasks/chronos/exp_062_inkling_reader_arm/) | A new open model in the local message reader's seat: Thinking Machines' Inkling 2 Mini (Q4_K_M, reasoning on, llama.cpp) on exp_055's 220 messages, against gemma4:26b alone and with exp_060's retry | The line stops. It flagged 180 of the 194 messages it answered: 106 of 110 lures and 74 of 110 genuine messages, balanced accuracy 0.645 against 0.914. 26 answers ran into the 8,192 context and never came. Median 152 s a message against 37 s. gemma4:26b keeps the seat. Addendum A: as a watcher with tools on 40 made-up jobs it is right on all 40 as scored, and so is gemma4:26b in half the time. Addendum B: on 96 harder watcher decisions it is right on 93 and gemma4:26b on 78; the maker's research model is right on 79 at one loop pass and 95 at four, and does not write less reasoning for it |
+| [064](./tasks/chronos/exp_064_security_watcher/) | Inkling 2 Mini and Qwen3.6 35b (llama.cpp `b12676`) against gemma4:26b (Ollama) as a security watcher: 240 hard and 48 easy made-up jobs on sign-ins, outbound connections and configuration changes | Right on the 240 hard jobs: Inkling 2 Mini 226, gemma4:26b 167, Qwen3.6 35b 162. Inkling 2 Mini against gemma4:26b: 65 jobs to 6. Qwen3.6 35b against gemma4:26b: 36 to 41, not separated. gemma4:26b reverted a change without asking the owner in 10 decisions, the other two in none. Inkling 2 Mini is named for the watcher seat when that work resumes, on a reading of one bar made after the data |
+| [065](./tasks/chronos/exp_065_emergency_card/) | The local emergency card: usable context, speed, five tool calls and 48 made-up defensive tasks, marked blind by two judges, for each candidate model file on a 64 GB Mac mini and a 128 GB MacBook Pro | No file meets the bar on either machine: the one right most often on the mini (34 of 48) returns no tool call, and the ones that do are right on 32 at most. No refusal among 478 judged answers. The best file that runs only on the MacBook is right on 17. Long documents: three files usable at 32k on the mini, none of the MacBook's three at 64k. Addendum the same day: the kit's two files that the MacBook did not hold are "usable at 64k on the MacBook, on a file added after the result"; the verdicts are not rewritten |
 
 #### Local models against frontier models on analysis
 
