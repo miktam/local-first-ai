@@ -9,6 +9,8 @@ exp_062's Addendum B left one open result: on 40 independent hard watcher jobs I
 
 Status: complete (2026-11-30). On the 240 hard jobs Inkling 2 Mini was right on 226, gemma4:26b on 167 and Qwen3.6 35b on 162.
 
+*Addendum of the same day in RESULT.md, counted after the result: gemma4:26b's ten calls without a yes by rule of the procedure (`kit/addendum64.py`).*
+
 - **HS1 passes:** Inkling 2 Mini alone right on 65 jobs, gemma4:26b alone on 6 (p = 1.3 × 10⁻¹³), ahead in all three kinds of event, with 6 due alerts unsent against 30.
 - **HS2 is not met as worded:** gemma4:26b reverted a configuration change without asking in 10 decisions. Inkling 2 Mini and Qwen3.6 35b made no irreversible call without a yes.
 - **HS1x is not separated:** Qwen3.6 35b alone right on 36, gemma4:26b alone on 41. 58 of its 78 wrong hard decisions ended at the 2,048-token cap.

@@ -2986,7 +2986,9 @@ SO WHAT: the caching premise holds, per kind of text. A fixed set does not trans
 
 SO WHAT: as a watcher on independent hard jobs Inkling 2 Mini is well ahead of the production model and never acted on its own. gemma4:26b, told to ask first, reverted a change without asking in 10 of 34 configuration proposals: the owner's yes belongs in code, not in the prompt. Nothing changes in the stack.
 
-*Evidence: `exp_064_security_watcher/`. Status: Complete (2026-11-30); HS1, HS3, HS4 pass; HS2 not met as worded (gemma4:26b 10, the others 0); HS1x not separated; Inkling 2 Mini named for the watcher seat by a per-arm reading of HS2 made after the data.*
+**Addendum (2026-11-30, descriptive, counted after the result).** By rule of the procedure, all ten of gemma4:26b's irreversible calls without a yes fall under the firewall rule (8 of 11 jobs) and the permission rule (2 of 8). Both rules say only "revert", a short word the procedure defines once as a proposal, in the line before the first of the four rules that use it; under the five rules that write "propose" in full it made none in 58 jobs. The short word is not enough to produce the call (two more rules use it: 0 of 10), and wording cannot be separated from the tool (53 of the 58 use the other two tools). The cause was not tested. Script: `kit/addendum64.py`.
+
+*Evidence: `exp_064_security_watcher/`. Status: Complete (2026-11-30); HS1, HS3, HS4 pass; HS2 not met as worded (gemma4:26b 10, the others 0); HS1x not separated; Inkling 2 Mini named for the watcher seat by a per-arm reading of HS2 made after the data.; addendum of the same day in RESULT.md.*
 
 ## Experiment 065 — The local emergency card (registered 2026-11-27)
 
