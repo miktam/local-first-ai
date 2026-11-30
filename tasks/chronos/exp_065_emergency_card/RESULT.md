@@ -83,6 +83,10 @@ Inkling 2 Mini IQ4_NL answered the same six tasks on both machines, with samplin
 - The card decides which files the emergency kit carries. It names none as the first to open, so that choice is Andrei's, with the tables above. The mini's two best files have not been measured on the MacBook.
 - Nothing in the running stack changes.
 
+## What the kit carries (decided 2026-11-30, after this result)
+
+Andrei: "80: carry the best available, limits named". For work with tools, Qwen3.6 35b and Inkling 2 Mini IQ4_NL; for reading, the production gemma4 26b file. None meets the bar above, and the limits in the tables go with them. Qwen3.6 35b and the gemma file had no copy on the MacBook; Amendment 1 in the registration adds a measuring pass for them there (context ladder and tool calls only), to be reported in an addendum to this file.
+
 ## Files
 
 | File | What it is |

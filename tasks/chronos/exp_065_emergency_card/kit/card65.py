@@ -42,7 +42,8 @@ SIZES_ARG = []
 # ---------- model files ----------
 
 def models_on_this_machine():
-    """label -> (path, template or None). Ollama tags are resolved to their weight file; plain files by path."""
+    """label -> (path, template or None). Ollama tags are resolved to their weight file; plain files by path. An Ollama
+    entry may name a "copy": where the same weight file sits on a machine without Ollama. Its "sha256" is then checked."""
     out = {}
     for m in json.loads((KIT / "models65.json").read_text()):
         path = None
@@ -55,11 +56,18 @@ def models_on_this_machine():
             files = [f for f in files if f.exists()]
             if files:
                 path = max(files, key=lambda p: p.stat().st_size)
+            elif m.get("copy") and Path(os.path.expanduser(m["copy"])).exists():
+                path = Path(os.path.expanduser(m["copy"]))
         else:
             p = Path(os.path.expanduser(m["ref"]))
             path = p if p.exists() else None
         out[m["label"]] = (path, (KIT / m["template"]) if m.get("template") else None)
     return out
+
+
+def expected_hashes() -> dict:
+    """label -> the sha256 its entry in models65.json names, for the files that are copied between machines."""
+    return {m["label"]: m["sha256"] for m in json.loads((KIT / "models65.json").read_text()) if m.get("sha256")}
 
 
 def parts_limit() -> dict:
@@ -481,6 +489,12 @@ def run(a):
             print(f"[{label}] hashing {info['bytes'] / 1e9:.1f} GB", flush=True)
             info["sha256"] = sha256(path)
             info["template"] = template.name if template else "the file's own"
+        want = expected_hashes().get(label)
+        if want and info["sha256"] != want:  # a copied file that is not the file the other machine measured
+            info["note"] = "the file's sha256 is not the one named in models65.json; not run"
+            meta_path.write_text(json.dumps(meta, indent=1))
+            print(f"[{label}] the file's sha256 differs from the one in models65.json: not run", flush=True)
+            continue
         g = gguf_meta(path)
         arch = g.get("general.architecture")
         n_ctx_train = g.get(f"{arch}.context_length")

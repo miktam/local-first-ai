@@ -422,3 +422,28 @@ Andrei, 2026-11-30, with the counts above in front of him: "77: judge with the r
 - **The public copy** (`public/`, built by `kit/mask65.py`, now also from `judging2/`) holds the MacBook's run files and this batch's marks and map. No file of the MacBook's run or of this batch needed a mask: the 6 changed files and 19 replacements are the first batch's. Every file of `public/` matches a recorded hash, directly (264) or through the unmasked hash in `public/masked.json` (6), and the scorer run on `public/` prints the same card, character for character. The privacy check passed in block mode; its warnings, read: the made-up home folders of the tasks' made-up users, and two standard file names it takes for hosts.
 - **Inkling 2 Mini's 42 unregistered answers from the MacBook** are in the public run file, as the run wrote them, and in no packet, no mark and no count.
 
+## Amendment 1 (2026-11-30, 14:23 CET): what the kit carries, and a measuring pass on the MacBook for two files. Made after the result, with the result known
+
+**Why.** The card was to decide which files the kit carries, and it names none as the first to open. Andrei, 2026-11-30, with [RESULT.md](RESULT.md) in front of him: "80: carry the best available, limits named".
+
+**What the kit carries.**
+
+- **For work with tools: Qwen3.6 35b and Inkling 2 Mini IQ4_NL.** Right on 32 and 31 of the 48 tasks, a difference this run does not establish, both with tool calls on 5 of 5. On the mini Qwen3.6 35b is usable at 32k and writes 61 tokens a second, Inkling 2 Mini at 16k and 25. In [exp_064](../exp_064_security_watcher/RESULT.md)'s watcher jobs Inkling 2 Mini was right far more often (226 of 240 against 162).
+- **For reading: the production gemma4 26b file,** right on 34, on the borrowed chat format. It returns no tool call.
+- **The limits go with them:** none of the three meets the bar for "emergency-usable"; each is wrong on about a third of the tasks; the first hour of an incident is the weakest type of task, and each of the three is right on 3 of its 8.
+- Ling-3.2-air and Nanbeige4.3 33B are not carried: at the 8,192-token cap they wrote no answer on 27 and 29 of 48 tasks.
+
+**The pass.** Qwen3.6 35b and the production gemma file were measured on the mini only, because the MacBook had no copy of them. They are now copied there and measured:
+
+- **Parts A and C only** (the context ladder and the five tool calls), with the kit as it ran before, in a run folder of its own. The 48 tasks are not run again: by the once-per-file rule their counts stay the mini's.
+- **The same weight files:** each copy is checked against the sha256 the mini's run recorded (`kit/models65.json` now names it), and a copy that differs is not run.
+- **The run line's filter words match these two labels and no other** (checked by code against the full list, after the fault of 29 November).
+
+**What it can and cannot change, fixed before the pass.**
+
+- **The result of 30 November stands as published.** The pass is reported in an addendum to RESULT.md, named as measured after the result was known.
+- **H1 cannot change:** neither file is emergency-usable on its task count and tool calls, whatever its context.
+- **H3 cannot change:** both files fit the mini.
+- **H4's MacBook half was read on the three files the MacBook held.** If either of these two is usable at 64k there, the addendum says so in those words: "usable at 64k on the MacBook, on a file added after the result". The verdict printed on 30 November is not rewritten.
+- The card for the MacBook gets two more rows, marked as added by this amendment.
+
