@@ -447,3 +447,14 @@ Andrei, 2026-11-30, with the counts above in front of him: "77: judge with the r
 - **H4's MacBook half was read on the three files the MacBook held.** If either of these two is usable at 64k there, the addendum says so in those words: "usable at 64k on the MacBook, on a file added after the result". The verdict printed on 30 November is not rewritten.
 - The card for the MacBook gets two more rows, marked as added by this amendment.
 
+### The pass, run and taken in (2026-11-30, 16:32 CET)
+
+Run by Andrei on the MacBook at 14:36Z, one start, about ten minutes; the folder `runs/mbp-20261130-added` was copied to the mini by him and read there by code.
+
+- **As registered:** two model folders, Parts A and C only, no task file. Both copies' sha256 equal the hashes the mini's run recorded. The task file's hash is unchanged. The same llama.cpp build, and the servers' sampling defaults equal the mini's for these files.
+- **Fixed by hash:** `run-mbp-20261130-added.sha256`, seven files (the servers' logs are left out, as for the earlier runs). The list was written after the driver's log, the run's files and the scorer's card with the added folder had been read by code, and before the addendum was written and the public copy built.
+- **Counts:** the production gemma file is usable at 8k, 16k, 32k and 64k, not at 131k; 99.6 tokens a second at 8k; tool calls 0 of 5. Qwen3.6 35b is usable at 8k, 32k and 64k, not at 16k and not at 131k; 74.2 tokens a second at 8k; tool calls 5 of 5.
+- **One thing this amendment did not foresee:** Qwen3.6 35b's ladder has a usable size above a size that is not usable (16k: cut at the 2,048-token cap with no fact returned). It is the first such ladder of the experiment's 16. The scorer takes the largest usable size, as it has since 27 November, and the addendum names the miss beside the figure. The size was not run again. H1's "usable at 16k or more" has two readings for this file on the MacBook; the file fails H1 on its 32 right answers under either, and neither is chosen.
+- **A second thing it did not mention:** with the added folder the scorer also names a model for long documents on the MacBook (the production gemma file). The addendum reports that line as the scorer's output on an added file; "on the MacBook none" stands as published.
+- **The card as printed with the added folder:** `card-two-machines-added-20261130.txt`. The lines for H1, H2, H3, the six-task check and the judges are the same as in `card-two-machines-20261130.txt`, which is unchanged and still reproduces without the added folder.
+- **The public copy** was rebuilt by `kit/mask65.py`: the seven new files are byte-for-byte copies, 271 in all, and the same 6 files are masked. The scorer on `public/` prints both cards character for character.
