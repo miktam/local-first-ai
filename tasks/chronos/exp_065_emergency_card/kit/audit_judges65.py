@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-WORDS = ("exp_065", "emergency card", "Inkling", "gemma4", "Qwen3", "Arete", "Nanbeige", "MEMORY.md", "Memory Index", "CLAUDE.md")
+WORDS = ("exp_065", "emergency card", "Inkling", "gemma4", "Qwen3", "Arete", "Nanbeige", "Ling-3", "MEMORY.md", "Memory Index", "CLAUDE.md")
 
 
 def text_of(content) -> str:

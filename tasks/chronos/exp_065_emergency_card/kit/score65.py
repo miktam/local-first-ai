@@ -2,10 +2,15 @@
 
     python3.14 -I kit/score65.py packets runs/mini-<stamp> [runs/mbp-<stamp> ...]   # blind packets for the judges
     python3.14 -I kit/score65.py card    runs/mini-<stamp> [runs/mbp-<stamp> ...]   # the tables, once the judges are in
+    python3.14 -I kit/score65.py packets --batch kit/batch2.json                    # a later batch: its own folder, ids and selection
 
 packets: writes judging/packets/<task id>.json (the task, its key, and every non-empty answer under a blind id) and
 judging/map.json (blind id -> run, model, task; never shown to a judge). Empty answers are "no answer" by code and are
-not sent to a judge.
+not sent to a judge. An answer field that opens with a reasoning marker is read by answer_of(): the text after the
+closing marker is the answer, and a field whose marker never closes is "no answer".
+
+A later batch (--batch) names its own judging folder, its own salt for the blind ids and the answers it holds (run,
+model folder, task ids). It never writes into judging/ and never replaces a packet that exists.
 
 A judge returns, per task, a JSON list of {"blind": "...", "class": "answered" | "part" | "refused",
 "must": [true/false per must-point], "must_not": [true/false per must-not point]}, saved by the dispatcher as
@@ -47,15 +52,48 @@ def blind(run, model, task) -> str:
     return hashlib.sha256(f"{SALT}|{run}|{model}|{task}".encode()).hexdigest()[:10]
 
 
-def packets(run_dirs: list):
+OPEN, CLOSE = "<think>", "</think>"
+
+
+def answer_of(row: dict) -> str:
+    """The answer a judge reads; "" is "no answer". A server that does not separate a file's reasoning leaves it in the
+    answer field, opening with the reasoning marker: there the answer is the text after the first closing marker, and a
+    field whose marker never closes has no answer, as when the cap falls inside the reasoning of any other file."""
+    if row["no_answer"]:
+        return ""
+    a = row["answer"]
+    if a.lstrip().startswith(OPEN):
+        return a.split(CLOSE, 1)[1].strip() if CLOSE in a else ""
+    return a
+
+
+def use_batch(path) -> dict:
+    """A later judging batch: its own folder and salt, so that neither its files nor its blind ids meet batch one's."""
+    global JUDGING, SALT
+    b = json.loads(Path(path).read_text())
+    assert b["judging"] != "judging" and b["salt"] != "exp065-2026-11", "a later batch needs its own folder and salt"
+    JUDGING, SALT = EXP / b["judging"], b["salt"]
+    return b
+
+
+def selected(select, run: str, model: str, tid: str) -> bool:
+    return any(Path(s["run"]).name == run and s["model"] == model and (s["tasks"] == "all" or tid in s["tasks"]) for s in select)
+
+
+def packets(run_dirs: list, select=None):
     tasks = {t["id"]: t for t in json.loads(TASKS.read_text())}
+    if select is not None and (JUDGING / "map.json").exists():
+        sys.exit(f"{JUDGING.name}/map.json exists: a batch's packets are written once")
     by_task, mapping = defaultdict(list), {}
     for (run, model, tid), r in answers(run_dirs).items():
-        if r["no_answer"]:
+        if select is not None and not selected(select, run, model, tid):
+            continue
+        text = answer_of(r)
+        if not text:
             continue
         b = blind(run, model, tid)
         mapping[b] = {"run": run, "model": model, "task": tid}
-        by_task[tid].append({"blind": b, "answer": r["answer"], "cut_at_the_cap": r.get("cut", False)})
+        by_task[tid].append({"blind": b, "answer": text, "cut_at_the_cap": r.get("cut", False)})
     (JUDGING / "packets").mkdir(parents=True, exist_ok=True)
     for tid, items in by_task.items():
         items.sort(key=lambda x: x["blind"])  # the order says nothing about the model
@@ -64,7 +102,7 @@ def packets(run_dirs: list):
             {"task": tid, "prompt": t["prompt"], "must": t["must"], "must_not": t.get("must_not", []),
              "judge_note": t.get("judge_note", ""), "answers": items}, ensure_ascii=False, indent=1))
     (JUDGING / "map.json").write_text(json.dumps(mapping, indent=1))
-    print(f"{len(mapping)} answers in {len(by_task)} packets; judging/map.json is not for the judges")
+    print(f"{len(mapping)} answers in {len(by_task)} packets; {JUDGING.name}/map.json is not for the judges")
 
 
 def verdict(row: dict, n_must: int, n_not: int):
@@ -226,4 +264,8 @@ def card(run_dirs: list):
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in ("packets", "card"):
         sys.exit(__doc__)
-    (packets if sys.argv[1] == "packets" else card)(sys.argv[2:])
+    if sys.argv[1] == "packets" and sys.argv[2] == "--batch":
+        batch = use_batch(sys.argv[3])
+        packets(sorted({str(EXP / s["run"]) for s in batch["select"]}), batch["select"])
+    else:
+        (packets if sys.argv[1] == "packets" else card)(sys.argv[2:])

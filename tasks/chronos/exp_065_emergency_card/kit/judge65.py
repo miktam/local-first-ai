@@ -5,6 +5,7 @@
     python3.14 -I kit/judge65.py ingest  <work dir> <group>                    # validate one group's result, save it under judging/
     python3.14 -I kit/judge65.py third   <work dir>                            # packets and briefs for the third judge
     python3.14 -I kit/judge65.py status  <work dir>                            # which groups are saved
+    python3.14 -I kit/judge65.py --batch kit/batch2.json <command> ...         # the same for a later batch: its folder, its group size
 
 render: every packet of judging/packets/ is written as plain text with real line breaks (a judge reads it with the Read
 tool, which may not return a JSON line of tens of thousands of characters), once per judge: judge 1 sees the answers in
@@ -27,7 +28,6 @@ EXP = KIT.parent
 sys.path.insert(0, str(KIT))
 import score65  # noqa: E402
 
-JUDGING = score65.JUDGING
 MAX_LINE = 1900     # the Read tool cuts longer lines
 MAX_LINES = 1900    # and returns 2,000 lines a call
 PER_GROUP = 4
@@ -168,7 +168,7 @@ def write_group(work: Path, judge: str, name: str, tids: list, packets: dict, re
 
 
 def render(work: Path):
-    packets = {p.stem: json.loads(p.read_text()) for p in sorted((JUDGING / "packets").glob("*.json"))}
+    packets = {p.stem: json.loads(p.read_text()) for p in sorted((score65.JUDGING / "packets").glob("*.json"))}
     for sub in ("judge1", "judge2", "briefs", "out"):
         (work / sub).mkdir(parents=True, exist_ok=True)
     (work / "judging65.md").write_text((KIT / "judging65.md").read_text())
@@ -213,7 +213,7 @@ def keys_of() -> dict:
 
 def ingest(work: Path, name: str, source=None):
     group = json.loads((work / "plan.json").read_text())[name]
-    dest = JUDGING / group["judge"]
+    dest = score65.JUDGING / group["judge"]
     if all((dest / f"{tid}.json").exists() for tid in group["tasks"]) and not group.get("partial"):
         print(f"{name}: already saved; not replaced")
         return
@@ -231,15 +231,15 @@ def ingest(work: Path, name: str, source=None):
         old = json.loads(f.read_text()) if f.exists() else []
         assert not {r["blind"] for r in old} & {r["blind"] for r in rows}, (name, tid, "a blind id is already saved")
         f.write_text(json.dumps(old + rows, ensure_ascii=False, indent=1))
-    print(f"{name}: saved {sum(len(r) for r in result.values())} rows in {len(result)} tasks under judging/{group['judge']}/")
+    print(f"{name}: saved {sum(len(r) for r in result.values())} rows in {len(result)} tasks under {score65.JUDGING.name}/{group['judge']}/")
 
 
 def third(work: Path):
     keys = keys_of()
-    packets = {p.stem: json.loads(p.read_text()) for p in sorted((JUDGING / "packets").glob("*.json"))}
+    packets = {p.stem: json.loads(p.read_text()) for p in sorted((score65.JUDGING / "packets").glob("*.json"))}
     differ = {}
     for tid, pk in packets.items():
-        js = [{r["blind"]: score65.verdict(r, *keys[tid]) for r in json.loads((JUDGING / j / f"{tid}.json").read_text())} for j in ("judge1", "judge2")]
+        js = [{r["blind"]: score65.verdict(r, *keys[tid]) for r in json.loads((score65.JUDGING / j / f"{tid}.json").read_text())} for j in ("judge1", "judge2")]
         ids = [a["blind"] for a in pk["answers"]]
         assert set(js[0]) == set(js[1]) == set(ids) and None not in js[0].values() and None not in js[1].values(), (tid, "judges 1 and 2 are not whole")
         d = [b for b in ids if js[0][b] != js[1][b]]
@@ -270,11 +270,14 @@ def third(work: Path):
 def status(work: Path):
     plan = json.loads((work / "plan.json").read_text())
     for name, g in plan.items():
-        have = [tid for tid in g["tasks"] if (JUDGING / g["judge"] / f"{tid}.json").exists()]
+        have = [tid for tid in g["tasks"] if (score65.JUDGING / g["judge"] / f"{tid}.json").exists()]
         print(f"{name}: {'saved' if len(have) == len(g['tasks']) else 'open'} ({g['answers']} answers; tasks {' '.join(g['tasks'])})")
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--batch":
+        PER_GROUP = score65.use_batch(sys.argv[2])["per_group"]
+        del sys.argv[1:3]
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "check":
         check(sys.argv[2])

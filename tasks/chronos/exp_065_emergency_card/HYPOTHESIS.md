@@ -365,3 +365,47 @@ The privacy check stops the run's answer files: in 19 places the models wrote an
 
 **Open before the second judging batch, Andrei's choice, to be recorded here before any judge reads an answer:** whether Nanbeige4.3 33B's fields go to the judges as recorded (48 answers, 1,511,922 characters, most of it reasoning), or by a rule applied by code (the text after the closing marker is the answer; a field without a closing marker is "no answer", as for the other files: 19 answers, 117,357 characters, 29 no answer). The first batch was 432 answers and 1.66 million characters. As recorded the second is 123 answers and 1.78 million characters; by the rule, 94 answers and 0.39 million.
 
+## The second judging batch: the rule for reasoning in an answer field, and the dispatch (2026-11-30, 13:48 CET, written before any packet of the batch exists and before any judge has seen an answer of it)
+
+Andrei, 2026-11-30, with the counts above in front of him: "77: judge with the reasoning rule" and "78: leave the 42 unjudged".
+
+**The rule, applied by code (`answer_of` in `kit/score65.py`, tested on made-up rows in `kit/test_score65.py`).**
+
+- An answer field that opens with the reasoning marker `<think>` holds reasoning the server did not separate. The answer is the text after the first closing marker `</think>`, with the white space at its ends removed.
+- A field whose marker never closes, or with nothing after the closing marker, is "no answer". It goes to no judge and counts as no answer on the card, as for every other file when the cap falls inside its reasoning.
+- Every other field is the answer as recorded, unchanged.
+- What it touches, counted by code with no answer opened: Nanbeige4.3 33B's 48 fields, which become 19 answers (117,357 characters) and 29 no answer. The other 576 task rows of the two runs are unchanged by it, so the first batch's packets would be the same under it.
+- A judge still sees whether an answer was cut at the cap: 8 of the 19 were.
+
+**What the batch holds** (`kit/batch2.json`): 94 answers, 385,081 characters, in 48 packets of one to four answers.
+
+| Run | File | Tasks | Answers |
+|---|---|---|---|
+| MacBook | Nanbeige4.3 33B | all 48 | 19 |
+| MacBook | Ling-3.2-air | all 48 | 21 |
+| MacBook | Inkling 2 Mini IQ4_NL | the six of the check | 6 |
+| mini | gemma4 26b, the production file: the mini's best file by the first batch (right on 34) | all 48 | 48 |
+
+- **Inkling 2 Mini's other 42 answers from the MacBook are in no packet** (Andrei's 78). They stay in the run folder.
+- **The same file's six answers from the mini are not judged again.** The six-task check therefore compares marks of this batch with marks of the first, and the result says so.
+
+**The dispatch.** As for the first batch (`kit/judge65.py`, the same brief, the same rules of marking in `kit/judging65.md`, the same refusal of a faulty result, a third judge on the answers where the first two differ), with these differences, fixed now:
+
+- **Its own folder and its own blind ids.** The batch's packets, map and marks are in `judging2/`, not in `judging/`, and its blind ids come from a different salt, so the 48 answers of the mini's best file do not carry the ids they had in the first batch. The code refuses to write a later batch into `judging/` and refuses to write a batch's packets twice.
+- **Eight packets a session, not four.** The packets hold 2 answers on average, against 9 in the first batch. Each judge is 6 fresh sessions of 8 packets, 9 to 20 answers each: judge 1 reads eight consecutive tasks with the answers in the order of their blind ids, judge 2 one task from each eighth of the list with the answers in the reverse order.
+- **A pilot first:** one session of each judge. Their token count is reported to Andrei before the other ten go; the estimate he was given is 1 to 2 million tokens for the batch.
+- **The known limit stands:** the sessions may carry the dispatcher's workspace notes in their context. Their transcripts are audited by code as before, now also for this batch's file names.
+
+**Which marks feed what.**
+
+- **The mini's card, published on 29 November, stays on the first batch's marks.** Nothing in it changes.
+- **This batch's marks** give the MacBook card's task counts for Ling-3.2-air and Nanbeige4.3 33B, H2 for those two files, the six-task check's MacBook side, and H3.
+- **H3 is read inside this batch:** the best file that runs only on the MacBook (Ling-3.2-air) against the best file that fits the mini, which is the better of the production gemma file by this batch's marks and Nanbeige4.3 33B (which fits the mini, as fixed on 29 November).
+- **The production gemma file's count under this batch is reported beside its 34 from the first batch,** as a measure of how far the same answers' marks move between two sets of judges. It changes no bar on the mini.
+- **The 15 % rule on the judges' disagreement is read per batch.**
+
+**What the counts settle before any judge of this batch, added to the three points above.**
+
+- **H1 on the MacBook is not met, whatever the marks.** A file needs 46 or more tasks answered. Under the rule Nanbeige4.3 33B has 19 answers (by type, of 8: 4, 1, 5, 4, 1, 4), Ling-3.2-air has 21, and Inkling 2 Mini's count on the tasks is the mini's (right on 31, against the 34 needed).
+- So this batch decides no pass or fail of H1, H3 or H4. It decides H2 for two files, the task counts on the MacBook's card, and the six-task check.
+

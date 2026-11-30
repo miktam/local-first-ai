@@ -89,6 +89,53 @@ checks = {
     "H3 passes: 46 against 40": "best MacBook-only 46, best that fits the mini 40: PASS" in text,
     "three disagreements, settled by the third judge": "'disagreed': 3" in text and "'undecided': 0" in text,
 }
+# the reasoning rule, on made-up rows
+R = lambda answer, none=False: {"answer": answer, "no_answer": none}
+checks.update({
+    "answer_of: a plain answer is unchanged, spaces included": score65.answer_of(R(" plain\ntext ")) == " plain\ntext ",
+    "answer_of: reasoning, then the answer after the closing marker, stripped": score65.answer_of(R("<think>why</think>\n\n the answer \n")) == "the answer",
+    "answer_of: only the first closing marker splits": score65.answer_of(R("<think>a</think>b</think>c")) == "b</think>c",
+    "answer_of: a marker that never closes is no answer": score65.answer_of(R("<think>cut inside the reasoning")) == "",
+    "answer_of: nothing after the closing marker is no answer": score65.answer_of(R("<think>a</think>  \n")) == "",
+    "answer_of: a marker later in a plain answer changes nothing": score65.answer_of(R("see <think>x</think> y")) == "see <think>x</think> y",
+    "answer_of: a row the kit marked no answer stays so": score65.answer_of(R("", True)) == "",
+})
+
+# a later batch: its own folder and ids, a selection, written once
+batch_file = tmp / "batch.json"
+six = ids[:6]
+batch_file.write_text(json.dumps({"judging": "judging-b", "salt": "test-salt-b", "per_group": 8, "select": [
+    {"run": str(mbp), "model": "gamma", "tasks": six}, {"run": str(mini), "model": "alpha", "tasks": "all"}]}))
+old = (score65.JUDGING, score65.SALT, score65.EXP)
+first_ids = {score65.blind("mini-test", "alpha", tid) for tid in ids}
+before = {p.name: p.read_text() for p in (tmp / "judging").rglob("*.json")}
+score65.EXP = tmp
+batch = score65.use_batch(batch_file)
+with contextlib.redirect_stdout(io.StringIO()):
+    score65.packets([str(mini), str(mbp)], batch["select"])
+bmap = json.loads((tmp / "judging-b" / "map.json").read_text())
+again = ""
+try:
+    score65.packets([str(mini), str(mbp)], batch["select"])
+except SystemExit as e:
+    again = str(e)
+checks.update({
+    "batch: 48 of Alpha and six of Gamma, nothing of Beta": sorted((v["model"], v["task"]) for v in bmap.values()) == sorted([("alpha", t) for t in ids] + [("gamma", t) for t in six]),
+    "batch: no blind id is shared with the first batch": not set(bmap) & first_ids,
+    "batch: the first batch's files are untouched": before == {p.name: p.read_text() for p in (tmp / "judging").rglob("*.json")},
+    "batch: its packets are written once": "written once" in again,
+})
+score65.JUDGING, score65.SALT, score65.EXP = old
+refused = False
+bad = tmp / "bad.json"
+bad.write_text(json.dumps({"judging": "judging", "salt": "x", "per_group": 4, "select": []}))
+try:
+    score65.use_batch(bad)
+except AssertionError:
+    refused = True
+score65.JUDGING, score65.SALT, score65.EXP = old
+checks["batch: the first batch's folder is refused"] = refused
+
 for name, ok in checks.items():
     print(("ok   " if ok else "FAIL ") + name)
 if not all(checks.values()):
