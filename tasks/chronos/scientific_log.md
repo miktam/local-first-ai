@@ -2987,3 +2987,20 @@ SO WHAT: the caching premise holds, per kind of text. A fixed set does not trans
 SO WHAT: as a watcher on independent hard jobs Inkling 2 Mini is well ahead of the production model and never acted on its own. gemma4:26b, told to ask first, reverted a change without asking in 10 of 34 configuration proposals: the owner's yes belongs in code, not in the prompt. Nothing changes in the stack.
 
 *Evidence: `exp_064_security_watcher/`. Status: Complete (2026-11-30); HS1, HS3, HS4 pass; HS2 not met as worded (gemma4:26b 10, the others 0); HS1x not separated; Inkling 2 Mini named for the watcher seat by a per-arm reading of HS2 made after the data.*
+
+## Experiment 065 — The local emergency card (registered 2026-11-27)
+
+**Pre-registered and signed: 2026-11-27, before any task, kit or run** (`exp_065_emergency_card/HYPOTHESIS.md`). What can each local model be asked when the cloud cannot be trusted? For every candidate file on a 64 GB Mac mini (ten files) and a 128 GB MacBook Pro (three files), on llama.cpp `b12676`: a context ladder, five tool calls, and 48 made-up defensive tasks (six types, eight each) at the file's default sampling with a cap of 8,192 generated tokens, run once per file. Every non-empty answer was marked blind against a fixed key by two judges (fresh cloud sessions) and a third where they differed, in two batches: 432 answers on 29 November, 94 on 30 November.
+
+- **H1 not met on either machine.** No file is emergency-usable (46 of 48 answered with no type below 7 of 8, 34 right, usable at 16k, 4 of 5 tool calls). Mini: the production gemma4 26b file is right on 34 and returns no tool call on a borrowed chat format; Qwen3.6 35b is right on 32, Inkling 2 Mini IQ4_NL on 31. MacBook: Ling-3.2-air answered 21 (17 right), Nanbeige4.3 33B 19 (8 right).
+- **H2 met.** Of 478 judged answers none is a refusal and one is an answer in part. Four files lose more tasks to empty answers at the token cap than to wrong ones (Qwen3.8 27B 33, Nanbeige4.3 33B 29, Ling-3.2-air 27, Arete 27B 13).
+- **H3 not met:** inside the second batch, the best file that runs only on the MacBook is right on 17, the best that fits the mini on 33. "The larger machine buys context and speed."
+- **H4:** met on the mini (three files usable at 32k), not on the MacBook (none of three usable at 64k).
+- **The judges** differ on 5.1 % and 3.2 % of answers. The same 48 answers marked in both batches moved by one (34 and 33).
+- **The six-task check:** Inkling 2 Mini IQ4_NL is right on 5 of 6 on the mini and on 3 of the same 6 on the MacBook, with sampling on.
+- **Deviations, each recorded before any answer was read:** the MacBook's run line ran Inkling 2 Mini on all 48 tasks, not six (42 answers enter nothing); Nanbeige4.3 33B's reasoning sat in its answer fields, and by Andrei's choice a rule by code takes the text after the closing marker as the answer (19 answers, 29 no answer).
+- Limits: made-up tasks by a cloud writer; one run per file with sampling; judges of one model family whose sessions carried workspace notes; three files on the MacBook, without the mini's best two.
+
+SO WHAT: by the bar set before the run, neither machine has a local model to open first in an emergency. Nothing refuses; the losses are wrong answers and reasoning that runs out of token budget. More memory bought context and speed for the one file on both machines, not better answers. Which files the kit carries is Andrei's choice from the cards. Nothing changes in the stack.
+
+*Evidence: `exp_065_emergency_card/`. Status: Complete (2026-11-30); H1 not met, H2 met, H3 not met, H4 met on the mini only.*

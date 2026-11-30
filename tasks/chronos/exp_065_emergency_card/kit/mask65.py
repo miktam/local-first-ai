@@ -1,6 +1,6 @@
 """exp_065: the public copy of the run files and the judges' files, with model-written e-mail addresses masked.
 
-    python3.14 -I kit/mask65.py            # builds public/ from runs/ and judging/, prints what changed
+    python3.14 -I kit/mask65.py            # builds public/ from runs/, judging/ and judging2/, prints what changed
 
 Andrei, 2026-11-29: "74 masked public copy". The models wrote e-mail addresses into some answers: placeholders, a
 provider's abuse mailbox, invented names on real-looking domains. The privacy check stops those from being published.
@@ -8,10 +8,11 @@ The rule, applied by code to every file: an e-mail address whose domain is not a
 <its labels joined by hyphens>.example; nothing else is touched (git@host is a login on a code
 host, not a mailbox, and is left). So an address at
 some-host.com becomes the same local part at some-host-com.example. The judges read the unchanged files; the unchanged files stay on the machine that ran them
-(runs/ and judging/ are not in the repository), and their hashes are in run-mini-*.sha256 and judging-mini-*.sha256.
+(runs/, judging/ and judging2/ are not in the repository), and their hashes are in run-*.sha256, judging-mini-*.sha256
+and judging2-*.sha256.
 A file with no such address is copied byte for byte, so its hash still matches the recorded one.
 
-Left out of public/: the servers' logs (machine paths) and judging/packets/ (made by `score65.py packets` from the runs).
+Left out of public/: the servers' logs (machine paths) and the judges' packets (made by `score65.py packets` from the runs).
 public/masked.json lists every changed file with its number of replacements, without the original strings."""
 import hashlib
 import json
@@ -48,10 +49,10 @@ def mask(text: str):
 
 
 def sources():
-    for base in ("runs", "judging"):
+    for base in ("runs", "judging", "judging2"):
         for p in sorted((EXP / base).rglob("*")):
             rel = p.relative_to(EXP)
-            if p.is_file() and p.name != "server.log" and rel.parts[:2] != ("judging", "packets") and "__pycache__" not in rel.parts:
+            if p.is_file() and p.name != "server.log" and rel.parts[1:2] != ("packets",) and "__pycache__" not in rel.parts:
                 yield rel
 
 

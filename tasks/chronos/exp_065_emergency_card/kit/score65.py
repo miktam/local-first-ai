@@ -34,7 +34,7 @@ from collections import defaultdict
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent
-EXP = KIT.parent
+EXP = Path(os.environ.get("SCORE65_EXP") or KIT.parent).resolve()  # the env variable points the scorer at the published copy
 TASKS = KIT / "tasks65.json"
 JUDGING = Path(os.environ.get("SCORE65_JUDGING") or EXP / "judging")  # the env variable is for the scorer's own test
 SALT = "exp065-2026-11"
