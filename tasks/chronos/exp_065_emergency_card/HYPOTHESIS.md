@@ -458,3 +458,23 @@ Run by Andrei on the MacBook at 14:36Z, one start, about ten minutes; the folder
 - **A second thing it did not mention:** with the added folder the scorer also names a model for long documents on the MacBook (the production gemma file). The addendum reports that line as the scorer's output on an added file; "on the MacBook none" stands as published.
 - **The card as printed with the added folder:** `card-two-machines-added-20261130.txt`. The lines for H1, H2, H3, the six-task check and the judges are the same as in `card-two-machines-20261130.txt`, which is unchanged and still reproduces without the added folder.
 - **The public copy** was rebuilt by `kit/mask65.py`: the seven new files are byte-for-byte copies, 271 in all, and the same 6 files are masked. The scorer on `public/` prints both cards character for character.
+
+## Amendment 2 (2026-12-01, 11:40 CET): Nanbeige4.3 33B's context ladder and tool calls on the mini. Made after the result, with the result known
+
+**Why.** The mini's run left one file out: Nanbeige4.3 33B fits the mini (20.8 GB) but was not on its disk, so its 48 tasks ran on the MacBook and its Parts A and C on the mini were to "follow when the file is there" (29 November). [RESULT.md](RESULT.md) lists them as not measured. The mini now has room for the file. Andrei, 2026-12-01: "go with nanbeige".
+
+**The pass.**
+
+- **Parts A and C only** (the context ladder and the five tool calls), with the kit as it ran before, in a run folder of its own: `runs/mini-20261201-added`. The 48 tasks are not run again: by the once-per-file rule its counts stay the MacBook's.
+- **The same weight file:** the copy comes from the MacBook and is checked against the sha256 the MacBook's run recorded for it (`2cef7985…4c37`, 20,788,825,216 bytes), which `kit/models65.json` now names; the driver does not run a copy that differs.
+- **The file is read from the mini's internal disk,** at the path in `kit/models65.json`, as every file of the November runs was read from an internal disk. llama.cpp maps the weights and reads them during the first request, and a slower disk would fall inside the 60-second rule. After the pass the file moves to the mini's external disk; that move is not part of the measurement.
+- **The machine as in November:** the same llama.cpp build (`b12676`), and Ollama holding no model at the start (the November starts recorded an empty `ollama ps`; today `gemma4:26b` is loaded, and it is unloaded before the pass). The CasaSol gate servers ran through the November run and still run. The driver records the machine's state at the start, as before.
+- **The run line's filter word matches this label and no other** ("nanbeige", checked by code against the full list, after the fault of 29 November).
+
+**What it can and cannot change, fixed before the pass.**
+
+- **The result of 30 November stands as published.** The pass is reported in an addendum to RESULT.md, named as measured after the result was known.
+- **H1 cannot change:** the file answered 19 of 48 tasks, below the 46 needed, whatever its context or tool calls.
+- **H3 cannot change:** the file was counted as fitting the mini on 29 November, and its task marks are fixed.
+- **H4 cannot change:** the mini's half is already met by three files.
+- **What it adds:** the mini's row for this file (largest usable size, tokens a second at 8k, tool calls out of 5), marked as added by this amendment, and the comparison with the same file's MacBook row (16k, 16.9 tokens a second, 5 of 5). The scorer is run on the added folder and its output is checked by code before the addendum is written; if it treats a file present in two folders of one machine in a way the registration does not cover, that is recorded here before any figure is reported.
