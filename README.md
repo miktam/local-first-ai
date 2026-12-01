@@ -299,6 +299,7 @@ Published at [localfirstai.eu](https://localfirstai.eu):
 
 **Essays — strategy, product, philosophy**
 
+- [Before 2027: Symbols, Chunking, and Where Local AI Starts](https://localfirstai.eu/posts/2026-12-01-before-2027/) — Andrei's own essay before planning 2027: what Paul Rosenbloom's *On Minds* says about symbols and chunking, where the year's experiments sit on that map, and the open question of who supervises a team of local models.
 - [My 2026: I Set Out to Build a Machine That Learns](https://localfirstai.eu/posts/2026-11-28-my-2026/) — Andrei's own summary of the year: how a property app showed that data is the key, the Mac mini and Nestor, what Hofstadter, Minsky, Petukhov, Vygotsky, Duncker and Gibson taught him, and where local models fit.
 - [When Code Is Cheap, Choose Your Dependencies by Their History](https://localfirstai.eu/posts/2026-11-06-choose-dependencies-by-their-history/) — A cloud model rewrote a small JavaScript utility maintained since 2014, faster and tested wider. What a regenerated package does not have is a history.
 - [The Unfakeable Layer](https://localfirstai.eu/posts/the-unfakeable-layer/) — As generation gets cheap and agent-mediated, value moves to what a model can't fake: proof of work, human judgment, original ideas. Notes from Startup Olé Marbella.
