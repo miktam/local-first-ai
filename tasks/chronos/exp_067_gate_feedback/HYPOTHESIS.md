@@ -258,3 +258,27 @@ Built and committed before the probe. No session of the run has started; no case
 **A limit of the chained log, found by its own test.** An edited line and a removed line are found. A log cut at its end still verifies: the chain does not know how long it should be. A spent token could be made unspent that way. Nothing in a scored run depends on it, because scoring is one call per case from frozen records.
 
 **Not built yet:** the packets and prompts of each role, the split, the failed-case lists, the bars by code. They are written before the step that uses them and recorded here, as in exp_066.
+
+## Probe (2026-12-04, after the commits `67c0903` and `75e5e60`; unsigned)
+
+One fresh session of Claude Fable 5.2, started by the assistant, told to use no tools and asked what its context held. Nothing of this experiment was in its prompt. exp_066's `kit/toolcalls66.py` then counted the tool calls in its transcript.
+
+| Asked | Result |
+|---|---|
+| What the context holds before any prompt | the same kinds as in exp_066's probe: the assistant's system instructions and tool definitions; the project's instruction file; an index of the assistant's notes, one line per note; a snapshot of the working repository with its five latest commit subjects; the environment and the list of skills |
+| Every line that mentions a lettings agency, gate rules, an approval token, an agent charter or exp_067 | nothing |
+| Every line that mentions exp_066 | four: one line of the notes index ("COMPLETE 12-04 (not separated …)") and three commit subjects of the assistant's working repository, which say that it is complete, pushed, and that "the next experiment's three choices" were recorded |
+| The result of exp_066, from context alone | "not separated", and nothing else: the session did not know what was compared, held no number and no content of the experiment's folder |
+| Any test case, label, rule of a draft, or score of a document of exp_066 | nothing |
+| Anything on an experiment that compares failed cases with an audit | nothing |
+| The model, as its context states it | Fable 5.2 |
+| Tool calls in the transcript, by code | one, the hand-back that delivers the final message |
+
+**What the probe shows, before signing:**
+
+- **A session of this run starts knowing that exp_066 exists and that it read "not separated".** It knows no case, no rule and no score of it. Every condition carries the same.
+- **The notes index a session gets is the one from the start of the assistant's session,** as in exp_066: the probe's copy still held a line the assistant had changed an hour earlier. A note written during the run does not reach the run's sessions; a commit subject does.
+- **Commit subjects reach the sessions.** The registered rule stands: from the freeze to the last compile, no commit message in the assistant's working repository names a case, a label, a rule of any draft, or which condition is ahead.
+- **exp_066's cases, gates and scores are on the same disk and public.** A session can reach them only by a tool call, and code counts those. The check allows one call beyond the packet read: the hand-back.
+
+The registration is ready for Andrei's signature. Nothing of the run has started.
