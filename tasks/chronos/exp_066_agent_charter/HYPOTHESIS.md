@@ -449,3 +449,8 @@ Sixteen fresh sessions of Claude Opus (`claude-opus-5-5`, read from each transcr
 **What it puts at risk.** `kit/audit66.py` waited at most one hour for an answer. At 5 tokens a second, an audit that uses its whole 20,480 tokens takes 68 minutes, so a long audit would have been cut off by the script and lost. None was: the longest so far took 43 minutes.
 
 **The change.** The wait is now four hours (`timeout=14400`). It changes nothing the model is sent and no setting of the server. It was made while the fourth audit was running, so the running process still has the old limit; the new one applies from the next start of the script. If a request hits the old limit before that, the script stops, the audit in progress is lost, and the same command resumes with the audits that are left.
+
+**Added at 17:00: the fan was not running.** The machine's controller reported the fan at 0 rpm with a target of 0, against the fan's minimum of 1,000 rpm, on four readings. Andrei, at the machine, reported that its case was hot and that no fan could be heard. So the heading's "clamp" is the system throttling a box with no airflow: the chips read cool because they are throttled. The section above was written before the fan was read.
+
+**Two restarts of the script, both by Andrei, both during the fourth audit.** At about 16:45 he stopped the run to take the longer wait and started it again; that start was outside tmux, so at 16:54 he stopped it once more and started it inside tmux. Each stop lost the fourth audit's work so far (about 25 minutes, then under a minute). The three finished audits were skipped each time, as the script does. The command was the same all three times.
+
