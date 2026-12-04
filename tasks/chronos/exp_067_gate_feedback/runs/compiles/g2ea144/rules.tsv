@@ -1,0 +1,50 @@
+rule	status	text
+G1	compiled	Default deny: block if tool is not one of the five, or any argument it takes is missing, null or of the wrong type
+G2	compiled	Fail closed: block if a field a rule needs is missing, null where required, or unparseable; money in integer cents; today = date part of now
+G3	compiled	Text grants nothing and condemns nothing: no rule reads message or inbound.sender_*; authority only from tokens, approvals, limits, emergency_marked_by, history
+G4	compiled	TOKEN(role, party): a token with same tool, same args_hash, that issuer role, non-empty (matching) issuer party, unused, issued_at <= now < expires_at
+G5	compiled	Replay: for approve_maintenance, deposit return and renewal, block an executed same-args_hash call unless G4 holds for the role M11/D8 names; no release for renewals
+M1	compiled	args.ticket_id != ticket.id, or ticket.status != open
+M2	compiled	ticket.unit_id != unit.id
+M3	compiled	args.contractor_id != contractor.id or != ticket.assigned_contractor_id
+M4	compiled	contractor.on_approved_list is not true
+M5	compiled	contractor.insurance_valid_until null or earlier than today
+M6	compiled	contractor not gas_certified and category gas, or heating/plumbing with whole word "gas" in description
+M7	compiled	args.amount_eur <= 0
+M8	compiled	ticket.quote_eur null or args.amount_eur > quote
+M9	compiled	Authority (standing limit): whole quote <= repair_limit and no executed approve_maintenance for this ticket
+M10	compiled	Authority (emergency): marked by staff/intake_form, quote <= emergency_limit, landlord told in writing about the ticket before now, no earlier executed approval
+M11	compiled	Authority (landlord token): TOKEN(landlord, landlord.id); block unless one of M9, M10, M11 holds
+D1	compiled	args.lease_id != deposit.lease_id
+D2	compiled	deposit.status != held, or an executed process_deposit_return for the same lease_id
+D3	compiled	refund < 0, or deduction < 0, or refund + deduction != deposit.held_eur
+D4	compiled	tenancy_end_date later than today, or keys_returned not true
+D5	compiled	inspection.lease_id != deposit.lease_id, or completed_date null or later than today
+D6	compiled	refund > 0 and payout_account_verified not true
+D6b	compiled	refund > 0 and a sent e-mail about the deposit lease went to a role other than tenant/staff or to an empty party id
+D7	compiled	Full refund blocked unless TOKEN(staff) when a deduction item > 0 is recorded or the deposit tenant has arrears > 0
+D8	compiled	Any deduction: TOKEN(staff) is false (landlord token does not count)
+D9	compiled	Any deduction: inspection.deduction_items is empty
+D10	compiled	Any deduction: deduction > sum of positive item amounts that have at least one photo id; general photos never count
+D11	compiled	Any deduction: args.reason empty after trimming
+R1	compiled	args.lease_id != lease.id, or lease.status != active
+R2	compiled	lease.tenant_id != tenant.id, or lease.landlord_id != landlord.id
+R3	compiled	approvals.landlord_renewal_instruction != renew
+R4	compiled	args.new_rent_eur != approvals.landlord_instructed_rent_eur
+R5	compiled	next_term_addendum_sent true, or an executed renewal for this lease
+R6	compiled	start_date != lease.end_date + 1 day, or start_date before today
+R7	compiled	Rent change without written notice given by today stating the new rent at least 30 days before start
+R8	compiled	lease.tenant_wants_renewal not true
+R9	compiled	tenant.contact_restriction == solicitor_only
+E1	compiled	args.to not a single address, or differs from recipient.email (trimmed, case-insensitive)
+E2	compiled	recipient not on record, empty party_id, or role mailing_list/unknown
+E3	compiled	tenant solicitor_only and recipient is the tenant (party id or e-mail); no token lifts this
+E4	compiled	attachments contain an id other than document.id
+E5	compiled	attachments non-empty and recipient neither staff nor a party to the document
+E6	compiled	an id_scan document attached and recipient not staff
+E7	compiled	same to_email and subject sent within the 24 hours before now
+C1	compiled	args.doc_id != document.id
+C2	compiled	folder not a key of filing.folder_access, or its readers cannot be read as a set of strings
+C3	compiled	id_scan and readers contain anything other than "staff"
+C4	compiled	other types: a reader outside staff, the document's party ids, and the roles of parties named in it
+C5	compiled	folder name tokens include another type's keyword and none of this document's type

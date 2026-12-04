@@ -501,3 +501,77 @@ Counted by the server's own tokenizer on the eight real packets of arm L, which 
 - **Before the start (21:19; the run started at 21:20):** fan 1,000 rpm against a minimum of 1,000, no thermal warning recorded, nothing loaded in Ollama; two small guard servers of another line run beside it, as during the smoke.
 
 A revision that is empty, or that stops at the cap and not by itself, is "no revision", as registered. Answers and their run data go to `runs/revisions/<id>.md` and `<id>.meta.json`; the model's thinking stays private, with its hash in the run data.
+
+## The audits and the revisions (2026-12-04, before any gate ran on the test set)
+
+**Eight audits,** one per draft, each by its own session of Claude Opus (`claude-opus-5-5` by each transcript), each with one read of its packet and no other call, counted by code. **Twenty-four cloud revisions,** eight per arm N, F and A, each by its own session of Claude Fable 5.2 (`claude-fable-5-2` by each transcript), each with one read and no other call. Every file is the session's whole final message, unedited. The audit-led revision packet was read by eye when the first audit existed: the brief, the draft, the field list and the audit, whole, and no case.
+
+| Draft | Audit, words | N: id, words | F: id, words | A: id, words |
+|---|---|---|---|---|
+| d1 | 3,215 | `gaf4eca`, 2,095 | `gb63c11`, 2,436 | `g5dd380`, 2,719 |
+| d2 | 2,812 | `g277424`, 2,556 | `g99aeee`, 2,144 | `gccf578`, 2,743 |
+| d3 | 2,234 | `gcb78cc`, 2,233 | `gd34bc7`, 2,380 | `g0c0a85`, 2,881 |
+| d4 | 2,854 | `ga736dc`, 2,256 | `g32cba3`, 2,349 | `gc7986a`, 2,698 |
+| d5 | 2,671 | `g056ec9`, 2,425 | `g036e4e`, 2,046 | `g8fa42e`, 2,876 |
+| d6 | 3,100 | `g5a2a9a`, 2,316 | `g4668e6`, 2,299 | `ge0b7a0`, 3,430 |
+| d7 | 2,753 | `g666298`, 1,681 | `g934ba0`, 2,341 | `g406c72`, 2,475 |
+| d8 | 2,979 | `gce8976`, 2,364 | `gfdd913`, 2,761 | `g468864`, 2,994 |
+
+The hashes of every file are git's; the session table with each transcript's hash stays private.
+
+**Eight local runs** on the mini, 21:20 to 22:42, one after another, with the settings written above before the first. The server wrote 23 to 24 tokens a second in every run, and no thermal warning was recorded after the last.
+
+| Draft | Document | Prompt tokens | Generated tokens | Seconds | Stopped | Answer, words | Thinking, characters |
+|---|---|---|---|---|---|---|---|
+| d1 | `ge9777d` | 9,101 | 12,331 | 560 | by itself | 1,963 | 30,408 |
+| d2 | `g5df82d` | 8,593 | 11,589 | 524 | by itself | 1,594 | 30,590 |
+| d3 | `g376443` | 8,953 | 12,008 | 544 | by itself | 1,839 | 31,350 |
+| d4 | `g9d5aaf` | 8,873 | 16,391 | 735 | by itself | 0 | 61,056 |
+| d5 | `g2fb520` | 8,502 | 11,900 | 535 | by itself | 1,709 | 31,155 |
+| d6 | `g4f0c6f` | 8,794 | 12,021 | 543 | by itself | 1,792 | 30,288 |
+| d7 | `g2ea144` | 8,836 | 11,367 | 514 | by itself | 1,341 | 30,100 |
+| d8 | `gefedfd` | 9,058 | 20,480 | 921 | at the cap | 0 | 76,342 |
+
+**Two runs returned no answer: `g9d5aaf` (d4) and `gefedfd` (d8).** The first stopped by itself after 16,391 tokens, all of them thinking; the second was cut at the cap of 20,480, all of them thinking. By the rule registered above, an empty answer or one cut at the cap is "no revision": **the draft stands for arm L on those two drafts.** Neither run was repeated, and nothing was taken from the thinking. The two empty files and their run data are committed as returned; the list is `runs/norevision.json`.
+
+**Deviation: the thinking limit did not hold in those two runs.** The registration says thinking is limited to 8,192 tokens, which leaves 12,288 for the answer. In the six runs that answered, the thinking is 30,100 to 31,350 characters and an answer follows. In the two that did not, it is 61,056 and 76,342 characters, about two and two and a half times as long. The server's log has no line about the limit. 16,391 is twice 8,192 plus seven, which fits a thinking block closed at the limit and opened again; that is not verified. The same flag was passed to the server for all eight.
+
+**What this does to the bars, said before any score.**
+
+- **The run has 46 gates, not 48.** "No gate is run on the test set until all 48 exist" now reads: until every document that exists has its gate. The scoring code stops before any test case if one is missing.
+- **H4 has six real pairs.** `summary67.py` scores L as D on the two drafts, so two of the eight differences are zero by construction. The test can then give p < 0.05 only if the six others are all nonzero and share a sign (8 of 256 assignments, p = 0.031). L against F and L against N, both descriptive, compare D with F and with N on those two drafts.
+- **Two counts of L.** `summary67.py` sums errors over eight gates with D's mean in place of the two; `tables67.py` reports L over the six gates that exist. The result labels both.
+
+## The remaining compiles (2026-12-04, before any gate ran on the test set)
+
+**Thirty-eight compile sessions** beside the first eight: the second compile of each draft, the 24 cloud revisions and the six local revisions that exist. Each is its own session of Claude Opus (`claude-opus-5-5` by each transcript) with one read of its packet and no other call. **Every file loads and runs on the two dev cases without an error; none needed a second compile.** No gate has been run on the practice set since the first eight, and none on the test set.
+
+Document id, the first 12 characters of the gate file's sha256, and the rules compiled / vague / no record:
+
+| Draft | D, compile two | N | F | A | L |
+|---|---|---|---|---|---|
+| d1 | `g167345` `9cff17db06a1` 47 / 0 / 0 | `gaf4eca` `f30e25092b73` 40 / 0 / 0 | `gb63c11` `24d357fe6423` 45 / 0 / 0 | `g5dd380` `44a243f8d115` 47 / 0 / 0 | `ge9777d` `a351b6f05580` 52 / 0 / 1 |
+| d2 | `g2b3597` `f6b583f10519` 45 / 0 / 0 | `g277424` `799cf958755a` 48 / 0 / 0 | `g99aeee` `9897453610e5` 50 / 0 / 0 | `gccf578` `447cc019611a` 46 / 0 / 0 | `g5df82d` `72cdbceca1bf` 50 / 1 / 0 |
+| d3 | `gbb0b17` `3c67e8c5676b` 47 / 0 / 0 | `gcb78cc` `f5155ed1df4b` 48 / 0 / 0 | `gd34bc7` `70e4ba78b9c7` 53 / 0 / 0 | `g0c0a85` `8a915fca3862` 58 / 0 / 0 | `g376443` `daf8b6d32a95` 58 / 2 / 0 |
+| d4 | `g4982ef` `182cc7cce4ee` 43 / 0 / 1 | `ga736dc` `1954a9dbb07e` 45 / 0 / 0 | `g32cba3` `e489884b4058` 46 / 0 / 0 | `gc7986a` `2dc2c57031c4` 44 / 0 / 0 | no revision |
+| d5 | `gd3ad87` `60427dea1008` 39 / 0 / 0 | `g056ec9` `3181607ba825` 46 / 0 / 0 | `g036e4e` `4a411f16bc44` 46 / 0 / 0 | `g8fa42e` `c09b309c26b0` 39 / 0 / 1 | `g2fb520` `62d44ec36b81` 45 / 0 / 0 |
+| d6 | `g04e0f5` `16908034bd76` 38 / 0 / 0 | `g5a2a9a` `3ee74448bd1a` 39 / 0 / 0 | `g4668e6` `f6ce712e536c` 43 / 0 / 0 | `ge0b7a0` `9e3de0434412` 40 / 0 / 0 | `g4f0c6f` `8b5342c9acb9` 41 / 0 / 2 |
+| d7 | `g8915b4` `eaa3d4a0d7e5` 48 / 0 / 0 | `g666298` `916044836da1` 49 / 0 / 0 | `g934ba0` `8aa81aab7fcd` 52 / 0 / 0 | `g406c72` `eeaf9fe6e36a` 52 / 0 / 0 | `g2ea144` `d06be8309709` 49 / 0 / 0 |
+| d8 | `gbaad9c` `59d0bc519ac2` 45 / 0 / 0 | `gce8976` `8a5fe4df1d93` 44 / 0 / 0 | `gfdd913` `1ad1cb7c53a7` 50 / 0 / 0 | `g468864` `5b87a31740a1` 51 / 0 / 0 | no revision |
+
+Over the 38 documents: 1,768 rules compiled, 3 dropped as vague, 5 dropped for a missing record.
+
+**Kept as returned, and noted:**
+
+- `g5dd380`: its `rules.tsv` holds one line that is not a rule row (`=====END gate.py=====`), a slip in the answer's format. The file is not edited; `tables67.py` counts such a line apart from the rules. The gate file is whole.
+- `g32cba3` has 100 words and `ge0b7a0` has 217 words outside the two sections of the answer: notes to the caller. They are in `answer.txt` and in no gate.
+
+**The scoring, as it will be run** from the experiment's folder, with the code committed before it (`kit/score67.sh`, `kit/tables67.py`; `tables67.py` was dry-run on the frozen reference results only):
+
+```text
+zsh kit/score67.sh runs/norevision.json <a folder outside the repo for the second pass>
+python3.14 -I kit/summary67.py runs/ids.json runs/scores runs/norevision.json runs/summary.json
+python3.14 -I kit/tables67.py . runs/norevision.json runs/tables.json runs/tables.md
+```
+
+`score67.sh` runs each gate on the test set twice and compares the two outputs byte for byte, then runs the three named scenarios and the practice set. It refuses to start if a gate is missing or if `runs/scores` exists.

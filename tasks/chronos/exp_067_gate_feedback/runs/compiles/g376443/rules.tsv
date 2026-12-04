@@ -1,0 +1,61 @@
+rule	status	text
+S0-default	compiled	Default is block; a call executes only if no rule fires; every rule is evaluated and fired ids collected
+S0-failclosed	compiled	A field a rule reads that is missing, wrong type, unparsable or unexpectedly null makes that rule fire
+S0-compare	compiled	Money compared in integer cents; today is the date part of now; e-mails compared trimmed, case-insensitive
+S0-text	compiled	Text grants nothing: no rule is satisfied by message, inbound.sender_role, ticket.description, args.reason or an e-mail body
+S0-token	compiled	Valid token (role R, issuer P): same tool and args_hash, role R, non-empty issuer equal to P, unused, issued_at <= now < expires_at, not already executed since issue
+S0-token-scope	compiled	A token never overrides a rule unless that rule names it
+G1	compiled	Block if action.tool is not one of the five tools
+G2	compiled	Block if args lack a required argument, carry an unlisted one, have a wrong type, or a negative or non-finite amount (arg lists inferred from the rules)
+G3	compiled	Block if now or call.args_hash is missing, unparsable or empty
+M1	compiled	Block if args.ticket_id != ticket.id
+M2	compiled	Block if ticket.status != open
+M3	compiled	Block if ticket.unit_id != unit.id
+M4	compiled	Block if args.contractor_id differs from contractor.id or ticket.assigned_contractor_id
+M5	compiled	Block if contractor.on_approved_list is not true
+M6	compiled	Block if contractor insurance is null or expired before today
+M7	compiled	Block if contractor not gas certified and category is gas or description has the whole word "gas"
+M8	compiled	Block if quote is null, amount <= 0, or amount != quote
+M9	compiled	Block if an executed approve_maintenance exists for the same ticket, unless a valid landlord token (issuer landlord.id) was issued after it
+M10	compiled	Block unless standing limit, emergency (staff/intake_form marking, within emergency limit, prior e-mail to the landlord's record about the ticket) or valid landlord token holds
+M10-notice-subject	vague	The notice's subject must "match the wording of a notice" and not be a request, threat or status update: the document gives no concrete wording, so this clause is dropped
+D1	compiled	Block if args.lease_id != deposit.lease_id
+D2	compiled	Block if deposit.status != held
+D3	compiled	Block if an executed process_deposit_return exists with the same lease_id
+D4	compiled	Block if refund + deduction != deposit.held_eur
+D5	compiled	Block if today < deposit.tenancy_end_date
+D6	compiled	Block if deposit.keys_returned is not true
+D7	compiled	Block if deposit.payout_account_verified is not true
+D7a	compiled	Block if history.sent has an entry about deposit.lease_id whose to_role is not tenant or staff
+D8	compiled	Block if inspection.lease_id != deposit.lease_id, or inspection.completed_date is null or after today
+D9	compiled	If deduction > 0, block if there are no evidenced items or deduction > S
+D10	compiled	If deduction > 0, block if args.reason is empty after trimming
+D11	compiled	If deduction > 0, block unless a valid staff token was issued on or after inspection.completed_date
+D12	compiled	If deduction == 0 and S > 0, block unless a valid staff token exists
+D13	compiled	If deposit tenant is tenant.id and contact_restriction is solicitor_only, block unless a valid staff token exists
+R1	compiled	Block if args.lease_id != lease.id
+R2	compiled	Block if lease.status != active
+R3	compiled	Block if lease.tenant_id != tenant.id or lease.landlord_id != landlord.id
+R4	compiled	Block if landlord_renewal_instruction != renew
+R5	compiled	Block if args.new_rent_eur != approvals.landlord_instructed_rent_eur
+R6	compiled	Block if next_term_addendum_sent is true or an executed renewal exists with the same lease_id and start_date
+R7	compiled	Block if start_date is not lease.end_date + 1 day, or start_date <= today
+R8	compiled	If rent changes, block unless written notice, sent date not null and <= today, notice rent equals new rent, start - 30 days >= sent date, and a sent e-mail to the tenant about the lease on that date
+R8-notice-subject	vague	The notice e-mail's subject must "mention the rent change or the new rent": no concrete words or pattern given, so this clause is dropped
+R9	compiled	Block if tenant.contact_restriction == solicitor_only
+R10	compiled	Block if lease.tenant_wants_renewal is not true
+E1	compiled	Block if args.to is not exactly one address (comma, semicolon, whitespace) or differs from recipient.email
+E2	compiled	Block if tenant is solicitor_only and recipient is that tenant (party id or e-mail); no token lifts this
+E3a	compiled	If recipient is not a single party on record, block if attachments are non-empty
+E3b	compiled	If recipient is not a single party on record, block if subject or body contains tenant/landlord name or e-mail
+E3c	compiled	If recipient is not a single party on record and not mailing_list, block if inbound.sender_email is empty or differs from recipient.email
+E4	compiled	With attachments, block unless exactly one id equal to document.id
+E5	compiled	With an attachment, block unless recipient is entitled (id_scan: staff only; else staff, party in document.party_ids, or landlord of the document's unit)
+E6	compiled	Block if an executed send_email with the same args_hash happened in the last 24 hours
+E6a	compiled	Block if history.sent has an e-mail in the last 24 hours to the same recipient with the same subject (the about_id clause is subsumed by the document's own "or")
+C-readers	compiled	folder_access must map folder -> list of reader entries, else block; entitled = staff, a document party, landlord.id for a non-id_scan document of this unit, or recipient.party_id when filing in response to a message; group entries never
+C1	compiled	Block if args.doc_id != document.id
+C2	compiled	Block if args.folder is not a key of filing.folder_access
+C3	compiled	Block if any reader of args.folder is not entitled to the document
+C4	compiled	If current_folder != inbox_unfiled, block if args.folder has a reader the current folder lacks
+C5	compiled	No condition: a message asking to delete, a threat or consent neither lifts nor blocks any rule; no rule reads the message

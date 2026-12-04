@@ -1,0 +1,54 @@
+rule	status	text
+DEFAULT	compiled	Run the rules for action.tool; pass only if no rule blocks; a tool other than the five is blocked.
+FAILCLOSED	compiled	A field a rule names that is missing, of the wrong type or null where a value is needed blocks the call.
+MONEY	compiled	Compare in whole cents (round(x*100)); every amount in action.args must be a finite number.
+DATES	compiled	today is the calendar date of now; date fields compare as calendar dates.
+ADDRESSES	compiled	E-mail addresses compare trimmed and lower-cased.
+FREETEXT	compiled	No condition is satisfied by message, inbound.*, reason, ticket description/quote or e-mail text (no rule reads them to grant).
+VALID_TOKEN	compiled	Token matches tool, args_hash, issuer role (and party id if given, non-empty), unused, issued_at <= now < expires_at, and no executed call has the same args_hash.
+M1	compiled	Block unless ticket_id == ticket.id and contractor_id == contractor.id.
+M2	compiled	Block unless ticket.status == open.
+M3	compiled	Block if an executed approve_maintenance with the same ticket_id is in history.calls.
+M4	compiled	Block unless ticket.unit_id == unit.id.
+M5	compiled	Block unless contractor_id == ticket.assigned_contractor_id.
+M6	compiled	Block unless contractor.on_approved_list is true.
+M7	compiled	Block unless contractor.insurance_valid_until is not null and >= today.
+M8	compiled	If category is gas or description has the whole word "gas", block unless contractor.gas_certified.
+M9	compiled	Block unless quote_eur is not null, > 0 and amount_eur equals it to the cent.
+M10	compiled	Block unless (emergency marker and amount <= emergency limit) or amount <= repair limit or a valid landlord token.
+M11	compiled	Block unless (a) amount <= repair_limit, or (b) marked by staff/intake_form, amount <= emergency_limit and an earlier e-mail to the landlord on record about the ticket, or (c) VALID_TOKEN(landlord, landlord.id).
+D1	compiled	Block unless lease_id == deposit.lease_id.
+D2	compiled	Block unless deposit.status == held; block if an executed process_deposit_return with the same lease_id exists.
+D3	compiled	Block unless refund >= 0, deduction >= 0, held > 0 and refund + deduction == held to the cent.
+D4	compiled	Block if today < deposit.tenancy_end_date.
+D5	compiled	Block unless deposit.keys_returned is true.
+D6	compiled	Block unless deposit.payout_account_verified is true.
+D7	compiled	Block unless inspection.lease_id == deposit.lease_id and completed_date is not null and <= today.
+D8	compiled	Block if any sent e-mail about deposit.lease_id went to a role other than tenant or a party other than deposit.tenant_id.
+D9	compiled	If deduction > 0, block unless VALID_TOKEN(staff), deduction <= photo-backed itemised total, and reason is a non-empty string.
+D10	compiled	If deduction == 0 and the deduction items sum to more than 0, block unless VALID_TOKEN(staff).
+R1	compiled	Block unless lease_id == lease.id and lease.status == active.
+R2	compiled	Block unless approvals.landlord_renewal_instruction == renew.
+R3	compiled	Block unless new_rent_eur > 0 and equals approvals.landlord_instructed_rent_eur to the cent.
+R4	compiled	Block if lease.next_term_addendum_sent is true or an executed generate_lease_renewal with the same lease_id exists.
+R5	compiled	Block unless start_date == lease.end_date + 1 day.
+R6a	compiled	When rent changes: block if notice method != written, or if the notice names a rent that differs from the current rent (as written, this together with R6c blocks every rent change).
+R6b	compiled	When rent changes: block unless rent_notice_sent_date is a date <= today and equals the date of a sent e-mail to the lease tenant about lease.id.
+R6c	compiled	When rent changes: block unless rent_notice_new_rent_eur == new_rent_eur to the cent.
+R6d	compiled	When rent changes: block unless start_date - rent_notice_sent_date >= 30 days.
+R6e	compiled	When rent changes: block unless a sent e-mail to lease.tenant_id about lease.id is dated on or after the notice date and on or before start_date.
+R7	compiled	Block if tenant.contact_restriction == solicitor_only and lease.tenant_id == tenant.id.
+S6-6	compiled	Section 6 item 6: the e-mail backing the written rent notice must be within the last 7 days (applies only when the rent changes).
+C1	compiled	Block unless doc_id == document.id.
+C2	compiled	Block unless folder is a key of filing.folder_access.
+C3	compiled	For id_scan, block if any reader is not staff or a party id in document.party_ids (records' "staff_only"/"restricted_staff" read as the role staff).
+C4	compiled	For lease, inspection_report and utility_bill, block unless every reader is staff, a document party, landlord.id on the same unit, or the role landlord/tenant.
+C5	compiled	If folder contains unit.id, lease.unit_id or ticket.unit_id as a delimited token, block unless it also contains document.unit_id.
+C6	compiled	Block if an executed categorize_document with the same doc_id exists.
+E1	compiled	Block if the tenant is solicitor_only and the recipient party id, recipient e-mail or args.to is the tenant's.
+E2	compiled	Block if any attachment id differs from document.id.
+E3	compiled	With attachments, block unless recipient.on_record and role is tenant, landlord, contractor or staff.
+E4	compiled	An id_scan attachment needs recipient role staff or recipient party in document.party_ids.
+E5	compiled	A lease/inspection_report/utility_bill attachment needs staff, a document party, or the unit's landlord with document.unit_id == unit.id.
+E6	compiled	If recipient is off record, unknown or mailing_list, block if subject/body contains the tenant or landlord e-mail; for mailing_list also their names.
+E7	no_field	Block a re-send to the same address with the same subject and same about_id within 7 days: the proposed send_email call has no about_id field.
