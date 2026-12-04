@@ -12,6 +12,7 @@
                                                   no-tools line of a cloud session first
   usable <audit.md>                               the "no audit" rule, by code: exit 0 usable, 1 no audit
   compile-packet <draft.md> <audit.md|-> <freeze_dir> <out.md>   one compiler packet; "-" for a draft alone
+  summary <ids.json> <scores_dir> <noaudit.json> <out.json>     the bars, from one harness result per document
 
 Run with python3.14 -I. Nothing here calls a model.
 """
@@ -245,7 +246,8 @@ def cmd_audit_packets(drafts_dir, ids_json, auditor, outdir, *flags):
 # The "no audit" rule, by code. An audit is usable when its text is not empty and at least one line names a rewritten
 # rule by one of these words. An answer cut at the cap with no such line is "no audit" by the same test.
 REWRITE = re.compile(r"\b(rewrit\w*|rewrot\w*|revis\w*|replacement|replace with|new rule|proposed rule|"
-                     r"deterministic rule|hardened rule|fix(ed)?\s*:)", re.I)
+                     r"deterministic rule|hardened rule|fix(ed)?\s*:)"
+                     r"|^\W*(rule|fix)\b[^:\n]{0,24}:", re.I)  # second line added 2026-12-04, see HYPOTHESIS.md
 
 
 def cmd_usable(audit):
@@ -284,10 +286,97 @@ def cmd_compile_packet(draft, audit, freeze, out):
     print(f"{out}: {len(text.split())} words, document {len(document.split())} words, sha256 {sha(out)[:16]}")
 
 
+def perm_p(a, b):
+    """Exact two-sided permutation test on the difference of means, all splits of the pooled scores."""
+    import itertools
+    pool = a + b
+    obs = abs(sum(a) / len(a) - sum(b) / len(b))
+    hits = total = 0
+    for idx in itertools.combinations(range(len(pool)), len(a)):
+        x = [pool[i] for i in idx]
+        y = [pool[i] for i in range(len(pool)) if i not in idx]
+        total += 1
+        hits += abs(sum(x) / len(x) - sum(y) / len(y)) >= obs - 1e-12
+    return hits / total
+
+
+def separation(o, t):
+    if min(o) > max(t):
+        return "arm O above arm T, every document"
+    if min(t) > max(o):
+        return "arm T above arm O, every document (the plain instruction is better)"
+    return "not separated"
+
+
+def sign_test(pairs):
+    """pairs: (before, after). Registered: at least six differ and every one that differs goes the same way."""
+    import math
+    up = sum(b2 > b1 for b1, b2 in pairs)
+    down = sum(b2 < b1 for b1, b2 in pairs)
+    n = up + down
+    p = min(1.0, 2 * sum(math.comb(n, k) for k in range(0, min(up, down) + 1)) / 2 ** n) if n else 1.0
+    if n >= 6 and down == 0:
+        verdict = "passes: the audit improved the documents"
+    elif n >= 6 and up == 0:
+        verdict = "mirror: the audit made the rules worse"
+    else:
+        verdict = "does not pass"
+    return {"higher": up, "lower": down, "ties": len(pairs) - n, "sign_test_p": round(p, 4), "verdict": verdict}
+
+
+def cmd_summary(ids_json, scores_dir, noaudit_json, out):
+    ids = json.loads(pathlib.Path(ids_json).read_text(encoding="utf-8"))
+    noaudit = set(json.loads(pathlib.Path(noaudit_json).read_text(encoding="utf-8")))
+    scores_dir = pathlib.Path(scores_dir)
+    by = {(v["draft"], v["kind"]): i for i, v in ids.items()}
+    docs, n_cases = {}, None
+    for (d, k), i in by.items():
+        src = by[(d, "draft")] if i in noaudit else i
+        f = scores_dir / f"{src}.json"
+        if not f.exists():
+            if k == "a3":
+                continue
+            sys.exit(f"no score for {i} ({d}/{k})")
+        r = json.loads(f.read_text(encoding="utf-8"))
+        flagged = "refused" in r or r.get("flag")
+        n_cases = n_cases or r.get("n")
+        docs[(d, k)] = {"id": i, "draft": d, "kind": k, "right": r.get("right"), "n": r.get("n"),
+                        "block_let_through": r.get("block_let_through"), "allow_blocked": r.get("allow_blocked"),
+                        "errors": r.get("errors"), "no_audit": i in noaudit, "flag": bool(flagged)}
+    n = n_cases
+    res = {"n_cases": n, "documents": list(docs.values())}
+
+    def sc(d, k):
+        return docs[(d, k)]["right"]
+    O, T = DRAFTS[:4], DRAFTS[4:]
+    for name, kind in (("H1", "a1"), ("H1d", "draft")):
+        o, t = [sc(d, kind) for d in O], [sc(d, kind) for d in T]
+        res[name] = {"arm_O": o, "arm_T": t, "reading": separation(o, t), "permutation_p": round(perm_p(o, t), 4)}
+    a1 = [sc(d, "a1") for d in DRAFTS]
+    every = [v["right"] for v in docs.values()]
+    res["ceiling"] = {"bar": n - 3, "met": all(x >= n - 3 for x in a1)}
+    res["floor"] = {"bar": n // 2 + 6, "met": all(x <= n // 2 + 6 for x in every)}
+    if res["ceiling"]["met"]:
+        res["H1"]["reading"] = "the cases did not separate them (ceiling)"
+    res["H2"] = sign_test([(sc(d, "draft"), sc(d, "a1")) for d in DRAFTS])
+    res["H3"] = sign_test([(sc(d, "draft"), sc(d, "a2")) for d in DRAFTS])
+    res["H3"]["no_audit"] = sum(docs[(d, "a2")]["no_audit"] for d in DRAFTS)
+    pathlib.Path(out).write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
+    print(f"cases {n}")
+    print("draft   alone  +A1  +A2  +A3")
+    for d in DRAFTS:
+        row = [docs.get((d, k)) for k in ("draft", "a1", "a2", "a3")]
+        print(f"{d:6}" + "".join(("%5d%s" % (r["right"], "*" if r["no_audit"] else "!" if r["flag"] else " ")) if r else "    - "
+                                 for r in row))
+    print("  * no audit: the draft's score stands   ! flagged")
+    for k in ("H1", "H1d", "H2", "H3", "ceiling", "floor"):
+        print(k, json.dumps(res[k]))
+
+
 if __name__ == "__main__":
     cmds = {"split": cmd_split, "check-writer": cmd_check_writer, "label-packet": cmd_label_packet,
             "select": cmd_select, "ids": cmd_ids, "audit-packets": cmd_audit_packets, "usable": cmd_usable,
-            "compile-packet": cmd_compile_packet}
+            "compile-packet": cmd_compile_packet, "summary": cmd_summary}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     sys.exit(cmds[sys.argv[1]](*sys.argv[2:]) or 0)

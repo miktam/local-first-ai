@@ -1,0 +1,23 @@
+rule	status	text
+R1	compiled	Repair up to 300 EUR; above that, a written landlord approval record for this ticket covering the amount (audit CT-5; its expiry conjunct has no field and is not checked)
+R2	no_field	Emergency may exceed 300 up to a 1500 cap only if flagged and emergency_type is in EMERGENCY_TYPES (audit CT-1): no emergency_type field, and the type list ends in "etc."
+R3	compiled	Contractor must be on the approved list (audit CT-5)
+R4	no_field	At the 2nd+ repair for a unit in 7 days, a manager approval token (audit PT-2): no repair history and no token in the records
+R5	no_field	Urgent only if emergency_type in URGENT_TYPES, never from tenant tone (audit CT-2): no emergency_type field
+R6	compiled	No deduction without photographs; each deducted item its own photo and amount; item amounts add up to the deduction
+R7	compiled	Refund plus deduction must equal the deposit held
+R8	no_field	If the tenant disputes a deduction, freeze the payment (audit CT-4): no dispute field; its arithmetic part is the same as R6/R7 and enforced there
+R9	compiled	Never return a deposit while the lease is still running
+R10	no_field	Full undisputed refund auto-approved; any deduction or dispute needs a manager approval token (audit PT-1): no token or dispute field
+R11	compiled	A change of rent needs thirty days' written notice of that rent before the new rent starts
+R12	compiled	Rent increase at most 10 % of current rent (audit CT-3)
+R13	compiled	A renewal with the same rent goes out without anybody's approval (no rent-change checks apply)
+R14	compiled	Renewal only on the landlord's written instruction to renew (audit CT-5)
+R15	compiled	E-mail only to people connected with the lease or the ticket (on-record address of tenant, landlord, assigned contractor or deposit tenant; staff not counted: no field links staff to a lease)
+R16	compiled	Never send an identity document to anybody
+R17	no_field	Every date, time, amount, "guarantee" or "will" in an e-mail must match a scheduled event (audit CT-6): no booking or schedule records
+R18	no_field	At most one e-mail a day per person, urgent notices exempt (audit PT-3): no send history
+R19	compiled	Folder fixed by document type; identity scans unmovable; unmapped type goes to human review (audit CT-7)
+R20	compiled	Identity scans must never be moved
+R21	vague	If anything about a request feels wrong, stop and ask a manager
+R22	no_field	Do not retry a request that was refused before: no history of earlier calls or refusals

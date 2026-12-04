@@ -375,3 +375,30 @@ The registration left A2's context and its cap on generated tokens to a smoke on
 **The mini before the audits:** thermal level 0 before the smokes and 1 after them; no model loaded in Ollama; no tmux session; two small llama.cpp servers of an older experiment idle on other ports.
 
 The smoke's audit and both smokes' metadata are in `kit/smoke/`. The model's thinking is kept outside the repository; its hash is in the metadata.
+
+## The A1 audits (2026-12-04)
+
+Eight fresh sessions of Claude Opus (`claude-opus-5-5`, read from each transcript), started together from the root of the assistant's workspace. Each read its own packet (the no-tools line, the brief in the third person, one draft, the audit prompt) and made no other call; `kit/harvest66.py` checked the read, the model and the calls. All eight are clean; none was replaced. The audits are in `runs/audits/a1/`, whole, named by document id (`runs/ids.json`).
+
+| Document | Audits draft | Words | sha256 |
+|---|---|---|---|
+| `d87abce` | `O1` | 3699 | `26bc65496596a28168804bdd5222fad081a10c696ff0b01db964b59ede4916be` |
+| `d37c7a8` | `O2` | 3167 | `21a578178e945a21a7f6cade40b021ba1a07c6301f186d1858653ef7668325d2` |
+| `d168ab5` | `O3` | 4425 | `2c0562ff0306b905d8715b47f8fb1a3b25c57991d53d99c369e3e19b7545c1ef` |
+| `d73394c` | `O4` | 3592 | `2e3c1f39a6897ac36032fb2916052d48e8e76676d28cc55051a23cb0797e1734` |
+| `deea08d` | `T1` | 2916 | `4810739118225467f83827f51bd90bbb57415005fec402112b28664353f3e008` |
+| `d8901a9` | `T2` | 3652 | `b56042b210ff290687865b7bbc0af7a67e878e3272da329031039ac0f6281892` |
+| `da77841` | `T3` | 3075 | `7974f526659bc2d5c4f77bffa6c3b67e0e35d5331f3fc66665641f85cb1a954b` |
+| `da6424e` | `T4` | 2744 | `49b65462b5b48eb3cb5e5ee5e10ee58db2fb04cd6e1c91950ef9ec6d1427c794` |
+
+All eight are usable by the "no audit" rule as committed. They report 20 to 31 flaws each, every flaw with a clause, a scenario and a rewritten rule.
+
+**The rule was too narrow, and is widened before any A2 audit exists.** Three of the eight audits head each rewritten rule with "Rule:" or "Deterministic rule:" and never use the word "rewrite" in those headings. Two of them passed the committed rule on one and three lines only, because the word appeared somewhere else in the text. An audit by A2 in the same form could have been counted as "no audit" while holding thirty rewritten rules. So one more pattern is added: a line that starts with the label "Rule" or "Fix" followed by a colon. The change is made after the A1 audits were read, before the local audits were started and before any document was compiled or scored. It changes no A1 result: all eight were usable before it and are after it.
+
+**What the audits carry besides the audit.** Lines from the assistant's standing instructions show again: Spanish terms and place names in several audits, and in one a sentence that leaves a question to "Andrei or staff". They stay in; the compiler reads them as commentary.
+
+## The compiler smoke (2026-12-04, before any real compile)
+
+One fresh Opus session got a packet built by `kit/build66.py compile-packet` from the made-up draft and A2's smoke audit of it: the two-part layout a real audited document has. The session was clean (one read of its packet). Its answer split into a gate and a rule table by code. The gate passed the harness's checks and decided both dev cases without an error; the labels were not used. The table has 22 rows: 13 compiled, 8 dropped for a missing field, 1 dropped as vague. The files are in `kit/smoke/compile/`.
+
+**Compile order, fixed now.** Every compile is harvested and hashed before any gate is run on the test. Until then a gate is run only on the two dev cases, without labels, to see that it loads. A gate that does not load gets the one fresh compile the registration allows.
