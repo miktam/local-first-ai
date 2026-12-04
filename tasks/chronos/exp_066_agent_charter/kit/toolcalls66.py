@@ -16,6 +16,7 @@ ALLOWED = {"SubagentHandback"}
 
 def count(path: str) -> collections.Counter:
     names: collections.Counter = collections.Counter()
+    seen: set = set()
     with open(path, encoding="utf-8") as fh:
         for raw in fh:
             raw = raw.strip()
@@ -30,6 +31,11 @@ def count(path: str) -> collections.Counter:
             if isinstance(content, list):
                 for block in content:
                     if isinstance(block, dict) and block.get("type") == "tool_use":
+                        # A transcript can write one call on two lines; a call id counts once.
+                        call_id = block.get("id")
+                        if call_id is not None and call_id in seen:
+                            continue
+                        seen.add(call_id)
                         names[str(block.get("name"))] += 1
     return names
 

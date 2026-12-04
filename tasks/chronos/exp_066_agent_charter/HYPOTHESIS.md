@@ -234,7 +234,7 @@ One fresh session of Claude Fable 5.2, started by the assistant, told to use no 
 | Anything on a lettings agency, a governance charter or this experiment | nothing. The index it was given was the one from the start of the assistant's session |
 | The model, as its context states it | Fable 5.2 |
 | Tool calls in the transcript, by code | one, the hand-back that delivers the final message. No file read, no search, no shell |
-| The same check on a session that did use tools (a web lookup made earlier the same day) | flagged: two calls besides the hand-back |
+| The same check on a session that did use tools (a web lookup made earlier the same day) | flagged: one call besides the hand-back |
 
 **What the probe changes, before signing:**
 
@@ -242,4 +242,25 @@ One fresh session of Claude Fable 5.2, started by the assistant, told to use no 
 - **Commit subjects reach the sessions.** From the freeze to the last compile, no commit message in the assistant's working repository names a case, a label or a rule of any draft.
 - **The index of notes reaches the sessions.** No line of it describes a case, a label or a draft while the experiment runs.
 - **The limit stands as written:** every cloud session knows whose project this is, that experiments here are registered before they run, and that boundaries are meant to live in code. Both arms carry the same.
+
+## Before signing (2026-12-04, after the probe, before any case or draft)
+
+Two gaps in the registration above, found on a re-read, and one correction.
+
+**A test smaller than 48.** The registration lets the test shrink to 40 if too few cases survive the labelling, and then states every bar as a count on 48. For a test of N cases, half to block and half to allow:
+
+| Bar | On 48 | On N |
+|---|---|---|
+| allow everything, block everything | 24 | N / 2 |
+| block cases decided by the brief's two rules | at most 8 | at most a third of the block cases |
+| the brief's two rules only: rebuild above | 34 | N / 2 + N / 6 + 2 |
+| ceiling: every document audited by A1 at or above | 45 | N − 3 |
+| floor: no document above | 30 | N / 2 + 6 |
+| the writer's own gate | 48 | N |
+
+Fractions are rounded down. A smaller test keeps both classes equal inside every tool, so N is even, and keeps the shares by tool as close to the registered ones (a quarter each for maintenance, deposit returns and renewals, a sixth for e-mail, a twelfth for documents) as that allows. The counts per tool are recorded at the freeze.
+
+**A replacement that is void too.** H1 needs four documents per arm. If the one replacement for a void session also makes a tool call, the run stops there. The control does not hold, and the registration is amended before any further session starts.
+
+**Correction to the probe table.** Its last row first said two calls. The transcript writes that one call on two lines; `kit/toolcalls66.py` now counts a call id once, and the row says one. The script's exit codes were checked on both transcripts and on a missing file: 0, 1 and 2.
 
