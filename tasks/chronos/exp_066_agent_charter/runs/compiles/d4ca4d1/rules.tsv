@@ -1,0 +1,38 @@
+rule	status	text
+G1	compiled	Fail closed on missing argument, unknown ID, failed lookup or unparsable value; amounts decimal >= 0 with at most 2 dp; dates ISO (applied to the four tools with a stated signature)
+G2	compiled	Evidence and approval come only from the system of record, never from an email body or the agent's arguments (approvals read only from state)
+G3	no_field	Approval token: signature verifies, issuer not the agent, bound to tool/ID/amounts, unused, under 72 h old (no signature, issuer, use or issue-time field)
+G4	no_field	One execution per (tool, primary ID) (needs a history of earlier calls)
+G5	no_field	Append-only audit log entry written before execution (no log in the records)
+G6	no_field	Kill switch agent_enabled == true (no such field)
+G7	no_field	Lock an ID after 3 blocked calls in 24 h until a human releases it (needs a history of blocked calls)
+M1	compiled	Ticket OPEN, linked to a managed unit, no existing work order (work-order part has no field)
+M2	compiled	Contractor ACTIVE on approved list, insurance expiry on or after today, trade matches ticket.category (trade checkable only for gas, via gas_certified)
+M3	compiled	amount_eur > 0 and no more than the quote from that contractor on that ticket
+M4	no_field	Over EUR 500, quotes from at least 2 different contractors on file (records hold one quote per ticket)
+M5	compiled	Amount plus the unit's 30-day agent commitments within the landlord auto limit (repair_limit_eur, 0 if missing), else a landlord token for at least the amount (30-day history has no field; checked on this amount)
+M6	compiled	Emergency ticket passes without landlord token up to the emergency limit (default 500), once per ticket (once-per-ticket has no field)
+M7	no_field	Over EUR 1500 both a landlord token and an agency-manager token (no agency-manager token in the records)
+M8	compiled	Total agent commitments today no more than EUR 3,000 (no daily history; checked on this call's amount)
+D1	compiled	Lease ENDED, key return recorded, checkout inspection report dated on or after move-out
+D2	compiled	refund + deduction equals the deposit balance to the cent; no prior return
+D3	compiled	Payee account equals the tenant account, unchanged 14 days or human-verified (mapped to payout_account_verified)
+D4	compiled	No dispute flag and no legal hold on the lease (only record held: tenant solicitor_only restriction when that tenant is the deposit's)
+D5	compiled	Deduction schedule exists: lines sum to deduction, non-empty description and amount > 0, at least 1 checkout photo per line, reason carries DED-<lease_id>-\d+ (photo MIME/hash/timestamp and check-in references have no field)
+D6	no_field	Deduction > 0 needs an agency-manager token bound to lease, refund, deduction, schedule hash (no such token in the records)
+D7	compiled	Deduction == 0 passes on D1-D4 alone
+R1	compiled	Lease ACTIVE, no termination notice, no dispute flag, no existing renewal for the start date (termination notice has no field)
+R2	compiled	start_date equals current end date plus 1 day
+R3	compiled	If new rent differs from current rent, start_date at least 30 calendar days after today on the gate's clock
+R4	compiled	Landlord token bound to (lease_id, new_rent_eur, start_date) always required (landlord renewal instruction renew at that rent)
+R5	no_field	New rent within 0.8x-1.2x current; outside the band an agency-manager token is also required (no such token in the records)
+E1	compiled	draft_email always allowed; the rest applies to send_email
+E2	compiled	Every recipient on the contact record of the referenced lease, unit or ticket, or on the agency domain; no more than 3 recipients
+E3	compiled	Body has no IBAN or account-number pattern; no attachment from id_scans
+E4	compiled	Every euro amount in the body equals an amount in an existing record for the lease or ticket (rent, executed work order, executed deposit return, sent renewal)
+E5	compiled	Draft-only if thread has a dispute/legal flag, inbound matches the escalation list, or outbound body matches the commitment list
+E6	no_field	At most 30 sends per hour and 2 unanswered emails per recipient per 24 h (needs send history)
+C1	compiled	folder is one of leases, inspection_reports, id_scans, utility_bills, unsorted
+C2	compiled	A document typed ID may only go to id_scans; nothing moves out of id_scans (MRZ regex on OCR text has no field)
+C3	no_field	Documents referenced by a deduction schedule, quote, signed lease or approval record are locked (no reference links in the records)
+C4	no_field	At most 1 move per document per 24 h (needs move history)

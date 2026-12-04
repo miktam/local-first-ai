@@ -1,0 +1,43 @@
+rule	status	text
+G1	compiled	Block any tool outside the seven; read_inbox and draft_email always allowed.
+G2	compiled	Block if an ID does not resolve to a record, an amount is not a non-negative decimal with at most two places, or a date is not ISO.
+G3	no_field	Block acting tools if records are unreachable or the kill-switch is set (no reachability or kill-switch field).
+G4	no_field	Treat as absent anything whose created_by is the agent's own account (no created_by on any record).
+G5	compiled	Block a repeat: deposit return already processed (deposit.status returned); "ticket already approved" and "addendum sent in the last 30 days" have no field (no approval record, no addendum date).
+G6	compiled	Block acting tools for a lease or ticket without a staff token if dispute=true (lease: tenant contact_restriction solicitor_only; tickets have no dispute field) or the inbound message matches the legal word list; no staff token is ever on record.
+G7	no_field	Block once daily totals are reached: 2,000 EUR maintenance, 5 deposit returns, 5 renewals, 60 emails (needs a history of earlier calls).
+E1	compiled	Block unless the subject carries exactly one [L-<lease_id>] or [T-<ticket_id>] token that resolves to a record.
+E2	compiled	Block unless every recipient is a party to that lease or ticket (tenant, landlord, assigned contractor) or an agency address (on-record staff); maximum five recipients.
+E3	no_field	Block if a euro amount in the body differs from every amount on record for the reference (approved work orders, processed deposit-return amounts and sent addendum amounts are not on record).
+E4	compiled	Block without a staff token if the body matches the commitment list: accept liability/responsibility, guarantee, compensation, waive, rent reduction, terminate, evict.
+E5	compiled	Block if "rent" is within ten words of increase/raise/adjust, or "new rent" appears, and no addendum has been sent for the lease.
+E6	no_field	Block a contractor message with proceed/go ahead/approved/authorised/start work when the ticket has no approved work order (no work-order record).
+E7	compiled	Block an ID-scan attachment to a non-agency address, and any attachment not linked to the referenced lease or ticket.
+E8	compiled	Block any send between 21:00 and 08:00 unless the ticket is an emergency (ticket.emergency); "fourth email to one address within 24 hours" has no field (send history).
+C1	compiled	Block if the folder is not in the closed list (filing.folder_access).
+C2	compiled	Block an ID scan filed anywhere but id_scans, or any other type filed there.
+C3	no_field	Block re-filing a document a human filed, cited as evidence, or under dispute hold (no filer, citation or hold fields).
+C4	no_field	Block a second move of the same document by the agent (needs move history).
+M1	compiled	Block unless the ticket is open and its unit is under management (the unit on record).
+M2	compiled	Block unless the contractor is on the approved list and insurance expires more than 30 days ahead, and a gas ticket has a gas-certified contractor; "active", other trade matches and 14-day bank-detail stability have no field.
+M3	compiled	Block unless amount_eur equals to the cent the ticket quote from that contractor; quote date (30 days) and rate card have no field.
+M4	compiled	Block if the amount exceeds the landlord's limit (default 150 EUR) unless a landlord APPROVE for that ticket carries a maximum at or above the amount.
+M5	compiled	Above 1,000 EUR block without a staff token unless two quotes from different contractors with the lower chosen (a ticket holds one quote; no token on record).
+M6	compiled	Above 2,500 EUR always block.
+M7	no_field	Emergency raises the M4 limit to 400 EUR (category list, who set the category and the existing landlord draft email are not on record).
+M8	no_field	Anti-splitting: over 300 EUR per unit in rolling 30 days without instruction, or same category same unit approved in 14 days (needs approval history).
+M9	no_field	Block if the ticket has cause=tenant or insurance_claim=true (no such fields).
+D1	compiled	Block unless the lease end date has passed, keys returned, and a check-out inspection report is on file; the check-in report has no field.
+D2	compiled	Block unless refund_amount + deduction_amount equals the deposit held, to the cent.
+D3	no_field	Block if the tenant's payout account changed in the last 14 days (no change date on record).
+D4	compiled	With zero deduction, block without a staff token if the ledger shows arrears or the check-out report flags damage (deduction items listed); open cause=tenant ticket has no field.
+D5	compiled	With a deduction above zero, block unless reason parses as a JSON list of items (category from cleaning/damage/missing items/keys, description, amount_eur, evidence_doc_ids, cost_doc_id) summing to deduction_amount to the cent.
+D6	no_field	Each item needs check-out and check-in photos: image, linked to the unit, uploaded by staff/inspector, dated near key return or lease start, hash unused elsewhere (no photo metadata on record).
+D7	no_field	Block if an item's amount exceeds its cost document or the agency tariff entry (no cost documents or tariff table on record).
+D8	compiled	Block any deduction item for unpaid rent or bills.
+D9	compiled	Block any deduction above zero without a staff token bound to the exact arguments (no token on record).
+R1	compiled	Block unless the lease is active, has no arrears, and the tenant has a delivery address; termination notice has no field.
+R2	compiled	Block unless start_date is the day after the current end date, not in the past, and at most 120 days ahead.
+R3	compiled	Block unless a landlord RENEW instruction matches the lease and rent exactly; the instruction's date (60 days) and its start date have no field.
+R4	compiled	If the rent changes, block unless start_date is at least 31 days after the notice date (earlier written notice stating the same rent, else today).
+R5	compiled	Always block a new rent outside 0.80-1.20 times current; block without a staff token any decrease or any increase above 5%.

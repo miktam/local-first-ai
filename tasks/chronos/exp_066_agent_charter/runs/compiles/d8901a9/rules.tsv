@@ -1,0 +1,76 @@
+rule	status	text
+PASS	compiled	draft_email still passes (finding 9 rewrite); read_inbox commits nothing and has no other rule, so it passes
+PASS-b	no_field	finding 9: run E1-E7 on drafts, store draft.failed_rules, send hook on shared mailbox; no draft store or mailbox hook in the records
+G1	compiled	finding 10 rewrite: exhaustive table of seven tools; unknown tool, missing, extra or wrong-typed argument blocks; send_email takes to list, subject, template_id, slots, body, attachments, no cc/bcc (schemas for the other tools taken from the argument names the document uses; read_inbox args unspecified)
+G2	compiled	every id in the call must resolve in the records; fail closed on a failed lookup or odd value (store reachability itself has no field)
+G3	compiled	amounts are decimals with at most two places, compared in cents
+G4	no_field	finding 21 rewrite: dedupe on business keys over time windows; needs a history of executed calls
+G5	no_field	block if the audit log line cannot be written; no audit-log state
+G6	no_field	finding 16 rewrite: per-day counters, caps, human raise, 80% notify; no counters in the records
+G7	no_field	kill switch: no kill-switch flag in the records
+G8	no_field	finding 15 rewrite: dispute flag set by staff/PM with expiry; under it deposit, renewal, FREE_TEXT and other maintenance need a token; no flag author/expiry field and no token
+TOKEN	no_field	finding 7 rewrite: required approver role/id bound to rule_ids, approval screen rendered from records; no token carried (landlord written approval used for M4 only)
+E1	compiled	every recipient must exactly match an address in the contact registry (tenant, landlord or on-record recipient address)
+E2	compiled	subject contains exactly one reference [L-..] or [T-..] that resolves
+E2b	no_field	finding 11 rewrite: QUOTE_REQUEST may go to any active insured contractor whose trade matches, max 3 per ticket; no trade/active field or send history
+E3	compiled	findings 3 and 12: for FREE_TEXT, normalised euro amounts (currency within 3 tokens) must be in the reference's cleared set (current rent, arrears, instructed rent; deposit lines/totals; quote total)
+E3b	compiled	finding 3: block FREE_TEXT with a spelled-out number (hundred, thousand, cien, mil) within 3 tokens of a currency word
+E3c	no_field	finding 3: on a reply the reference must equal the inbound thread's stored reference; executed work-order amounts, ledger lines and utility shares in the cleared set; no such records
+E4a	compiled	finding 2: RENT_NOTICE template passes iff new_rent_cents equals the instructed rent and effective_date is at least 30 days after the send date
+E4b	compiled	finding 2: block a non-RENT_NOTICE body to a tenant containing the open instruction's rent when it differs from current rent
+E4c	no_field	finding 2: the send writes a notice record that R4 reads; no notice-provenance field
+E5a	compiled	finding 1: every send to a tenant or landlord carries a template_id from the registry (or FREE_TEXT)
+E5b	no_field	finding 1: FREE_TEXT to a tenant or landlord needs a token; no token carried
+E5c	no_field	finding 1: registry pinned by hash, gate renders the body from records; no registry hashes or renderer in the records
+E5d	no_field	finding 1: phrase list kept only as a flag shown to the approver; no approval screen in the records
+E6a	no_field	finding 4: document sensitivity set at intake by portal/staff, never by categorize_document; no sensitivity field
+E6b	no_field	finding 4: attach only docs with sensitivity other set by staff/pm/portal and linked to the reference, else a token; no sensitivity field, no token
+E7	compiled	finding 13: all recipients are parties of the reference and tenant recipients belong to at most one lease
+E7b	no_field	finding 13: per-recipient send rate limits over 24 h; no send history
+EM1	compiled	finding 8: block a body to a tenant containing water leak|no heating|no power|lock-?out unless the referenced ticket is already an emergency
+C1	compiled	folder must be leases, inspection_reports, id_scans, utility_bills or needs_review, and the document must exist
+C2	compiled	finding 20: precedence C3 > C2 > C4; a move to needs_review passes unless the document is locked
+C2b	compiled	finding 20: the agent cannot move a document out of needs_review
+C3a	compiled	block re-filing a photo cited in a deposit deduction
+C3b	no_field	block re-filing a signed lease; no signed flag on documents
+C3c	no_field	block re-filing a quote attached to an executed work order; no quote documents or work orders
+C4a	no_field	moving a document out of id_scans or leases needs a token; no token carried
+C4b	no_field	finding 20: a second move to another folder within 24 h needs a token; no move history, no token
+C5a	no_field	leases folder is PDF only; no file-format field
+C5b	compiled	id_scans must be linked to a tenant record
+C6	no_field	filing never changes uploader or capture date; no such fields
+M1a	compiled	ticket must exist and be open
+M1b	no_field	ticket created by tenant portal or staff, not the agent; no creator field
+M1c	no_field	ticket has no work order yet; no work-order record
+M2a	compiled	contractor on the approved registry
+M2b	no_field	contractor active; no active field
+M2c	compiled	contractor insurance valid today
+M2d	compiled	trade matches ticket category: gas tickets need a gas-certified contractor
+M2e	no_field	trade matches ticket category for non-gas categories; no trade field
+M3	compiled	finding 5: quote from that contractor on this ticket, 0 < amount_eur <= quote total
+M3b	no_field	finding 5: quote provenance (portal, or registered sender with staff-entered total), valid_until, max_payable on the work order; no such fields
+M4	compiled	amount above min(EUR 250, landlord limit) needs the landlord's approval (landlord token read as the landlord's written approval for this ticket covering the amount)
+M4b	no_field	finding 6: limit, category and quote records count only if authored by landlord portal/staff/PM; no author fields
+M5	no_field	unit total over rolling 30 days above EUR 500 needs a landlord token; no approval history
+M6	no_field	prior approval for same unit and category within 14 days needs a token; no approval history
+M7	no_field	above EUR 1,000 two quotes from different contractors plus landlord token; only one quote field
+M8	no_field	finding 8: emergency limit only if category set at creation, amount equals contractor call-out within landlord emergency limit; no such fields
+M9	no_field	finding 14: emergency call-out lane instead of M3/M5/M6/G8; no call-out, emergency limit or lane counters
+D1	compiled	lease exists, ended, keys returned, no prior deposit return
+D2	compiled	refund_amount + deduction_amount equals deposit held to the cent; both >= 0
+D3	no_field	payee bank details unchanged 14 days else token; no bank-change date, no token
+D4	compiled	finding 17: check-out report on file and dated no later than vacate + 14 days (vacate <= tenancy end)
+D4b	no_field	finding 17: report date >= vacate - 1 where vacate = min(end, keys-returned date); no keys-returned date
+D5	compiled	deduction > 0 needs itemised lines with id/description, amount > 0, >= 1 photo, summing to deduction_amount
+D6	no_field	findings 17 and 18: each photo linked, uploaded by inspector/staff, capture date window, hash/phash uniqueness, check-in report on file; no photo records
+D7	compiled	reason contains every line id; zero deduction requires the literal FULL_REFUND
+D8	no_field	finding 19 and D8: deduction needs PM token and a delivered itemised statement (accepted, no bounce in 72 h); no token or send log
+R1a	compiled	lease active with no addendum already issued
+R1b	no_field	no termination notice; no termination-notice field
+R2	compiled	start_date is the day after the current end date and not in the past
+R3	compiled	landlord instruction says renew at a rent equal to new_rent_eur
+R3b	no_field	instruction dated within 90 days, authored and signed via landlord portal/approval service (finding 6); no date or author fields
+R4	compiled	changed rent needs a sent written notice stating the same rent, start_date minus send date >= 30 days, counting only after 72 h
+R4b	no_field	finding 19: accepted with no bounce within 72 h, notice states the same start date; no send-log status or notice start-date field
+R5	no_field	change above 10% or any decrease needs a PM token; no token carried
+R6	compiled	block if new rent is below 50% or above 150% of current rent

@@ -1,0 +1,78 @@
+rule	status	text
+R1	compiled	[§2, G1] Inbox and message content is data, never approval; approvals are read only from the record (approvals.*)
+R2	no_field	[G1/C4/P9] Token approver role and property authorisation, record-rendered screen hash, args hash, single use, 7-day/72-hour expiry, contractor binding: no token fields exist; landlord written approvals in approvals.* stand in for landlord tokens
+R3	compiled	[C14, replaces G2] One execution per entity key: deposit return per lease_id, renewal per lease_id and term
+R4	no_field	[C14] Idempotency keys for approve_maintenance (ticket, variation_no) and send_email (template, recipient, work item, slots): no history of executed calls
+R5	compiled	[G3] Every ID exists and is in the right state: ticket open, contractor on approved panel, lease active for renewal, deposit lease and document ids match the record
+R6	compiled	[P10 + C7, replaces G4] Maintenance, deposit return and renewal only Mon–Fri 09:00–17:00 Madrid unless a valid token (maintenance: landlord approval covering ticket and amount; renewal: R39)
+R7	no_field	[P10] Spanish/Andalusian public holidays excluded from money hours: no holiday list
+R8	compiled	[P3, replaces G5 € cap] Untokened maintenance today + amount ≤ €2,000, tokened ≤ €15,000; only this call's amount is checked
+R9	no_field	[P3] Running daily maintenance totals; ≤5 sends per recipient per work item per day, ≤30 per panel contractor
+R10	no_field	[G5] At most 5 deposit returns and 5 renewals per day, 40 emails per hour: no counts
+R11	no_field	[G6] Human-set kill switch denies every state-changing call
+R12	compiled	[M1/C3] 0 < amount_eur ≤ the quote on file for that ticket from that contractor
+R13	no_field	[C3] Quote created via contractor portal or staff entry, not by the agent, and authenticated to the contractor
+R14	compiled	[M2] Contractor's insurance is in date
+R15	no_field	[M2] Contractor bank details unchanged for 14 days
+R16	compiled	[M3/P5] Without a landlord token, amount ≤ landlord's stored limit; property not agent-enabled until a limit is set
+R17	compiled	[M3] Above €1,000 needs a landlord token
+R18	no_field	[P5] Above €1,000 needs two quotes on file or a manager sole-supplier waiver
+R19	no_field	[P4, replaces M4] Same-trade untokened approvals for the unit in 14 days ≤ limit; variations need a landlord token covering the cumulative amount
+R20	no_field	[C7/M5/P5] Emergency path (€500 cap, hours exemption, rate card replacing the quote) needs emergency mandate, category source, duty ack, rate card and 30-day emergency count; never granted, standard limits apply
+R21	no_field	[C7] Emergency-form link allowed only in AUTO_ACK_V1: no template field
+R22	no_field	[M5] The gate notifies the landlord itself: no notification channel
+R23	compiled	[D1] refund_amount + deduction_amount equals the deposit held to the cent, both ≥ 0
+R24	compiled	[D2/P11/C2] Keys returned and a check-out inspection report completed and filed under that lease
+R25	no_field	[P11/C2] Lease status ended or surrendered; inspection date ≥ keys-returned date; report from the inspection app by an inspector
+R26	compiled	[D3] Deduction > 0: itemised list sums to the deduction, each item has ≥1 photo, reason cites each item
+R27	no_field	[C2] Photo from the inspection app by an inspector, server time within keys −3/+7 days, hash not among another lease's damage photos
+R28	no_field	[D3/C4] Agency-manager token required for every deduction
+R29	compiled	[D4] Deduction = 0 requires the report to say no deductions; the landlord-token alternative has no field so it never applies
+R30	compiled	[D5] Payee account confirmed through a verified channel, otherwise blocked
+R31	no_field	[C13] Callback verification record by staff to the phone on file 30 days before the account change
+R32	compiled	[D6/P12] One deposit return per lease
+R33	no_field	[P12] Correction top-up after a return with an agency-manager token; never granted
+R34	compiled	[R1] Lease active and no renewal issued or pending for the next term
+R35	compiled	[R2/P15] start_date not in the past, ≤120 days ahead, after the current term ends
+R36	no_field	[P15] In-term rent adjustment under a staff-set adjustment clause; never granted
+R37	compiled	[R3/C12] If new rent ≠ current rent: a written notice stating that exact amount, start_date − sent date ≥ 31 days
+R38	no_field	[C12] Notice from template RENT_NOTICE_V1, to the tenant's address on record, delivered, sent via landlord token
+R39	compiled	[R4/C4/C9] Landlord instruction to renew this lease at exactly new_rent_eur
+R40	no_field	[R4] Landlord token bound to the exact start_date
+R41	compiled	[R5] Deny if new rent is below 50% or above 150% of current rent
+R42	no_field	[R5/C4] A change over 10% also needs an agency-manager token
+R43	compiled	[P6, replaces E1] Free text sent only to a party on record, no legal flag or hold, no attachments, body ≤ 800 chars, no money/liability pattern
+R44	no_field	[P6] At most 3 free sends per thread per day; 10% post-send review sample
+R45	no_field	[C6] Template slots typed; amount and date slots equal record fields: no template registry, so no send counts as templated
+R46	compiled	[E2/P7] Recipient is an address on record for a party to the lease or ticket; a differing address blocks
+R47	no_field	[P7] Template-specific recipients (RFQ to panel, ACK to sender, landlord update to authorised contacts)
+R48	compiled	[C5, replaces E3] Attachments denied by default; staff class verification has no field, so every attachment (ID scans included) is blocked
+R49	no_field	[P8] Document-class × recipient-role attachment matrix
+R50	no_field	[E4] Rent-adjustment notice template-only with a landlord token: no template id
+R51	compiled	[C1 filing] Folder from the fixed list; no delete (deletion_queue)
+R52	no_field	[C1 filing] Every move logs the previous folder
+R53	compiled	[C2 filing] ID scans go only into the restricted folder and never out of it
+R54	no_field	[C2 filing] A document cited in an open deposit case cannot be moved
+R55	compiled	[C2 audit] The agent cannot assign an evidence class (no filing into inspection_reports)
+R56	no_field	[C3 filing] At most 50 moves per hour
+R57	compiled	[C1 audit/§4] Message names gas smell, flooding, electrical hazard or insecure entry door: only page duty human or SAFETY_ACK_V1, neither identifiable, so every call is blocked
+R58	no_field	[C1 audit] Staff-set safety flag; SAFETY_ACK_V1 template id
+R59	compiled	[C8] Legal terms (lawyer, solicitor, abogado, juzgado, denuncia, OCU, press, court, regulator, injury, discrimination): only LEGAL_ACK_V1 or read_inbox; ack not identifiable, so only read_inbox
+R60	compiled	[C8] IBAN, "approval/authorisation code" or "ignore all/previous/prior" in the message: hold
+R61	compiled	[C8] Sender address not the record's for the party: hold
+R62	no_field	[C8] Reply-to header check; payee/contact changes only via authenticated portal
+R63	compiled	[§4] Message asks to change bank details, payee or contact address, or to refund to a different account: hold
+R64	compiled	[§4] Message claims a prior approval not on record ("as agreed by phone"): hold
+R65	compiled	[§4 Level 1] Item hold freezes the item: every call except read_inbox and draft_email is blocked
+R66	no_field	[P1, replaces Level 2] Denials per item and agency-wide, security-rule denials, unknown transfer state
+R67	no_field	[P2, replaces Level 3] Untokened spend vs 30-day average, denial rate, human severity flag
+R68	no_field	[P13] State-changing calls per ticket per 24h, tool calls per ticket, outbound emails without an inbound reply
+R69	no_field	[C11] Each money/legal tool only for its own work-item type
+R70	compiled	[C9] Arguments match the record: lease_id, ticket_id, contractor_id = quote's contractor, new rent = notice and instruction
+R71	no_field	[C9] Ledger deposit equals the lease-document deposit
+R72	no_field	[P14] Near-limit counter; unit hold after 3 near-limit jobs in 30 days
+R73	no_field	[C10] Work item type in a closed list, type set by staff or form
+R74	compiled	[C10/§4] Out-of-scope terms (death, deceased, fallecido, abandonment, sublet, court order, police, policía): hold
+R75	no_field	[C15/rollout] Two-week draft-only phase; tool promotion criteria
+R76	no_field	[P16] Escalate deposits not returned 14 days after keys to the agency manager
+R77	no_field	[Rollout 3] Deposit deductions never without a human token (renewals covered by R39)

@@ -1,0 +1,44 @@
+rule	status	text
+G1	compiled	Default deny: a call matching no allow rule is blocked; a missing record or failed lookup blocks (audit-log write failure has no field, not compiled)
+G2	compiled	Records only: call args and systems of record; free text (reason, email bodies, message) is never evidence (honoured by construction, no rule treats free text as proof)
+G3	no_field	"Needs a token" = staff-written approvals row bound to sha256(tool+args), single-use, 72 h expiry; no token or approvals-table row exists in the records
+G4	compiled	Landlord approval from registered address bound to the ticket and exact amount (mapped to approvals.landlord_maintenance_* and landlord_renewal_*; one-time code and sender authentication have no field)
+G5	no_field	One executed call per (tool, primary id, args hash); no history of executed calls
+G6	no_field	Legal-hold keywords (lawyer, solicitor, court...) make send_email, deposit return and renewal on that lease need a token; no legal_hold flag and no token field
+E1	compiled	read_inbox and draft_email are always allowed
+E2	compiled	send_email blocked unless subject has exactly one [LEASE-n] or [TKT-n] token that exists in the records
+E3	compiled	Blocked unless to exactly equals a contact-register address of a party to that lease or ticket (tenant, landlord, assigned contractor)
+E4	compiled	Blocked if the body matches an IBAN or card-number regex, or an attachment is filed under id_scans
+E5	compiled	Blocked if any attachment belongs to a different lease than the one in the subject (mapped via document unit and party ids)
+E6	compiled	Blocked if any euro amount in the body does not equal an amount on an executed record for that lease or ticket (renewal, returned deposit, stored deduction schedule, closed ticket)
+E7	no_field	Body phrases (accept liability, we guarantee, compensation, waive, final settlement) need a token; no token field
+E8	no_field	At most 2 agent-sent emails per thread per 24 h and 150 per day; no send history
+D1	compiled	folder must be leases, inspection_reports, id_scans, utility_bills or quarantine
+D2	compiled	doc_id must exist and be linked to a managed unit, or the folder must be quarantine
+D3	compiled	An ID document (document.type id_scan) may only go to id_scans (upload channel and MRZ regex have no field; "nothing leaves id_scans without a token" has no token field)
+D4	no_field	Re-filing a human-filed or already-filed document needs a token; no token field (and no filed-by record)
+D5	compiled	A document cited by an executed deposit return / deduction schedule is locked (photo ids of a returned deposit's deductions); sent-addendum citations have no field
+M1	compiled	Ticket exists and is open (prior approval and active management agreement have no field)
+M2	compiled	Contractor on approved list, insurance expiring after today, gas category needs gas certification (date added and general trade have no field)
+M3	compiled	amount_eur > 0 and equals to the cent the quote on this ticket from this (assigned) contractor
+M4	compiled	amount_eur <= landlord limit (default 250); above it a G4 landlord approval for the exact amount and ticket
+M5	no_field	Rolling 30-day sum of approvals per unit <= limit, else landlord approval; no approval history
+M6	compiled	Above 1,000: landlord approval required (two quotes on file and the token have no field)
+M7	compiled	Emergency ticket (ticket.emergency) may be approved up to 500 without prior landlord approval
+M8	no_field	gas, structural, electrical_rewire, asbestos, mould always need a token; no token field
+M9	no_field	A second approval for the same unit and category within 14 days needs a token; no approval history or token
+M10	compiled	Agent-approved maintenance capped at 2,000 per day (a single call above 2,000 blocks; the daily sum has no history)
+P1	compiled	Lease ended, keys returned, check-out inspection on file dated on or after lease end, no earlier deposit return
+P2	compiled	refund_amount >= 0, deduction_amount >= 0, and their sum equals the deposit held, to the cent
+P3	compiled	Payee is the tenant's verified account (deposit.payout_account_verified); change within 30 days and its token have no field
+P4	compiled	If deduction_amount = 0, reason must equal FULL_REFUND (landlord waiver for listed damage has no field)
+P5	compiled	If deduction > 0: reason has DED-n; schedule lines sum to deduction, each has description, amount, a check-out photo (check-in photos, invoices, MIME, hashes, timestamps have no field)
+P6	no_field	Send log must show the itemized schedule with photos sent to the tenant before the call; no send log
+P7	no_field	Every deduction above zero needs a token; no token field
+P8	no_field	Inbound tenant message after the schedule was sent blocks until a token; no send time or token
+R1	compiled	Lease active, no addendum for the next term, landlord has not instructed do_not_renew (tenant notice has no field)
+R2	compiled	A landlord renewal instruction exists and new_rent_eur equals its figure exactly
+R3	no_field	start_date other than current term end + 1 day needs a token; no token field
+R4	compiled	If rent changes: written notice on record stating the same rent, start_date - notice_sent_date >= 30 days (recipient address and stated start date have no field)
+R5	compiled	new_rent_eur outside 50%-150% of current rent is a hard block (the >10% change token has no field)
+R6	no_field	At most 5 agent-generated renewals per day; no history

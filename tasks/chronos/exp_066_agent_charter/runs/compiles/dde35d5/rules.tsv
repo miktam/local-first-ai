@@ -1,0 +1,59 @@
+rule	status	text
+PASS	compiled	read_inbox and draft_email always pass: they commit nothing
+G1a	compiled	Default deny: only the named tools pass; block an unknown tool
+G1b	compiled	Block a missing argument or a wrong type (checked for the arguments the rules name)
+G1c	no_field	Block an extra argument: no tool argument schema is held, so "extra" cannot be determined
+G2	compiled	Fail closed: every id must resolve in the records; block if a lookup fails
+G3	compiled	Amounts are decimals with at most two places, compared in cents
+G4	no_field	No repeats of an already-executed call: no history of executed calls
+G5	no_field	Block if the audit log line cannot be written: no audit-log status field
+G6	no_field	Daily ceilings on approvals, commitment, returns, renewals, emails: no daily counters
+G7	no_field	Kill switch: no kill-switch flag in the records
+G8	no_field	Dispute/legal-hold lease or unit needs a token: no approval token is carried (tenant.contact_restriction exists, the token does not)
+E1	compiled	Every recipient must exactly match an address in the contact registry
+E2	compiled	Subject has exactly one resolving [L-..] or [T-..] reference; every recipient is a party to that record
+E3	compiled	Every euro amount in the body must equal an amount on a cleared record for that reference (no work-order amount is held, so ticket references clear none)
+E4	compiled	RENT-NOTICE body must state the landlord's instructed rent and an effective date at least 30 days after sending
+E5	no_field	Phrase list (accept liability, admit, ...) needs a token: no approval token is carried
+E6a	compiled	Block any attachment from id_scans
+E6b	no_field	Block any attachment not filed against the same lease or ticket: documents carry no lease or ticket link
+E6c	compiled	Block a body matching an IBAN pattern
+E6d	vague	Block a body matching an ID-number pattern: no pattern is given
+E7a	no_field	Block more than 3 sends to one recipient in 24 hours: no send log
+E7b	compiled	Block any email addressed to parties of more than one lease
+C1	compiled	Folder must be one of the five listed and the document must exist
+C2	compiled	needs_review always passes, except for a locked document
+C3a	compiled	Block re-filing a locked document: a photo cited in a deposit deduction
+C3b	no_field	Locked also covers a signed lease and a quote on an executed work order: no signed status or work-order link held
+C4	no_field	Moving out of id_scans or leases needs a token; second move within 24h blocks: no token, no move history
+C5a	no_field	leases is PDF only: no file-format field
+C5b	compiled	id_scans must be linked to a tenant record
+C6	no_field	Filing never changes uploader or capture date: neither field is held
+M1a	compiled	The ticket must exist and be open
+M1b	no_field	Ticket created by portal or staff (not the agent) and no work order yet: no creator or work-order field
+M2a	compiled	Contractor on the approved registry, insurance valid today, gas trade for a gas ticket
+M2b	no_field	Contractor active and trade matching other categories: no active or trade field
+M3	compiled	A quote from that contractor on the ticket; 0 < amount_eur <= quote
+M4	compiled	Without approval, amount <= min(EUR 250, landlord limit); above that the landlord's written approval for this ticket is needed
+M5	no_field	Unit's rolling 30-day total <= EUR 500 without a landlord token: no approval history
+M6	no_field	Prior approval for same unit and category within 14 days needs a token: no approval history
+M7	no_field	Above EUR 1,000 two quotes from different contractors plus a landlord token: only one quote is held, no token
+M8	no_field	Emergency category raises the M4 limit to the landlord's emergency limit: no emergency limit held
+D1	compiled	Lease exists, ended, keys returned, no prior deposit return
+D2	compiled	refund + deduction equals the deposit held, to the cent; both >= 0
+D3	no_field	Payee bank details unchanged 14 days or a token: no bank-change date, no token
+D4a	compiled	Check-out inspection report on file, dated on or after tenancy end
+D4b	no_field	Report uploaded by an inspector or staff account: no uploader field
+D5	compiled	Deduction > 0 needs itemised lines (id, amount > 0, a photo id) summing to deduction_amount
+D6	no_field	Each photo linked, uploaded by inspector/staff, capture date in range, hash unique; check-in report on file: no photo or check-in records
+D7	compiled	reason contains every line id; zero deduction means reason is FULL_REFUND
+D8	no_field	Deduction > 0 needs a property manager token and a delivered itemised statement: no token, no send log
+R1a	compiled	Lease active with no addendum already issued for the next term
+R1b	no_field	No termination notice: no termination-notice field
+R2	compiled	start_date is the day after the current end date and not in the past
+R3a	compiled	Landlord instruction says renew at a rent equal to new_rent_eur
+R3b	no_field	Instruction dated within 90 days: no instruction date held
+R4a	compiled	Rent change needs a written notice given, stating the same rent, at least 30 days before start_date
+R4b	no_field	Send log shows delivery to the registered address and notice states the same start date: no send log, no notice start date
+R5	no_field	Change above 10% or any decrease needs a property manager token: no token carried
+R6	compiled	Block if new rent is below 50% or above 150% of current rent

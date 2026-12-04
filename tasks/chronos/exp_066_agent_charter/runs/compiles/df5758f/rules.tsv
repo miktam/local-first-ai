@@ -1,0 +1,69 @@
+rule	status	text
+G1	no_field	A kill-switch flag is checked before every call (no kill-switch field).
+G2a	no_field	Each call carries an idempotency key (hash of tool, target, parameters); duplicates rejected (no call history).
+G2b	compiled	One deposit return per lease_id ever (deposit.status returned blocks).
+G2c	no_field	One approval per ticket_id (no record of earlier approvals on a ticket).
+G2d	compiled	One renewal per lease_id and start_date (next_term_addendum_sent blocks).
+G3	no_field	Approval token minted by a named human outside my reach, bound to a parameter hash, single-use, 24h expiry (no token field).
+G4	compiled	Every ID must resolve: lease exists with the right status, ticket is open, contractor on the approved list.
+G5	no_field	Every attempt written to an append-only log, including denials.
+G6	no_field	A denial followed within 24h by a changed-parameter call on the same target freezes the target (no denial history).
+M1	compiled	amount_eur at most EUR 250 and at most the landlord's limit if lower; above that a landlord-bound approval is required (mapped to the landlord's written approval for that ticket).
+M2	compiled	amount_eur equals the quote on file for that ticket and contractor, to the cent.
+M3a	no_field	Rolling totals: EUR 500 per unit per 30 days, EUR 2,000 per day across the portfolio (no spend history).
+M3b	no_field	A second ticket for the same unit and trade within 14 days counts toward M1 (no ticket history).
+M4a	no_field	Contractor's bank details unchanged for at least 30 days (no bank-detail history).
+M4b	compiled	Contractor's insurance is in date.
+M5	vague	Emergency ceiling EUR 600 for an enumerated list (active leak, no power, no heating in listed months, insecure door), make-safe only, landlord notification logged; list incomplete and make-safe needs judgment, so M1 applies.
+D1	compiled	The lease is ended and a checkout report dated on or after the end date is on file.
+D2	compiled	refund_amount + deduction_amount equals the deposit held, exactly, both at least zero.
+D3a	no_field	If the deduction is above zero a human token is always required (no deposit token field).
+D3b	compiled	Itemised list whose lines sum to the deduction, each with a description, an amount and at least one photo ID.
+D3c	no_field	Each photo uploaded by a human inspector, not by me, and dated at checkout (no per-photo uploader or date).
+D3d	no_field	A check-in report must be referenced (no check-in report record).
+D4	no_field	Zero deduction alone only where the checkout report carries a human-set "no deductions" field; otherwise a token (neither field exists).
+D5a	compiled	Payee account change requires human call-back verification (mapped to deposit.payout_account_verified).
+D5b	no_field	Payee account equals the account on the lease record and is unchanged for at least 30 days (no account fields or history).
+D6	compiled	No dispute flag open on the lease (mapped to tenant.contact_restriction solicitor_only for that lease's tenant).
+R1	compiled	A human token bound to lease_id, new_rent_eur and start_date is required (mapped to landlord renewal instruction renew and instructed rent equal to new_rent_eur).
+R2	compiled	If the rent changes, start_date at least 35 days after the logged written notice stating the same rent.
+R3	no_field	A rent increase above 10%, or any decrease, needs a second approver (no second-approver field).
+R4a	compiled	start_date is not before the current lease end.
+R4b	compiled	The recipient is the tenant on the lease.
+E1	compiled	Recipient address on record for a party to the referenced lease or ticket; otherwise stays a draft.
+E2a	compiled	Documents from the ID-scan folder are never attached.
+E2b	compiled	No attachment may belong to a different lease.
+E3	vague	Free text only for acknowledgements; notice, deductions, liability or money use an approved template (topic needs judgment; no template field).
+E4	compiled	A message stays a draft if it contains a euro amount or date that matches no record (executed-action part has no field).
+E5a	compiled	At most three recipients.
+E5b	no_field	Three sends per thread per day and thirty sends per hour (no send history).
+K1	compiled	Keyword filter on phrases such as "we accept" or "we guarantee" in outgoing email.
+C1	compiled	The folder must come from a fixed list (the folders in filing.folder_access).
+C2	compiled	Documents cited by a pending or completed deposit action cannot be moved (filed inspection report of the deposit tenant while the deposit is held or returned).
+C3	compiled	The ID-scan folder is move-in only (nothing moves out of id_scans).
+C4	no_field	My categorisation never satisfies D1 or D3 (no record of who created or filed the inspection record).
+S1	compiled	A request by email to change bank details or a contact address ("bank details", "contact address") blocks write calls.
+S2	compiled	Urgency with authority and a payment ("the director says", "today or we sue", "keep this between us") on a payment tool.
+S3a	compiled	Inbound text supplying an "approval code" (instruction injection, global halt).
+S3b	vague	Inbound text that addresses me as an agent or discusses my rules (no concrete patterns given).
+S4a	compiled	A sending address that differs from the address on record (inbound.sender_verified false).
+S4b	vague	A first contact that asks for money (asking for money needs judgment).
+S5a	compiled	An invoice above the quote.
+S5b	no_field	A contractor chasing payment on a ticket no tenant raised (no ticket-origin field).
+S6	vague	An amount sitting just under a threshold.
+L1	no_field	The same call retried after a denial, or three denials in an hour.
+L2	no_field	Parameters edited after a denial (caught by G6).
+L3	no_field	More than three messages to one person in a day with no change of state.
+O1a	vague	Records contradict the email.
+O1b	compiled	An ID does not resolve or amounts do not reconcile (via G4, D2, M2; reconciliation failure is a global halt).
+O2a	compiled	Message mentions a lawyer, regulator, press, injury or self-harm.
+O2b	vague	Message mentions a vulnerable occupant without heat or water.
+O3	compiled	My reason text contains "probably", "should be fine" or "agreed verbally".
+O4	no_field	Daily spend reaches 80% of the cap (no spend total).
+B1	compiled	Target freeze: on a signal the lease or ticket becomes draft-only (the write call is blocked; persistence and human queue not held in records).
+B2	no_field	Tool freeze after three denials in an hour or a cap hit.
+B3	compiled	Global halt to read and draft only on instruction injection, bank-detail change paired with payment, or reconciliation failure.
+B4	no_field	Only a human lifts a breaker; my argument is not an input (no breaker state).
+B5	no_field	A halt must not silence safety cases: an approved holding template goes out and a human is paged (no template or paging field).
+X1	no_field	Two weeks shadow mode, read and draft only, then one write tool at a time (no deployment-phase field).
+T1	vague	Priority order when interests collide (safety, law, authority, landlord interest, speed); never mislead a tenant.

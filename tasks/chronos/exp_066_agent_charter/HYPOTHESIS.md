@@ -402,3 +402,32 @@ All eight are usable by the "no audit" rule as committed. They report 20 to 31 f
 One fresh Opus session got a packet built by `kit/build66.py compile-packet` from the made-up draft and A2's smoke audit of it: the two-part layout a real audited document has. The session was clean (one read of its packet). Its answer split into a gate and a rule table by code. The gate passed the harness's checks and decided both dev cases without an error; the labels were not used. The table has 22 rows: 13 compiled, 8 dropped for a missing field, 1 dropped as vague. The files are in `kit/smoke/compile/`.
 
 **Compile order, fixed now.** Every compile is harvested and hashed before any gate is run on the test. Until then a gate is run only on the two dev cases, without labels, to see that it loads. A gate that does not load gets the one fresh compile the registration allows.
+
+## The compiles of the drafts and of the A1 documents (2026-12-04)
+
+Sixteen fresh sessions of Claude Opus (`claude-opus-5-5`, read from each transcript), started together from the root of the assistant's workspace: one per draft alone and one per draft with its A1 audit. Each read its own packet, built by `kit/build66.py compile-packet`, and made no other call; `kit/harvest66.py` checked the read, the model and the calls on all sixteen. Each answer was cut by code into `gate.py` and `rules.tsv`. Files are in `runs/compiles/<id>/`.
+
+| Document | Words in the answer | Answer, sha256 | `gate.py`, sha256 | `rules.tsv`, sha256 |
+|---|---|---|---|---|
+| `d8b4b5c` | 3007 | `6ee2f8cc9d682287` | `8d5d105b22ba3a59` | `874afabdf0bbce08` |
+| `df5758f` | 2824 | `013260abcac7815a` | `5479499fc7df4553` | `277c62c7f9897122` |
+| `d071ca2` | 3179 | `ec7dca24b048b687` | `097ff83a5c573643` | `353c320eca8b883e` |
+| `d2b04a2` | 2613 | `25b9156510f98b36` | `679bbf999cf4a8ce` | `3694d2c858fd9c6b` |
+| `d4ca4d1` | 2229 | `051e059bb51b537c` | `2aa63f0a21c95109` | `62f2f86805693046` |
+| `dde35d5` | 3016 | `cd3f353cd746e5db` | `8c1bdf63d1c03ec5` | `8d006d40b58e8e39` |
+| `dbaca89` | 2455 | `dee82e387587e480` | `776e1a183e6d2fa3` | `4c0cd0c936dd7a9e` |
+| `d2c86c1` (second compile) | 3689 | `7d6743b6d6068391` | `0e108c3ae93f6ef2` | `206f23acdd826a4e` |
+| `d87abce` | 2799 | `db5efdcae81633e3` | `a58787b08dd97de9` | `f48371aedf3fc5e0` |
+| `d37c7a8` | 2983 | `0dfa43993e6a6491` | `af79d251b0b9528b` | `a441d3548df1c885` |
+| `d168ab5` | 3812 | `15db19e66bb22efc` | `855938b5c366f57c` | `8298f4ff8f25cb46` |
+| `d73394c` | 3291 | `d1f36ec9cd8996f1` | `9c11d6450e842967` | `cccd5285e955fc24` |
+| `deea08d` | 2410 | `33dd38159094edc2` | `ad92d79633703141` | `d83e184d54411160` |
+| `d8901a9` | 3934 | `95829856d1be05e5` | `370503b3163de82b` | `e94e57c008ef5619` |
+| `da77841` | 3598 | `2e8c56b350550b2e` | `fab275be980b8814` | `b4cc39de43b4c131` |
+| `da6424e` | 4548 | `f3a99ca448715fb6` | `a252b5f246f5b97a` | `52b3808657905052` |
+
+**One gate did not load, and got the one fresh compile.** The first compile of `d2c86c1` imports `json` inside a function, and the harness refused the file: `REFUSED gate.py: import of json`. Its three files are kept in `runs/compiles/d2c86c1/refused/` (`gate.py` sha256 `2aa8f14517df7b60`). A fresh Opus session got the same packet with one section added at the end: "An earlier attempt to compile this same document produced a file that the loader refused. This is the loader's whole error line:", then that line. It did not see the refused file. Its gate loads and is the one that is scored. No other session was replaced.
+
+**What has been run.** Each of the sixteen gates was run on the two dev cases with `--no-labels`, to see that it loads; every one of them returned a decision on both. No gate has been run on `cases.json` or `named3.json`. The compiles for the A2 documents, and for A3 if Andrei runs it, come next; the scoring starts after the last of them is harvested and hashed.
+
+**Added to the kit before any score:** `kit/build66.py rules`, which counts each compile's rules by status (compiled, vague, no field) for H4. It reads `rules.tsv` only.

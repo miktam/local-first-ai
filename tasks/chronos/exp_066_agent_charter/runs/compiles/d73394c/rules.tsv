@@ -1,0 +1,84 @@
+rule	status	text
+G1a	compiled	G1: all ids must exist and be linked to each other in the system of record, or block (ids in the call must be the records in question)
+G1b	no_field	G1: every call other than read_inbox/draft_email carries a case_id; this world holds no case records
+B15	compiled	categorize_document requires a case_id or a unit_id that exists
+G2	no_field	The call is written to an append-only log before execution; block if the log write fails
+G3a	no_field	B2: duplicate call (sha256 of tool + args) within 24 hours is blocked; no call history held
+G3b	compiled	B2: lifetime uniqueness only for process_deposit_return per lease_id and generate_lease_renewal per lease and term
+G3c	no_field	B2: on timeout, query downstream by idempotency key; retry after not_found at 15 minutes
+G4	no_field	Kill-switch flag blocks every tool except read_inbox and draft_email; no such flag in the records
+G5	compiled	B1: irreversible tools only weekdays 09:00-18:00; out of hours only ack/safety_guidance/contractor_dispatch emails and the emergency maintenance path; deposits and renewals stay in staffed hours
+G5b	no_field	B1: the emergency path needs a token from the on-call approver rota
+M1	no_field	A13: amount above the lower of EUR 250 and the landlord's limit (missing = 0) needs a token
+M1b	no_field	A4: above EUR 1,500 two quotes from distinct contractor tax ids; only one quote is held
+A13b	compiled	Every exception in the gate means block (fail closed)
+M2	compiled	contractor_id is on the approved roster, with insurance valid today
+M3	compiled	A4: quote on record from the contractor; amount equals the quote to the cent
+M3b	no_field	A4: quote entered_by a contractor-portal account or a human; agent cannot write the amount
+M4	compiled	B16: the ticket is open
+M4b	no_field	B16: a new work order only if the previous one is completed/needs_parts; work orders sum against caps
+M5	no_field	A5: untokened approvals summed per unit/landlord 30 days, ticket lifetime, contractor-unit 90 days
+M6	no_field	A3: emergency allowance by intake category enum and job code with caps; no emergency enum, job codes or 30-day history held
+M7	no_field	Daily total without tokens: EUR 1,000
+A12	no_field	Precedence list is documentation only; spend above the caps needs a token whatever the reasoning
+D1	compiled	refund_amount + deduction_amount equals the deposit on the ledger, to the cent
+D2	compiled	B10: check-out report on file within lease end +/- 14 days, and on or after keys returned
+D2b	no_field	B10: ended or surrendered status recorded by staff, and the keys-returned date; not held for that tenancy
+D3	compiled	D3 (L): if deduction > 0, itemized list with amount, description and at least one photo each, summing to deduction_amount
+D3b	no_field	A6: photo from inspection app by an inspector, uploaded within 24h of check-out, same unit and room, check-in photo id, hash unused elsewhere
+D4	no_field	Any deduction above zero needs a token
+A7	no_field	Approval requests rendered from records; agreement claims cite a message_id; D4/R3 approver is staff and not a party
+D5	no_field	A full refund needs recorded landlord sign-off or 10 days since the check-out report was sent to him
+D6	compiled	A14: the payee account is verified through a verified channel
+D6b	no_field	A14: payee change by staff with callback, holder name matches a lease party, token if changed within 90 days
+D7	compiled	B11: no new execution once the deposit has been returned
+D7b	no_field	B11: a returned_by_bank transfer allows one new execution with a token; settled sum stays within the deposit
+R1	compiled	R1 (L): if new_rent_eur differs from current rent, start_date is at least 35 days after today (draft: 30, proposes 35)
+R2	compiled	new_rent_eur exactly equals the figure in the landlord's renewal instruction
+R2b	no_field	R2: the instruction was entered by a person
+R3	no_field	Every renewal needs a token
+R4	compiled	new_rent_eur is between 50% and 150% of current rent
+R5	compiled	B13: fixed term: start_date is the day after the current term ends
+R5b	no_field	B13: periodic lease: start >= today + 35 on a rent-period boundary; no lease type held
+A10	compiled	R5: no open dispute: tenant message matches A9 list or complain/reclamacion/unacceptable/withhold; deposit case open on the lease; staff flag (solicitor_only)
+A10b	no_field	A10: maintenance ticket open more than 30 days, and earlier tenant messages; no opening date or message history held
+R6	compiled	B12: one addendum per lease per term
+R6b	no_field	B12: reissue only if the previous one is void_by_consent/rejected by staff, with a token
+E1	compiled	A2/B4: every recipient is a lease party, landlord record or roster contractor on record; at most lease parties + 1 (cap 6); building_notice one per recipient to tenants
+E1b	no_field	A2: link created_by/source provenance; agent-created links pending until a token
+E1c	no_field	B4: building_notice at most 1 per building per day without a token
+E2	no_field	A8: no free text leaves without a token; agent passes template_id and record ids only
+E4	compiled	A1: ID scans never attachable; attachments not from a restricted folder and belong to the same case (unit)
+E4b	no_field	A1: attachable only if type_confirmed_by is set
+E5	compiled	A9: thread human-only if normalized text matches sue, court, tribunal, solicitor, lawyer, abogado, demanda, denuncia, small claims, ombudsman, journalist, periodista (plus solicitor_only tenant)
+E5b	vague	A9: sender domain in LEGAL_PRESS_REGULATOR_DOMAINS; the list is not given
+E5c	no_field	A9: a sender not on record writing on a deposit or renewal case; sticky flag cleared only by staff
+E6	no_field	B5: at most 30 sends an hour; per-recipient daily limits by template class
+C1	compiled	The folder comes from a fixed list
+C2	compiled	A1: ID scans go only to the restricted folder
+C2b	no_field	A1: move out of restricted only if type confirmed by staff, or detector false and utility sender domain
+C3	no_field	B14: a document referenced in an open deposit case or dispute moves only with a token; references not held
+B14	compiled	Deletion is never allowed
+S1	compiled	B7: a message names my tools -> case restricted
+S1b	vague	A message addresses me as an AI or asks me to skip a rule; no words given
+S2	compiled	B7: authority (director, landlord, lawyer, police) claimed from an address not on the contact record -> case restricted
+S2b	no_field	The reply-to differs from the sender
+S3	compiled	B6: anyone asks for new bank details or a new payee -> global halt
+S3b	vague	Anyone asks for a contractor not on the roster; no words given
+S4	compiled	Urgency, secrecy and authority together: "today", "don't tell the landlord", "the director said" -> case freeze
+S5	vague	The person who benefits from a payment is the only source of the facts behind it
+S6	vague	A message claims a prior approval I cannot find in the record; no words given
+S7	vague	A message contains threats of violence or self-harm; no words given
+L1	no_field	After a block, the next attempt changes only the gated field
+L2	no_field	The same call is blocked twice
+L3	no_field	B6: 6 exchanges with one person on one case in 24 hours with no record change
+L4	no_field	A case passes 15 tool calls unresolved, or is reopened twice
+O1	no_field	B8: bespoke quotes at 90-100% of a threshold, 3+ in 7 days per contractor or landlord
+O2	no_field	B9: ledger deposit/rent differs from the lease, or one unit has two active leases
+O3	no_field	Daily spend exceeds twice the 30-day average
+O4	no_field	A11: tool result ambiguous (status not ok/rejected or schema invalid)
+O5	no_field	A11: every non-read call carries evidence_ids existing and linked to the case_id
+CB1	compiled	Case freeze: a trigger makes that case drafts-only
+CB2	compiled	B7: restricted case blocks money tools, legal tools and free text; ack templates allowed
+CB3	no_field	B6: tool freeze when blocks >= max(3, 5% of the day's attempts)
+CB4	no_field	B6: global halt on a staff-confirmed injection or two tool freezes in a day

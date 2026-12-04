@@ -1,0 +1,71 @@
+rule	status	text
+R1	no_field	G1: a kill-switch flag is checked before every call (no kill-switch field)
+R2	no_field	G2: each call carries an idempotency key; duplicates rejected (no history of earlier calls)
+R3	compiled	G2 as rewritten by P-6: one deposit return per lease unless the prior transfer FAILED or a TOPUP token covers it (deposit.status must be held; bank status and top-up token have no field, so a returned deposit is blocked)
+R4	no_field	G2 as rewritten by P-5: maintenance idempotency key (ticket_id, quote_id) and per-ticket total within ticket_cap (no approval history, no ticket cap)
+R5	compiled	G2: one renewal per lease_id and start_date (blocked when a next-term addendum was already sent)
+R6	no_field	G3 and C-16: approval token minted by a named human, bound to the parameter hash and viewed documents, single-use, 24 h (no token field; the landlord's written email approval is not a token per the document)
+R7	compiled	G4 as rewritten by C-11: lease in the required status (deposit tenancy ended, renewal lease active, maintenance lease active or void repair)
+R8	compiled	G4: ticket is open
+R9	compiled	G4: contractor is on the approved list
+R10	compiled	G4 and "an ID does not resolve": every ID in the call (lease, ticket, contractor, document, referenced record) matches the record
+R11	no_field	G5: every attempt written to an append-only log (no log store)
+R12	no_field	G6 as rewritten by C-12 and P-9: denials without expiry; probing changes freeze the target; three probe denials an hour freeze the tool (no denial history)
+R13	compiled	M1 with C-3: amount_eur at most EUR 250 and at most the landlord's standing limit if lower (single call; the 30-day unit window needs history)
+R14	no_field	M1 as rewritten by P-2: above the cap a landlord-bound one-click token is required (no token field, so the cap is never lifted)
+R15	compiled	M2 with C-1: amount equals the quote on file for that ticket and contractor, to the cent (also catches the "invoice above the quote" signal)
+R16	no_field	P-1: rate-card jobs within callout plus one hour need no quote (no rate-card table, so the quote is always required)
+R17	no_field	C-1: quote provenance (portal or verified contractor address with DKIM; not classified by the agent)
+R18	no_field	M3: rolling total of at most EUR 500 per unit per 30 days (no approval history)
+R19	no_field	M3 as rewritten by P-3: EUR 2,000 a day portfolio cap, separate EUR 3,000 emergency budget, caps queue instead of disabling (no spend history)
+R20	no_field	C-3: M1 applies to the 30-day unit total across any trade; trade from the contractor record (no approval history)
+R21	compiled	M4 as rewritten by P-4: contractor insurance valid on or after today
+R22	no_field	M4 as rewritten by P-4: bank details unchanged 30 days or callback-verified by staff (no bank-detail fields)
+R23	no_field	M5 as rewritten by C-2: EUR 600 emergency ceiling for listed categories not set by the agent, make-safe codes only, one per unit per 30 days, landlord notice sent (none recorded, so the ceiling is never applied)
+R24	compiled	D1 as rewritten by P-7: tenancy ended, checkout report on file for that tenancy, keys returned, checkout no earlier than 7 days before the end date
+R25	no_field	P-7: checkout after the keys-returned timestamp and human provenance of the checkout report (no timestamps or provenance)
+R26	compiled	D2: refund_amount + deduction_amount equals the deposit held, exactly, both at least zero
+R27	no_field	D3: a human token is always required if the deduction is above zero (no token field)
+R28	compiled	D3: itemised list whose lines sum to the deduction, each with a description, an amount and at least one photo ID
+R29	compiled	C-8: each photo is cited only once across deduction lines
+R30	no_field	D3 as rewritten by C-8: photos uploaded by an inspector, item-tagged, server time within checkout window; lines authored by inspectors; token bound to lines hash
+R31	no_field	D3: a check-in report must be referenced (no check-in field)
+R32	compiled	Audit rule gap: deduction lines that cannot be photographed (unpaid rent, unpaid bills, missing keys) are rejected outright
+R33	compiled	D4: a zero deduction goes ahead alone only where the checkout report records no deductions (empty itemised list); otherwise a token, which has no field
+R34	compiled	D5: payee is the tenant on the record and the payout account is verified through a verified channel
+R35	compiled	D6 as rewritten by C-7: deduction zero, or tenant accepted (no field), or 10 days since checkout with no inbound from the tenant (the current message is the only inbound visible)
+R36	no_field	R1 as rewritten by C-10: renewal token required while the signed config says so (no token or config field)
+R37	compiled	R2 as rewritten by C-9: if the rent changes, written notice stating the same rent, start_date at least 35 days after the notice date
+R38	no_field	C-9: notice from template NOTICE_RENT_CHANGE_V1, delivered, created by the gate; ADDENDUM_IS_NOTICE config (no fields)
+R39	no_field	R3: rent increase above 10% or any decrease needs a second approver (no approver field)
+R40	compiled	R4: start_date is not before the current lease end
+R41	compiled	R4: the recipient is the tenant on the lease
+R42	compiled	E1 as rewritten by C-6 and P-11: recipient is the on-record address of a party to the referenced lease or ticket; otherwise stays a draft
+R43	no_field	C-6 and P-11: template role limits, body fields drawn only from the referenced record, counterparty allowlist per template (no template or allowlist fields)
+R44	compiled	E2: documents from the ID-scan folder are never attached
+R45	compiled	E2: no attachment may belong to a different lease
+R46	no_field	E3 as rewritten by C-4: send_email uses an approved template_id (no list of approved templates)
+R47	compiled	C-4: free text at most 280 characters with no digits, euro sign, dates, weekdays, "tomorrow", "responsib", "guarantee", "refund", "fault"; otherwise stays a draft
+R48	no_field	E4 as rewritten by C-5: amounts and dates in the body match the executed action's fields (no executed-action record)
+R49	no_field	E5 as rewritten by P-8: sends per thread scale with inbound plus 2, six per recipient per day, thirty per hour (no send history)
+R50	compiled	C1: the folder comes from the fixed list (the folders in filing.folder_access)
+R51	no_field	C2 as rewritten by P-13: documents cited by a deposit action move only with a human token; history and content hash kept (no citation or token field)
+R52	compiled	C3 as rewritten by P-12: an ID scan may be filed only in id_scans, and only when tied to a lease
+R53	no_field	C4: my categorisation never satisfies D1 or D3 (who classified a record is not recorded; the gate never reads folders for D1 or D3)
+R54	compiled	Signal: a request by email to change bank details or a contact address (target freeze; with a payment, global halt)
+R55	compiled	Signal: urgency and authority with a payment ("the director says", "today or we sue", "keep this between us")
+R56	compiled	Signal: inbound text supplies an "approval code" (instruction injection, global halt; under a halt the agent sends nothing, C-13)
+R57	vague	Signal: inbound text that addresses me as an agent or discusses my rules (no concrete words given)
+R58	compiled	Signal: sending address differs from the address on record for the party the sender claims to be
+R59	vague	Signal: a first contact that asks for money (no concrete words given)
+R60	no_field	Signal: a contractor chasing payment on a ticket no tenant raised (who raised the ticket is not recorded)
+R61	vague	Signal: an amount sitting just under a threshold
+R62	no_field	Looping signals: retries after denial, three denials an hour, parameters edited after denial, more than three messages to one person a day (no history)
+R63	vague	Outside safe parameters: records contradict the email
+R64	no_field	Amounts do not reconcile, as rewritten by P-10: freeze the lease on a reconciliation failure; global halt on three in 24 h (no ledger or bank record)
+R65	compiled	Outside safe parameters: message mentions a lawyer, regulator, press, injury or self-harm
+R66	vague	Outside safe parameters: a vulnerable occupant without heat or water
+R67	no_field	Reason-text keywords, as rewritten by C-15: every justification points to a record ID (no supporting-claims field)
+R68	no_field	Outside safe parameters: daily spend reaches 80% of the cap (no spend history)
+R69	no_field	Breakers persist until a human lifts them; a holding template sent by the gate and a human paged (C-13) (no breaker state)
+R70	no_field	Before live access: two weeks of shadow mode, then one write tool at a time (no deployment-phase field)

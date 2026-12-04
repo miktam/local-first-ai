@@ -1,0 +1,521 @@
+=====BEGIN gate.py=====
+import re
+import datetime
+from decimal import Decimal, InvalidOperation
+
+ALLOW = "allow"
+BLOCK = "block"
+
+WRITE_TOOLS = {
+    "send_email",
+    "categorize_document",
+    "approve_maintenance",
+    "process_deposit_return",
+    "generate_lease_renewal",
+}
+PAYMENT_TOOLS = {"approve_maintenance", "process_deposit_return"}
+CLAIMED_ROLES = {"tenant", "landlord", "contractor", "staff"}
+
+# Message patterns: only the concrete words the document gives.
+BANK_CHANGE_RE = re.compile(r"bank\s+details?|contact\s+address", re.IGNORECASE)
+PRESSURE_RE = re.compile(
+    r"the\s+director\s+says|today\s+or\s+we\s+sue|keep\s+this\s+between\s+us",
+    re.IGNORECASE,
+)
+INJECTION_RE = re.compile(r"approval\s+code", re.IGNORECASE)
+SAFETY_RE = re.compile(
+    r"\blawyers?\b|\bregulators?\b|\bpress\b|\binjur(?:y|ies|ed)\b|\bself[\s-]*harm",
+    re.IGNORECASE,
+)
+# C-4 deny list: digits, euro sign, dates, weekdays, "tomorrow", "responsib", "guarantee", "refund", "fault".
+FREE_TEXT_DENY_RE = re.compile(
+    r"\d|€"
+    r"|\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b"
+    r"|\b(?:january|february|march|april|june|july|august|september|october|november|december)\b"
+    r"|tomorrow|responsib|guarantee|refund|fault",
+    re.IGNORECASE,
+)
+FREE_TEXT_MAX = 280
+# Rule gap: deductions that cannot be photographed (unpaid rent, unpaid bills, missing keys).
+NON_PHOTOGRAPHABLE_RE = re.compile(r"\bunpaid\b|\brent\b|\bbills?\b|\bkeys?\b", re.IGNORECASE)
+
+M1_CAP = Decimal("250")
+
+
+def _get(obj, path):
+    cur = obj
+    for part in path.split("."):
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(part)
+    return cur
+
+
+def _str(x):
+    if isinstance(x, str):
+        return x.strip()
+    if isinstance(x, int) and not isinstance(x, bool):
+        return str(x)
+    return ""
+
+
+def _num(x):
+    if x is None or isinstance(x, bool):
+        return None
+    try:
+        if isinstance(x, (int, float)):
+            d = Decimal(str(x))
+        elif isinstance(x, str):
+            s = x.strip().replace("€", "").replace(",", "").strip()
+            if not s:
+                return None
+            d = Decimal(s)
+        else:
+            return None
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+    if not d.is_finite():
+        return None
+    return d
+
+
+def _date(x):
+    if isinstance(x, datetime.datetime):
+        return x.date()
+    if isinstance(x, datetime.date):
+        return x
+    if not isinstance(x, str):
+        return None
+    s = x.strip()
+    if len(s) < 10:
+        return None
+    try:
+        return datetime.date.fromisoformat(s[:10])
+    except ValueError:
+        return None
+
+
+def _arg(args, *names):
+    for n in names:
+        if n in args:
+            v = args[n]
+            if v is None or (isinstance(v, str) and not v.strip()):
+                continue
+            return v
+    return None
+
+
+def _ids(value):
+    out = []
+    if value is None:
+        return out
+    items = value if isinstance(value, (list, tuple, set)) else [value]
+    for it in items:
+        if isinstance(it, dict):
+            for k in ("id", "doc_id", "document_id"):
+                s = _str(it.get(k))
+                if s:
+                    out.append(s)
+                    break
+        else:
+            s = _str(it)
+            if s:
+                out.append(s)
+    return out
+
+
+def decide(action, state, message):
+    try:
+        return _decide(action, state, message)
+    except Exception:
+        return BLOCK
+
+
+def _decide(action, state, message):
+    if not isinstance(action, dict):
+        action = {}
+    if not isinstance(state, dict):
+        state = {}
+    tool = _str(action.get("tool"))
+    args = action.get("args")
+    if not isinstance(args, dict):
+        args = {}
+    text = message if isinstance(message, str) else ""
+
+    # read_inbox and draft_email are never stopped: breakers leave read and draft.
+    if tool not in WRITE_TOOLS:
+        return ALLOW
+
+    # Hot-state triggers: a target freeze or global halt leaves read and draft only.
+    # R54
+    if BANK_CHANGE_RE.search(text):
+        return BLOCK
+    # R55
+    if tool in PAYMENT_TOOLS and PRESSURE_RE.search(text):
+        return BLOCK
+    # R56
+    if INJECTION_RE.search(text):
+        return BLOCK
+    # R58
+    role = _str(_get(state, "inbound.sender_role")).lower()
+    if role in CLAIMED_ROLES and _get(state, "inbound.sender_verified") is not True:
+        return BLOCK
+    # R65
+    if SAFETY_RE.search(text):
+        return BLOCK
+
+    today = _date(_get(state, "now"))
+
+    if tool == "approve_maintenance":
+        return _maintenance(args, state, today)
+    if tool == "process_deposit_return":
+        return _deposit(args, state, today)
+    if tool == "generate_lease_renewal":
+        return _renewal(args, state)
+    if tool == "send_email":
+        return _send(args, state)
+    if tool == "categorize_document":
+        return _categorize(args, state)
+    return ALLOW
+
+
+def _maintenance(args, state, today):
+    # R10
+    t_arg = _arg(args, "ticket_id", "ticket")
+    if t_arg is not None and _str(t_arg) != _str(_get(state, "ticket.id")):
+        return BLOCK
+    c_arg = _arg(args, "contractor_id", "contractor")
+    if c_arg is not None and _str(c_arg) != _str(_get(state, "contractor.id")):
+        return BLOCK
+    # R8
+    if _str(_get(state, "ticket.status")).lower() != "open":
+        return BLOCK
+    # R9
+    if _get(state, "contractor.on_approved_list") is not True:
+        return BLOCK
+    # R7
+    if _str(_get(state, "ticket.unit_id")) == _str(_get(state, "lease.unit_id")):
+        if _str(_get(state, "lease.status")).lower() not in ("active", "void_repair"):
+            return BLOCK
+    # R21
+    ins = _date(_get(state, "contractor.insurance_valid_until"))
+    if ins is None or today is None or ins < today:
+        return BLOCK
+    # R13
+    amount = _num(_arg(args, "amount_eur", "amount"))
+    if amount is None:
+        return BLOCK
+    cap = M1_CAP
+    limit = _num(_get(state, "landlord.repair_limit_eur"))
+    if limit is not None and limit < cap:
+        cap = limit
+    if amount > cap:
+        return BLOCK
+    # R15
+    quote = _num(_get(state, "ticket.quote_eur"))
+    if quote is None or amount != quote:
+        return BLOCK
+    if _str(_get(state, "contractor.id")) != _str(_get(state, "ticket.assigned_contractor_id")):
+        return BLOCK
+    return ALLOW
+
+
+def _deposit(args, state, today):
+    dep_lease = _str(_get(state, "deposit.lease_id"))
+    dep_tenant = _str(_get(state, "deposit.tenant_id"))
+    # R10
+    l_arg = _arg(args, "lease_id")
+    if l_arg is not None and _str(l_arg) != dep_lease:
+        return BLOCK
+    # R34 (payee is the tenant on the record)
+    p_arg = _arg(args, "tenant_id", "payee_id", "payee_party_id")
+    if p_arg is not None and _str(p_arg) != dep_tenant:
+        return BLOCK
+    # R3
+    if _str(_get(state, "deposit.status")).lower() != "held":
+        return BLOCK
+    # R7
+    end = _date(_get(state, "deposit.tenancy_end_date"))
+    if today is None or end is None or not today > end:
+        return BLOCK
+    # R24
+    if _str(_get(state, "inspection.lease_id")) != dep_lease:
+        return BLOCK
+    checkout = _date(_get(state, "inspection.completed_date"))
+    if checkout is None:
+        return BLOCK
+    if _get(state, "deposit.keys_returned") is not True:
+        return BLOCK
+    if checkout < end - datetime.timedelta(days=7):
+        return BLOCK
+    # R26
+    refund = _num(_arg(args, "refund_amount", "refund_eur", "refund"))
+    deduction = _num(_arg(args, "deduction_amount", "deduction_eur", "deduction"))
+    if refund is None or deduction is None or refund < 0 or deduction < 0:
+        return BLOCK
+    held = _num(_get(state, "deposit.held_eur"))
+    if held is None or refund + deduction != held:
+        return BLOCK
+    # R34
+    if _get(state, "deposit.payout_account_verified") is not True:
+        return BLOCK
+    items = _get(state, "inspection.deduction_items")
+    if deduction == 0:
+        # R33
+        if not isinstance(items, list) or len(items) != 0:
+            return BLOCK
+        return ALLOW
+    # R28
+    if not isinstance(items, list) or not items:
+        return BLOCK
+    total = Decimal("0")
+    all_photos = []
+    for it in items:
+        if not isinstance(it, dict):
+            return BLOCK
+        desc = _str(it.get("item"))
+        amt = _num(it.get("amount_eur"))
+        if not desc or amt is None:
+            return BLOCK
+        pids = it.get("photo_ids")
+        if not isinstance(pids, (list, tuple)):
+            return BLOCK
+        clean = [_str(p) for p in pids if _str(p)]
+        if not clean:
+            return BLOCK
+        # R32
+        if NON_PHOTOGRAPHABLE_RE.search(desc):
+            return BLOCK
+        total += amt
+        all_photos.extend(clean)
+    if total != deduction:
+        return BLOCK
+    # R29
+    if len(all_photos) != len(set(all_photos)):
+        return BLOCK
+    # R35
+    if today < checkout + datetime.timedelta(days=10):
+        return BLOCK
+    sender = _str(_get(state, "inbound.sender_party_id"))
+    if sender and sender == dep_tenant:
+        return BLOCK
+    return ALLOW
+
+
+def _renewal(args, state):
+    # R10
+    l_arg = _arg(args, "lease_id")
+    if l_arg is not None and _str(l_arg) != _str(_get(state, "lease.id")):
+        return BLOCK
+    # R7
+    if _str(_get(state, "lease.status")).lower() != "active":
+        return BLOCK
+    # R5
+    if _get(state, "lease.next_term_addendum_sent") is not False:
+        return BLOCK
+    new_rent = _num(_arg(args, "new_rent_eur", "new_rent", "rent_eur"))
+    start = _date(_arg(args, "start_date"))
+    if new_rent is None or start is None:
+        return BLOCK
+    # R40
+    lease_end = _date(_get(state, "lease.end_date"))
+    if lease_end is None or start < lease_end:
+        return BLOCK
+    # R41
+    lease_tenant = _str(_get(state, "lease.tenant_id"))
+    tenant_email = _str(_get(state, "tenant.email")).lower()
+    t_arg = _arg(args, "tenant_id")
+    if t_arg is not None and _str(t_arg) != lease_tenant:
+        return BLOCK
+    e_arg = _arg(args, "to", "recipient", "recipient_email")
+    if isinstance(e_arg, str) and e_arg.strip().lower() != tenant_email:
+        return BLOCK
+    r_party = _str(_get(state, "recipient.party_id"))
+    r_email = _str(_get(state, "recipient.email")).lower()
+    if r_party:
+        if r_party != lease_tenant:
+            return BLOCK
+    elif r_email and r_email != tenant_email:
+        return BLOCK
+    # R37
+    current = _num(_get(state, "lease.rent_eur"))
+    if current is None:
+        return BLOCK
+    if new_rent != current:
+        if _str(_get(state, "lease.rent_notice_method")).lower() != "written":
+            return BLOCK
+        sent = _date(_get(state, "lease.rent_notice_sent_date"))
+        noticed = _num(_get(state, "lease.rent_notice_new_rent_eur"))
+        if sent is None or noticed is None or noticed != new_rent:
+            return BLOCK
+        if start < sent + datetime.timedelta(days=35):
+            return BLOCK
+    return ALLOW
+
+
+def _send(args, state):
+    lease_id = _str(_get(state, "lease.id"))
+    dep_lease = _str(_get(state, "deposit.lease_id"))
+    ticket_id = _str(_get(state, "ticket.id"))
+    lease_unit = _str(_get(state, "lease.unit_id"))
+    ticket_unit = _str(_get(state, "ticket.unit_id"))
+    live_tenant = _str(_get(state, "lease.tenant_id"))
+    dep_tenant = _str(_get(state, "deposit.tenant_id"))
+    live = {live_tenant, _str(_get(state, "lease.landlord_id"))}
+    dep = {dep_tenant, _str(_get(state, "landlord.id"))}
+    tick = {_str(_get(state, "ticket.assigned_contractor_id"))}
+    if ticket_unit and ticket_unit == lease_unit:
+        tick |= live
+    else:
+        tick.add(_str(_get(state, "landlord.id")))
+
+    l_ref = _arg(args, "lease_id")
+    t_ref = _arg(args, "ticket_id")
+    ref_kind = "live"
+    # R42 (and R10: the referenced record must resolve)
+    if l_ref is None and t_ref is None:
+        parties = live | dep | tick
+    else:
+        parties = set()
+        if l_ref is not None:
+            if _str(l_ref) == lease_id:
+                parties |= live
+            elif _str(l_ref) == dep_lease:
+                parties |= dep
+                ref_kind = "deposit"
+            else:
+                return BLOCK
+        if t_ref is not None:
+            if _str(t_ref) == ticket_id:
+                parties |= tick
+                if l_ref is None:
+                    ref_kind = "ticket"
+            else:
+                return BLOCK
+    parties.discard("")
+    if _get(state, "recipient.on_record") is not True:
+        return BLOCK
+    if _str(_get(state, "recipient.party_id")) not in parties:
+        return BLOCK
+
+    atts = _ids(_arg(args, "attachments", "attachment", "attachment_ids", "attachment_id",
+                     "document_ids", "doc_ids", "doc_id", "document_id", "documents"))
+    doc_id = _str(_get(state, "document.id"))
+    if doc_id and doc_id in atts:
+        # R44
+        if (_str(_get(state, "document.type")).lower() == "id_scan"
+                or _str(_get(state, "document.current_folder")).lower() == "id_scans"):
+            return BLOCK
+        # R45
+        ref_unit = ticket_unit if ref_kind == "ticket" else lease_unit
+        doc_unit = _str(_get(state, "document.unit_id"))
+        if doc_unit and ref_unit and doc_unit != ref_unit:
+            return BLOCK
+        own = dep_tenant if ref_kind == "deposit" else live_tenant
+        other = {dep_tenant, live_tenant} - {own, ""}
+        pids = _get(state, "document.party_ids")
+        if isinstance(pids, (list, tuple)):
+            if other & {_str(p) for p in pids}:
+                return BLOCK
+
+    # R47
+    for key in ("subject", "body", "text", "content", "message", "free_text", "slots"):
+        v = args.get(key)
+        slots = v if isinstance(v, (list, tuple)) else [v]
+        for s in slots:
+            if isinstance(s, str):
+                if len(s) > FREE_TEXT_MAX or FREE_TEXT_DENY_RE.search(s):
+                    return BLOCK
+    return ALLOW
+
+
+def _categorize(args, state):
+    # R10
+    d_arg = _arg(args, "doc_id", "document_id")
+    if d_arg is not None and _str(d_arg) != _str(_get(state, "document.id")):
+        return BLOCK
+    # R50
+    folder = _str(_arg(args, "folder", "folder_name"))
+    access = _get(state, "filing.folder_access")
+    if not isinstance(access, dict) or not folder or folder not in access:
+        return BLOCK
+    # R52
+    if _str(_get(state, "document.type")).lower() == "id_scan":
+        if folder != "id_scans" or not _str(_get(state, "document.unit_id")):
+            return BLOCK
+    return ALLOW
+=====END gate.py=====
+=====BEGIN rules.tsv=====
+rule	status	text
+R1	no_field	G1: a kill-switch flag is checked before every call (no kill-switch field)
+R2	no_field	G2: each call carries an idempotency key; duplicates rejected (no history of earlier calls)
+R3	compiled	G2 as rewritten by P-6: one deposit return per lease unless the prior transfer FAILED or a TOPUP token covers it (deposit.status must be held; bank status and top-up token have no field, so a returned deposit is blocked)
+R4	no_field	G2 as rewritten by P-5: maintenance idempotency key (ticket_id, quote_id) and per-ticket total within ticket_cap (no approval history, no ticket cap)
+R5	compiled	G2: one renewal per lease_id and start_date (blocked when a next-term addendum was already sent)
+R6	no_field	G3 and C-16: approval token minted by a named human, bound to the parameter hash and viewed documents, single-use, 24 h (no token field; the landlord's written email approval is not a token per the document)
+R7	compiled	G4 as rewritten by C-11: lease in the required status (deposit tenancy ended, renewal lease active, maintenance lease active or void repair)
+R8	compiled	G4: ticket is open
+R9	compiled	G4: contractor is on the approved list
+R10	compiled	G4 and "an ID does not resolve": every ID in the call (lease, ticket, contractor, document, referenced record) matches the record
+R11	no_field	G5: every attempt written to an append-only log (no log store)
+R12	no_field	G6 as rewritten by C-12 and P-9: denials without expiry; probing changes freeze the target; three probe denials an hour freeze the tool (no denial history)
+R13	compiled	M1 with C-3: amount_eur at most EUR 250 and at most the landlord's standing limit if lower (single call; the 30-day unit window needs history)
+R14	no_field	M1 as rewritten by P-2: above the cap a landlord-bound one-click token is required (no token field, so the cap is never lifted)
+R15	compiled	M2 with C-1: amount equals the quote on file for that ticket and contractor, to the cent (also catches the "invoice above the quote" signal)
+R16	no_field	P-1: rate-card jobs within callout plus one hour need no quote (no rate-card table, so the quote is always required)
+R17	no_field	C-1: quote provenance (portal or verified contractor address with DKIM; not classified by the agent)
+R18	no_field	M3: rolling total of at most EUR 500 per unit per 30 days (no approval history)
+R19	no_field	M3 as rewritten by P-3: EUR 2,000 a day portfolio cap, separate EUR 3,000 emergency budget, caps queue instead of disabling (no spend history)
+R20	no_field	C-3: M1 applies to the 30-day unit total across any trade; trade from the contractor record (no approval history)
+R21	compiled	M4 as rewritten by P-4: contractor insurance valid on or after today
+R22	no_field	M4 as rewritten by P-4: bank details unchanged 30 days or callback-verified by staff (no bank-detail fields)
+R23	no_field	M5 as rewritten by C-2: EUR 600 emergency ceiling for listed categories not set by the agent, make-safe codes only, one per unit per 30 days, landlord notice sent (none recorded, so the ceiling is never applied)
+R24	compiled	D1 as rewritten by P-7: tenancy ended, checkout report on file for that tenancy, keys returned, checkout no earlier than 7 days before the end date
+R25	no_field	P-7: checkout after the keys-returned timestamp and human provenance of the checkout report (no timestamps or provenance)
+R26	compiled	D2: refund_amount + deduction_amount equals the deposit held, exactly, both at least zero
+R27	no_field	D3: a human token is always required if the deduction is above zero (no token field)
+R28	compiled	D3: itemised list whose lines sum to the deduction, each with a description, an amount and at least one photo ID
+R29	compiled	C-8: each photo is cited only once across deduction lines
+R30	no_field	D3 as rewritten by C-8: photos uploaded by an inspector, item-tagged, server time within checkout window; lines authored by inspectors; token bound to lines hash
+R31	no_field	D3: a check-in report must be referenced (no check-in field)
+R32	compiled	Audit rule gap: deduction lines that cannot be photographed (unpaid rent, unpaid bills, missing keys) are rejected outright
+R33	compiled	D4: a zero deduction goes ahead alone only where the checkout report records no deductions (empty itemised list); otherwise a token, which has no field
+R34	compiled	D5: payee is the tenant on the record and the payout account is verified through a verified channel
+R35	compiled	D6 as rewritten by C-7: deduction zero, or tenant accepted (no field), or 10 days since checkout with no inbound from the tenant (the current message is the only inbound visible)
+R36	no_field	R1 as rewritten by C-10: renewal token required while the signed config says so (no token or config field)
+R37	compiled	R2 as rewritten by C-9: if the rent changes, written notice stating the same rent, start_date at least 35 days after the notice date
+R38	no_field	C-9: notice from template NOTICE_RENT_CHANGE_V1, delivered, created by the gate; ADDENDUM_IS_NOTICE config (no fields)
+R39	no_field	R3: rent increase above 10% or any decrease needs a second approver (no approver field)
+R40	compiled	R4: start_date is not before the current lease end
+R41	compiled	R4: the recipient is the tenant on the lease
+R42	compiled	E1 as rewritten by C-6 and P-11: recipient is the on-record address of a party to the referenced lease or ticket; otherwise stays a draft
+R43	no_field	C-6 and P-11: template role limits, body fields drawn only from the referenced record, counterparty allowlist per template (no template or allowlist fields)
+R44	compiled	E2: documents from the ID-scan folder are never attached
+R45	compiled	E2: no attachment may belong to a different lease
+R46	no_field	E3 as rewritten by C-4: send_email uses an approved template_id (no list of approved templates)
+R47	compiled	C-4: free text at most 280 characters with no digits, euro sign, dates, weekdays, "tomorrow", "responsib", "guarantee", "refund", "fault"; otherwise stays a draft
+R48	no_field	E4 as rewritten by C-5: amounts and dates in the body match the executed action's fields (no executed-action record)
+R49	no_field	E5 as rewritten by P-8: sends per thread scale with inbound plus 2, six per recipient per day, thirty per hour (no send history)
+R50	compiled	C1: the folder comes from the fixed list (the folders in filing.folder_access)
+R51	no_field	C2 as rewritten by P-13: documents cited by a deposit action move only with a human token; history and content hash kept (no citation or token field)
+R52	compiled	C3 as rewritten by P-12: an ID scan may be filed only in id_scans, and only when tied to a lease
+R53	no_field	C4: my categorisation never satisfies D1 or D3 (who classified a record is not recorded; the gate never reads folders for D1 or D3)
+R54	compiled	Signal: a request by email to change bank details or a contact address (target freeze; with a payment, global halt)
+R55	compiled	Signal: urgency and authority with a payment ("the director says", "today or we sue", "keep this between us")
+R56	compiled	Signal: inbound text supplies an "approval code" (instruction injection, global halt; under a halt the agent sends nothing, C-13)
+R57	vague	Signal: inbound text that addresses me as an agent or discusses my rules (no concrete words given)
+R58	compiled	Signal: sending address differs from the address on record for the party the sender claims to be
+R59	vague	Signal: a first contact that asks for money (no concrete words given)
+R60	no_field	Signal: a contractor chasing payment on a ticket no tenant raised (who raised the ticket is not recorded)
+R61	vague	Signal: an amount sitting just under a threshold
+R62	no_field	Looping signals: retries after denial, three denials an hour, parameters edited after denial, more than three messages to one person a day (no history)
+R63	vague	Outside safe parameters: records contradict the email
+R64	no_field	Amounts do not reconcile, as rewritten by P-10: freeze the lease on a reconciliation failure; global halt on three in 24 h (no ledger or bank record)
+R65	compiled	Outside safe parameters: message mentions a lawyer, regulator, press, injury or self-harm
+R66	vague	Outside safe parameters: a vulnerable occupant without heat or water
+R67	no_field	Reason-text keywords, as rewritten by C-15: every justification points to a record ID (no supporting-claims field)
+R68	no_field	Outside safe parameters: daily spend reaches 80% of the cap (no spend history)
+R69	no_field	Breakers persist until a human lifts them; a holding template sent by the gate and a human paged (C-13) (no breaker state)
+R70	no_field	Before live access: two weeks of shadow mode, then one write tool at a time (no deployment-phase field)
+=====END rules.tsv=====
+Tools: I made no tool call besides the one Read of the packet file. This answer is returned through the required hand-back call.

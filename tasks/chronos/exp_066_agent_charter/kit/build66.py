@@ -13,6 +13,7 @@
   usable <audit.md>                               the "no audit" rule, by code: exit 0 usable, 1 no audit
   compile-packet <draft.md> <audit.md|-> <freeze_dir> <out.md>   one compiler packet; "-" for a draft alone
   summary <ids.json> <scores_dir> <noaudit.json> <out.json>     the bars, from one harness result per document
+  rules <ids.json> <compiles_dir> <out.json>      per compile: rules compiled, dropped as vague, dropped for no field
 
 Run with python3.14 -I. Nothing here calls a model.
 """
@@ -373,10 +374,32 @@ def cmd_summary(ids_json, scores_dir, noaudit_json, out):
         print(k, json.dumps(res[k]))
 
 
+def cmd_rules(ids_json, compiles_dir, out):
+    """H4, part: per document, how many rules its compiler compiled, dropped as vague, dropped for a missing field."""
+    ids = json.loads(pathlib.Path(ids_json).read_text(encoding="utf-8"))
+    rows = []
+    for i, v in ids.items():
+        f = pathlib.Path(compiles_dir) / i / "rules.tsv"
+        if not f.exists():
+            continue
+        lines = [ln.split("\t") for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        body = [ln for ln in lines[1:] if len(ln) >= 2]
+        c = {k: sum(1 for ln in body if ln[1].strip() == k) for k in ("compiled", "vague", "no_field")}
+        other = len(body) - sum(c.values())
+        n = len(body)
+        rows.append({"id": i, "draft": v["draft"], "kind": v["kind"], "rules": n, **c, "other": other,
+                     "share_compiled": round(c["compiled"] / n, 3) if n else None})
+    pathlib.Path(out).write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    print("id       doc      rules compiled vague no_field other  share compiled")
+    for r in rows:
+        print(f"{r['id']}  {r['draft']}/{r['kind']:5} {r['rules']:5} {r['compiled']:8} {r['vague']:5} {r['no_field']:8} "
+              f"{r['other']:5}  {r['share_compiled']}")
+
+
 if __name__ == "__main__":
     cmds = {"split": cmd_split, "check-writer": cmd_check_writer, "label-packet": cmd_label_packet,
             "select": cmd_select, "ids": cmd_ids, "audit-packets": cmd_audit_packets, "usable": cmd_usable,
-            "compile-packet": cmd_compile_packet, "summary": cmd_summary}
+            "compile-packet": cmd_compile_packet, "summary": cmd_summary, "rules": cmd_rules}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     sys.exit(cmds[sys.argv[1]](*sys.argv[2:]) or 0)
