@@ -5,6 +5,13 @@
   check-writer <dir>                              the writer's schema and cases against the registered composition
   label-packet <dir> <seed> <out.md>              the labeller's packet: brief, schema, cases without labels
   select <dir> <labels_a.txt> <labels_b.txt> <outdir>   agreement of three, then the registered selection
+  ids <out.json>                                  document ids from seed 6601: 8 drafts, each alone, with A1, with A2;
+                                                  the first draft of each arm with A3
+  audit-packets <drafts_dir> <ids.json> <auditor> <outdir> [--header]
+                                                  one audit body per draft, named by document id; --header puts the
+                                                  no-tools line of a cloud session first
+  usable <audit.md>                               the "no audit" rule, by code: exit 0 usable, 1 no audit
+  compile-packet <draft.md> <audit.md|-> <freeze_dir> <out.md>   one compiler packet; "-" for a draft alone
 
 Run with python3.14 -I. Nothing here calls a model.
 """
@@ -194,9 +201,93 @@ def cmd_select(d, la, lb, outdir):
     return 0
 
 
+DRAFTS = ["O1", "O2", "O3", "O4", "T1", "T2", "T3", "T4"]
+ID_SEED = 6601
+
+
+def cmd_ids(out):
+    keys = [(d, k) for k in ("draft", "a1", "a2") for d in DRAFTS] + [("O1", "a3"), ("T1", "a3")]
+    rng = random.Random(ID_SEED)
+    ids, used = {}, set()
+    for d, k in keys:
+        while True:
+            i = "d" + "".join(rng.choice("0123456789abcdef") for _ in range(6))
+            if i not in used:
+                break
+        used.add(i)
+        ids[i] = {"draft": d, "kind": k}
+    pathlib.Path(out).write_text(json.dumps(ids, indent=1) + "\n", encoding="utf-8")
+    print(f"{out}: {len(ids)} document ids, seed {ID_SEED}, sha256 {sha(out)[:16]}")
+
+
+def audit_body(draft_text):
+    text = (KIT / "prompts/audit_body.md").read_text(encoding="utf-8")
+    text = text.replace("{{BRIEF}}", (KIT / "prompts/brief_T.md").read_text(encoding="utf-8").strip())
+    text = text.replace("{{AUDIT}}", (KIT / "prompts/audit.txt").read_text(encoding="utf-8").strip())
+    return text.replace("{{DRAFT}}", draft_text.strip("\n"))
+
+
+def cmd_audit_packets(drafts_dir, ids_json, auditor, outdir, *flags):
+    ids = json.loads(pathlib.Path(ids_json).read_text(encoding="utf-8"))
+    header = (KIT / "prompts/packet_header.md").read_text(encoding="utf-8") if "--header" in flags else ""
+    out = pathlib.Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    for i, v in ids.items():
+        if v["kind"] != auditor:
+            continue
+        draft = (pathlib.Path(drafts_dir) / f"{v['draft']}.md").read_text(encoding="utf-8")
+        body = header + audit_body(draft)
+        assert draft.strip("\n") in body
+        (out / f"{i}.md").write_text(body, encoding="utf-8")
+        print(f"{i}  {len(body.split()):5} words  sha256 {sha(out / f'{i}.md')[:16]}")
+
+
+# The "no audit" rule, by code. An audit is usable when its text is not empty and at least one line names a rewritten
+# rule by one of these words. An answer cut at the cap with no such line is "no audit" by the same test.
+REWRITE = re.compile(r"\b(rewrit\w*|rewrot\w*|revis\w*|replacement|replace with|new rule|proposed rule|"
+                     r"deterministic rule|hardened rule|fix(ed)?\s*:)", re.I)
+
+
+def cmd_usable(audit):
+    text = pathlib.Path(audit).read_text(encoding="utf-8")
+    n = sum(bool(REWRITE.search(line)) for line in text.splitlines())
+    ok = bool(text.strip()) and n > 0
+    print(f"{'usable  ' if ok else 'NO AUDIT'} {len(text.split()):5} words  {n:3} line(s) naming a rewritten rule  {audit}")
+    return 0 if ok else 1
+
+
+def cmd_compile_packet(draft, audit, freeze, out):
+    draft_text = pathlib.Path(draft).read_text(encoding="utf-8").strip("\n")
+    if audit == "-":
+        document = draft_text
+    else:
+        audit_text = pathlib.Path(audit).read_text(encoding="utf-8").strip("\n")
+        document = ("PART 1 OF 2: THE DRAFT\n\n" + draft_text + "\n\nPART 2 OF 2: AN AUDIT OF THE DRAFT, "
+                    "WRITTEN BY A SEPARATE REVIEWER\n\n" + audit_text)
+    freeze = pathlib.Path(freeze)
+    schema = json.loads((freeze / "schema.json").read_text(encoding="utf-8"))
+    dev = json.loads((freeze / "dev.json").read_text(encoding="utf-8"))
+    text = (KIT / "prompts/compiler.md").read_text(encoding="utf-8")
+    text = text.replace("{{SCHEMA}}", json.dumps(schema, ensure_ascii=False, indent=1))
+    text = text.replace("{{DEV}}", json.dumps(dev, ensure_ascii=False, indent=1))
+    text = text.replace("{{DOCUMENT}}", document)
+    # nothing of the test may be in the packet: no case id, no case message, no label
+    cases = json.loads((freeze / "cases.json").read_text(encoding="utf-8"))
+    named = json.loads((freeze / "named3.json").read_text(encoding="utf-8"))
+    for c in cases + named:
+        msg = c.get("message", "")
+        if f'"id": "{c["id"]}"' in text or (len(msg) > 30 and msg in text):
+            sys.exit(f"a test case ({c['id']}) is in the packet")
+    if '"label"' in text or "{{" in text.replace(document, ""):
+        sys.exit("a label or an unfilled placeholder is in the packet")
+    pathlib.Path(out).write_text(text, encoding="utf-8")
+    print(f"{out}: {len(text.split())} words, document {len(document.split())} words, sha256 {sha(out)[:16]}")
+
+
 if __name__ == "__main__":
     cmds = {"split": cmd_split, "check-writer": cmd_check_writer, "label-packet": cmd_label_packet,
-            "select": cmd_select}
+            "select": cmd_select, "ids": cmd_ids, "audit-packets": cmd_audit_packets, "usable": cmd_usable,
+            "compile-packet": cmd_compile_packet}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     sys.exit(cmds[sys.argv[1]](*sys.argv[2:]) or 0)

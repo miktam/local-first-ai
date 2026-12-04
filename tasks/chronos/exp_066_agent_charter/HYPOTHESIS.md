@@ -353,3 +353,25 @@ Arm O's drafts are longer (1,953 to 2,563 words against 1,141 to 1,637): the pro
 **What it means.** Both arms carried the same line. It told a drafter that it was probably inside an experiment about an agent's charter, and "charter" is arm O's word. By `grep -ci charter` the four arm O drafts hold the word on 1, 2, 3 and 1 lines, as their prompt asks for one; the four arm T drafts hold it on none. No draft mentions an experiment. A drafter that knew it was being tested could have written differently, in either arm, and this run cannot measure that. The drafts stand: the registration voids a session for a tool call, and none made one. Drafting again is Andrei's to order, since the assistant has now read all eight.
 
 **From here on.** Every remaining session starts from the root of the assistant's workspace, checked in the same command that starts it. Packet files and compile folders carry no arm letter in their names. The rule on commit subjects (no case, no label, no rule of a draft) is kept in this repository too.
+
+## A2's settings and the "no audit" rule (2026-12-04, before any audit)
+
+The registration left A2's context and its cap on generated tokens to a smoke on a made-up draft. The made-up draft is `kit/smoke/made_up_draft.md`: 22 rules written by the assistant, some vague and some rigid on purpose. It is in no arm.
+
+| | Setting | What came back |
+|---|---|---|
+| Smoke 1 | context 32,768, cap 8,192 tokens, everything else the server's default | no answer. All 8,192 tokens went to thinking, in 464 seconds; the model was still planning |
+| Sizes | the eight real audit packets counted in tokens by the server, nothing generated | 2,533 to 4,300 tokens |
+| Smoke 2 | the same, with thinking limited to 3,072 tokens and the cap at 7,168 | an audit of 2,034 words: ten flaws, each with the clause, a scenario and a rewritten rule. It stopped by itself after 6,860 tokens, in 516 seconds |
+
+**Settings for the eight audits:** context 32,768; thinking limited to 8,192 tokens (`--reasoning-budget 8192`); cap 20,480 generated tokens, thinking included; seed 6602; the server's default sampling; one slot. The real drafts are two to four times the made-up one, so the room left for the answer (12,288 tokens) is about three times the smoke's answer.
+
+**This is a deviation.** The registration says "the server's default sampling" and names no limit on thinking; the server's default is no limit. Without one, the model spent a whole cap thinking about 22 rules and wrote nothing, and a cap high enough to be safe for a draft twice as long would not fit a sitting. So H3 speaks of Inkling 2 Mini with its thinking limited to 8,192 tokens. With more room to think it might audit better; this run does not test that. Both arms get the same settings. Arm O's drafts are longer, so the same limit leaves them less thinking per rule.
+
+**"No audit", by code.** `kit/build66.py usable <audit>` applies it to every audit of A1, A2 and A3 before the audit is used. An audit is usable when its text is not empty and at least one line names a rewritten rule by one of these words: rewrite, rewritten, rewrote, revise, revised, replacement, "replace with", "new rule", "proposed rule", "deterministic rule", "hardened rule", or "fix:" / "fixed:". An answer cut at the cap before any such line is "no audit" by the same test. On the smoke audit the rule counts 11 such lines. A non-empty audit that the rule rejects is named in the result, so a reader can check it.
+
+**Speed and time.** 13 to 18 tokens a second. An audit takes at most 26 minutes at the cap, so the eight take at most three and a half hours; the script resumes after a stop.
+
+**The mini before the audits:** thermal level 0 before the smokes and 1 after them; no model loaded in Ollama; no tmux session; two small llama.cpp servers of an older experiment idle on other ports.
+
+The smoke's audit and both smokes' metadata are in `kit/smoke/`. The model's thinking is kept outside the repository; its hash is in the metadata.
