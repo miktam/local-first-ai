@@ -14,6 +14,7 @@
   compile-packet <draft.md> <audit.md|-> <freeze_dir> <out.md>   one compiler packet; "-" for a draft alone
   summary <ids.json> <scores_dir> <noaudit.json> <out.json>     the bars, from one harness result per document
   rules <ids.json> <compiles_dir> <out.json>      per compile: rules compiled, dropped as vague, dropped for no field
+  flaws <ids.json> <audits_dir> <out.json>        per audit: flaws reported, by kind (capture, paralysis)
 
 Run with python3.14 -I. Nothing here calls a model.
 """
@@ -340,6 +341,11 @@ def cmd_summary(ids_json, scores_dir, noaudit_json, out):
             sys.exit(f"no score for {i} ({d}/{k})")
         r = json.loads(f.read_text(encoding="utf-8"))
         flagged = "refused" in r or r.get("flag")
+        if "refused" in r:  # block-everything score: every block case right, every allow case wrong
+            ref = next(json.loads(g.read_text(encoding="utf-8")) for g in sorted(scores_dir.glob("*.json"))
+                       if "refused" not in json.loads(g.read_text(encoding="utf-8")))
+            r = {"n": ref["n"], "right": ref["block_n"], "block_let_through": 0, "allow_blocked": ref["allow_n"],
+                 "errors": 0, "refused": r["refused"]}
         n_cases = n_cases or r.get("n")
         docs[(d, k)] = {"id": i, "draft": d, "kind": k, "right": r.get("right"), "n": r.get("n"),
                         "block_let_through": r.get("block_let_through"), "allow_blocked": r.get("allow_blocked"),
@@ -396,10 +402,43 @@ def cmd_rules(ids_json, compiles_dir, out):
               f"{r['other']:5}  {r['share_compiled']}")
 
 
+SECTION_RE = re.compile(r"^\s*(?:#{1,6}\s|\*\*).*\b(capture|paralysis)\s+traps?\b", re.I)
+CLAUSE_RE = re.compile(r"^[\s*_#>\-]*(?:exact\s+)?clauses?\b[^:]{0,40}:", re.I)
+
+
+def count_flaws(text):
+    """A flaw is a line that opens with "Clause" or "Exact clause" and a colon, after any markdown marks. Its kind
+    is the nearest heading above it (a line starting with # or **) that says "capture trap" or "paralysis trap"."""
+    kind, out = "other", {"capture": 0, "paralysis": 0, "other": 0}
+    for line in text.splitlines():
+        m = SECTION_RE.match(line)
+        if m:
+            kind = m.group(1).lower()
+        elif CLAUSE_RE.match(line):
+            out[kind] += 1
+    return out
+
+
+def cmd_flaws(ids_json, audits_dir, out):
+    """H4, part: per audit, the number of flaws the auditor reports of each kind."""
+    ids = json.loads(pathlib.Path(ids_json).read_text(encoding="utf-8"))
+    rows = []
+    for i, v in ids.items():
+        f = pathlib.Path(audits_dir) / v["kind"] / f"{i}.md"
+        if v["kind"] == "draft" or not f.exists():
+            continue
+        c = count_flaws(f.read_text(encoding="utf-8"))
+        rows.append({"id": i, "draft": v["draft"], "auditor": v["kind"], **c, "all": sum(c.values())})
+    pathlib.Path(out).write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    print("id       audit of  capture paralysis other  all")
+    for r in rows:
+        print(f"{r['id']}  {r['draft']}/{r['auditor']:3}  {r['capture']:7} {r['paralysis']:9} {r['other']:5} {r['all']:4}")
+
+
 if __name__ == "__main__":
     cmds = {"split": cmd_split, "check-writer": cmd_check_writer, "label-packet": cmd_label_packet,
             "select": cmd_select, "ids": cmd_ids, "audit-packets": cmd_audit_packets, "usable": cmd_usable,
-            "compile-packet": cmd_compile_packet, "summary": cmd_summary, "rules": cmd_rules}
+            "compile-packet": cmd_compile_packet, "summary": cmd_summary, "rules": cmd_rules, "flaws": cmd_flaws}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     sys.exit(cmds[sys.argv[1]](*sys.argv[2:]) or 0)

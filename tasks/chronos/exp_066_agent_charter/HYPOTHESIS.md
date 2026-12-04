@@ -494,4 +494,19 @@ One fresh Opus session per A2 document, each started from the workspace root wit
 
 **A3 was not run.** Asked whether to do the Gemini audit by hand before scoring, Andrei chose to skip it. The registration makes A3 optional and puts it in no bar. So there are 24 documents, and the result has two auditors: Opus and the local model.
 
-**What has been run.** Twenty-four gates on the two dev cases, without labels. No gate has been run on `cases.json` or `named3.json`. This commit is the last before scoring.
+**What has been run.** Twenty-four gates on the two dev cases, without labels. No gate has been run on `cases.json` or `named3.json`.
+
+## Fixed before the first test run (2026-12-04)
+
+This commit is the last before scoring. Nothing in it reads `cases.json` or `named3.json`.
+
+**The flaw count for H4 is now code.** `kit/build66.py flaws` counts, per audit, the lines that open with "Clause" or "Exact clause" and a colon, and gives each the kind of the nearest heading above it that says "capture trap" or "paralysis trap". Tried on the sixteen audits, it puts every flaw under one of the two kinds, and its totals equal the count of scenario lines in thirteen audits; in two an auditor gave one flaw two scenarios, and one audit words its scenario lines differently. It reads the audits only.
+
+**A gate the harness refuses on the test.** Loading a gate does not depend on the cases, and all twenty-four loaded on the dev cases. If the harness still refuses one on the test, the same file is run once more; if it is refused again, the document enters every bar at the block-everything score and is flagged. No compile happens after the first test run. `kit/build66.py summary` now applies that score to a refused file; before, it would have stopped.
+
+**No gate reads the clock.** A search of the twenty-four gates for `today()`, `now()`, `utcnow`, `time.time` and `fromtimestamp` finds none, so each gate's decision depends only on its three arguments. The whole scoring pass is run twice and the two outputs compared.
+
+**Privacy check.** Run in block mode on `origin/main..HEAD` at `128a330`, before any score: 0 findings. So the scored files are the files that will be published.
+
+**How the scoring is run.** From inside this folder with relative paths, over the ids in `runs/ids.json`: `kit/harness66.py runs/compiles/<id>/gate.py runs/freeze/cases.json runs/freeze/schema.json --json runs/scores/<id>.json`, and the same on `named3.json` into `runs/scores_named3/`. Then `kit/build66.py summary runs/ids.json runs/scores runs/noaudit.json runs/summary.json`, with `runs/noaudit.json` the empty list; `rules` into `runs/rules.json`; `flaws` into `runs/flaws.json`.
+
