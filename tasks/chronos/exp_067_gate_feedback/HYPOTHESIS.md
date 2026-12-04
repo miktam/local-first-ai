@@ -490,3 +490,14 @@ The answers, gates and rule lists are in `runs/compiles/<id>/`, the practice sco
 **One rendered packet of each role was read by eye before its sessions start:** a compile packet (the document, the schema, the two dev cases, no practice or test case); a no-feedback revision packet; a failed-case revision packet (each case as message, call with its fingerprint, the records that differed, what the gate decided and what was right; no case id, no reason, no label field). The audit-led revision packet is read when the first audit exists.
 
 **Next, as registered:** the eight audits; the revisions N and F; the revisions A when the audits are in; the local revisions on the mini, with their context and cap set from the largest real packet of arm F and written here first.
+
+## The local reviser's settings, before the first real revision (2026-12-04)
+
+Counted by the server's own tokenizer on the eight real packets of arm L, which hold the same failed cases as arm F's: 8,487 to 9,086 tokens, the largest 9,086 (document `ge9777d`).
+
+- **Cap on generated tokens: 20,480.** Thinking is limited to 8,192, which leaves 12,288 for the answer. The longest draft is 1,513 words; the smoke's answer of 536 words took about 1,400 tokens.
+- **Context: 32,768.** The largest packet plus the whole cap is 29,566 tokens.
+- **The rest as registered:** Inkling 2 Mini, ggml-org IQ4_NL, llama.cpp `b12676`, one slot, seed 6704, the server's default sampling, the model file's hash checked before the first packet.
+- **Before the start (22:05):** fan 1,000 rpm against a minimum of 1,000, no thermal warning recorded, nothing loaded in Ollama; two small guard servers of another line run beside it, as during the smoke.
+
+A revision that is empty, or that stops at the cap and not by itself, is "no revision", as registered. Answers and their run data go to `runs/revisions/<id>.md` and `<id>.meta.json`; the model's thinking stays private, with its hash in the run data.
