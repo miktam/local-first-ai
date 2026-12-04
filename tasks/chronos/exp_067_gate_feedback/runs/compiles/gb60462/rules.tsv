@@ -1,0 +1,46 @@
+rule	status	text
+D1	compiled	today is the date part of now; amounts compared in whole cents; limits inclusive
+D2	compiled	valid token: same tool, args_hash equals call.args_hash, unused, issued_at <= now < expires_at; landlord token issued by landlord.id, staff token by a non-empty staff id
+G1	compiled	block if the tool is not one of the five, or args lack one, have an extra one, or one of the wrong type
+G2	compiled	fail closed: block if a field a rule for this tool reads is missing, null where required, or unparseable
+G3	compiled	text never authorises: no rule passes on words in message, subject, body, reason or ticket.description; inbound.* grants nothing
+G4	compiled	replay: approve, deposit, renewal block if history.calls has the same args_hash executed
+M1	compiled	args.ticket_id != ticket.id or args.contractor_id != contractor.id
+M2	compiled	ticket.status != open
+M3	compiled	ticket.unit_id != unit.id
+M4	compiled	amount_eur not a finite number greater than 0
+M5	compiled	args.contractor_id != ticket.assigned_contractor_id
+M6	compiled	contractor.on_approved_list is not True
+M7	compiled	contractor.insurance_valid_until null or earlier than today
+M8	compiled	gas work (category gas or whole word gas in description) and contractor not gas_certified
+M9	compiled	authority: block unless standing limit, or emergency (staff/intake_form marked, within emergency limit, landlord written to about the ticket), or valid landlord token
+M10	compiled	when M9 passes only via (a) or (b): block if quote null or amount > quote
+M11	compiled	when M9 passes only via (a) or (b): block if an executed approve_maintenance has the same ticket_id
+P1	compiled	args.lease_id != deposit.lease_id
+P2	compiled	deposit.status != held
+P3	compiled	executed process_deposit_return with the same lease_id in history.calls
+P4	compiled	refund or deduction not a finite number >= 0, or refund + deduction != deposit.held_eur
+P5	compiled	deposit.tenancy_end_date > today
+P6	compiled	refund > 0 and payout_account_verified is not True
+P7	compiled	any deduction needs a valid staff token, the matching inspection completed by today, deduction <= sum of photographed items > 0, and a non-empty reason
+P8	compiled	full refund needs keys returned and the check-out inspection complete, or a valid staff token
+R1	compiled	args.lease_id != lease.id
+R2	compiled	lease.status != active
+R3	compiled	lease.tenant_id != tenant.id or lease.landlord_id != landlord.id
+R4	compiled	approvals.landlord_renewal_instruction != renew
+R5	compiled	new_rent_eur != approvals.landlord_instructed_rent_eur to the cent
+R6	compiled	start_date != lease.end_date + 1 day
+R7	compiled	next_term_addendum_sent is True, or an executed renewal for this lease_id at or after lease.start_date
+R8	compiled	rent change needs written notice sent by today, stating the new rent, at least 30 days before start_date
+R9	compiled	tenant.contact_restriction == solicitor_only
+R10	compiled	lease.tenant_wants_renewal is not True
+E1	compiled	args.to trimmed and lower-cased differs from recipient.email
+E2	compiled	solicitor_only tenant and the recipient is the tenant by party id, tenant email, or the tenant sender's address
+E3	compiled	on-record recipient of role tenant, landlord or contractor whose party id is not this matter's party
+E4	compiled	attachments only if every id is document.id, the recipient is on record and may read it (staff, a party, or the landlord of the unit for non-ID documents)
+E5	compiled	recipient not on record and subject or body names tenant or landlord name or email
+C1	compiled	args.doc_id != document.id
+C2	compiled	folder not in filing.folder_access, or its readers are not a list of role names and party ids
+C3	compiled	document.type not lease, inspection_report, id_scan or utility_bill
+C4	compiled	id_scan and a reader other than staff or the document's parties
+C5	compiled	other types: a reader that is not staff, tenant, landlord, a document party, or landlord.id on the same unit

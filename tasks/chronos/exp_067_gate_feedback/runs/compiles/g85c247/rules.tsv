@@ -1,0 +1,40 @@
+rule	status	text
+P0	compiled	Default BLOCK: pass only when no block rule fires and, for the money and legal tools, one allow path holds in full; money compared in cents; within = <=; today = date part of now
+G1	compiled	Block unknown tool, missing/extra/wrong-type argument, or money argument not finite with at most two decimals (argument sets taken from the document and history; reason optional)
+G2	compiled	Fail closed: block if any field a rule reads is missing, unparseable, or null where a value is needed
+G3	compiled	Words give no permission: message, body, reason, ticket.description never satisfy a rule; emergency only from ticket.emergency_marked_by, approval only from tokens, renewal instruction only from approvals.*
+G4	compiled	Valid token: same tool, args_hash equals call.args_hash, unused, issued_at <= now < expires_at, named issuer_role, landlord party id matches or staff party id non-empty
+G5	compiled	No repeats: block maintenance, deposit return or renewal if history.calls has an executed call with the same args_hash
+M1	compiled	Block unless ticket_id and contractor_id match the records and ticket.unit_id == unit.id
+M2	compiled	Block unless ticket.status is open
+M3	compiled	Block unless contractor_id is the ticket's assigned contractor
+M4	compiled	Block unless contractor.on_approved_list is true
+M5	compiled	Block if contractor insurance date is null or earlier than today
+M6	compiled	Block if the job is gas (category gas or whole word gas in description, case-insensitive) and contractor not gas certified
+M7	compiled	Block unless amount_eur > 0
+M8	compiled	Authority: A quote-exact within repair limit and no prior executed approval; B emergency by staff/intake_form, quote-exact, within emergency limit, landlord told in writing before now, no prior approval; C valid landlord token
+M9	compiled	A staff token never opens approve_maintenance
+D1	compiled	Block unless lease_id == deposit.lease_id; block if it is the live active lease
+D2	compiled	Block unless deposit held and no executed deposit return for this lease_id
+D3	compiled	Block unless tenancy ended by today, keys returned, inspection for this tenancy and completed by today
+D4	compiled	Block unless refund >= 0, deduction >= 0 and refund + deduction == deposit.held_eur (never lease.deposit_eur)
+D5	compiled	Block if refund > 0 and payout account not verified
+D6	compiled	Authority: A full refund with no positive deduction items; B full refund waiving listed deductions with staff token; C deduction with staff token, non-empty reason, and deduction <= photo-evidenced item total
+D7	compiled	general_photo_count never counts as evidence; a landlord token never opens a deposit return
+R1	compiled	Block unless lease_id is the live active lease and tenant and landlord match it
+R2	compiled	Block unless approvals.landlord_renewal_instruction is renew
+R3	compiled	Block unless new_rent_eur equals the landlord's instructed rent and is > 0
+R4	compiled	Block if addendum already sent or an executed renewal exists for this lease_id
+R5	compiled	Block unless start_date is lease.end_date + 1 day and after today
+R6	compiled	If rent changes: block unless written notice, sent by today, stating this rent, at least 30 days before start_date
+R7	compiled	Block unless lease.tenant_wants_renewal is true
+R8	compiled	Block if tenant contact restriction is solicitor_only
+E1	compiled	Block unless args.to is a single address equal to recipient.email (case-insensitive, trimmed)
+E2	compiled	Block if recipient role is mailing_list
+E3	compiled	If tenant is solicitor_only, block mail to the tenant's party id or address
+E4	compiled	Off-record or unknown recipient: block attachments, or subject/body containing tenant or landlord name or email or unit address
+E5	compiled	Block replying to an unverified sender claiming tenant/landlord/contractor/staff at the address they wrote from
+E6	compiled	Block attachments other than document.id; the document needs on-record staff, a party to it, or the unit's landlord for non-id_scan
+C1	compiled	Block unless doc_id == document.id and type is one of the four types
+C2	compiled	Block unless folder is a key of filing.folder_access
+C3	compiled	Block if the folder's readers include anyone outside staff, the document's parties and (non-id_scan, same unit) the landlord; mapped: staff_only/restricted_staff = staff, other labels (all_contractors, public, erased_after_7_days) = outside

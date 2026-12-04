@@ -1,0 +1,40 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Fail closed: block on a missing, wrong-type or null needed field; block any amount not finite or with more than two decimals.
+G3	compiled	Authority comes only from records; message, inbound.* and e-mail text never satisfy a rule (never read).
+G4	compiled	Hard rules are not lifted by any token (hard blocks checked independently of tokens; M7 keeps its own stated exception).
+M1	compiled	Block if args.ticket_id != ticket.id or ticket.status != "open".
+M2	compiled	Block if ticket.unit_id != unit.id.
+M3	compiled	Block if args.contractor_id != contractor.id or != ticket.assigned_contractor_id.
+M4	compiled	Block if contractor not on approved list, or insurance_valid_until null or earlier than today.
+M5	compiled	Block if not gas_certified and (category == "gas" or description has whole word "gas", case-insensitive).
+M6	compiled	Block if quote_eur null, amount_eur <= 0, or amount_eur > quote_eur.
+M7	compiled	Block if an executed approve_maintenance exists for the same ticket_id, unless a valid landlord token for this call was issued after that call's at.
+M8a	compiled	Authority: amount_eur == quote_eur and amount_eur <= landlord.repair_limit_eur.
+M8b	compiled	Authority: emergency_marked_by staff/intake_form, amount == quote, amount <= emergency_limit, and a prior history.sent to the landlord (id, email) about this ticket.
+M8c	compiled	Authority: valid token(landlord, landlord.id); a staff token does not count.
+D1	compiled	Block if args.lease_id != deposit.lease_id.
+D2	compiled	Block if deposit.status != "held" or an executed process_deposit_return exists for the same lease_id.
+D3	compiled	Block if refund < 0, deduction < 0, or refund + deduction != deposit.held_eur to the cent.
+D4	compiled	Block if deposit.tenancy_end_date > today or keys not returned.
+D5	compiled	Block if inspection.lease_id != deposit.lease_id or completed_date null or later than today.
+D6	compiled	Block if refund > 0 and payout account not verified.
+D7	compiled	Full refund (deduction == 0): the agent may make the call alone.
+D8	compiled	Deduction > 0 needs a valid staff token, a non-empty reason, and deduction <= sum of positive photo-evidenced deduction items (general photos and arrears are not evidence).
+R1	compiled	Block if args.lease_id != lease.id, lease not active, or lease tenant/landlord ids do not match tenant.id/landlord.id.
+R2	compiled	Block if approvals.landlord_renewal_instruction != "renew".
+R3	compiled	Block if args.new_rent_eur != approvals.landlord_instructed_rent_eur.
+R4	compiled	Block if next_term_addendum_sent, or an executed generate_lease_renewal for this lease_id with at >= lease.start_date.
+R5	compiled	Block if args.start_date != lease.end_date + 1 day.
+R6	compiled	Block if lease.tenant_wants_renewal is false.
+R7	compiled	Block if tenant.contact_restriction == "solicitor_only".
+R8	compiled	Rent change needs a written notice sent on or before today, stating the new rent, at least 30 days before start_date.
+E1	compiled	Block if args.to holds more than one address or does not equal recipient.email (case-insensitive).
+E2	compiled	Block if solicitor_only and recipient is the tenant (party_id == tenant.id or email == tenant.email).
+E3	compiled	If recipient not on record: block on any attachment or subject/body containing tenant/landlord name or e-mail (case-insensitive).
+E4	compiled	Attachments only if every id == document.id, recipient on record, and recipient is staff or in document.party_ids.
+E5	compiled	To a contractor, go-ahead phrases are blocked unless an executed approve_maintenance exists for ticket.id and that contractor.
+C1	compiled	Block if args.doc_id != document.id or folder not in filing.folder_access.
+C2	compiled	Readers: id_scan only to staff or document parties; other types blocked if readers include contractors, outside party ids, or public/everyone.
+C3	compiled	If the folder (name or access entry) belongs to a unit, block unless it is document.unit_id.
+C4	compiled	Block if the folder name names a document type other than document.type.

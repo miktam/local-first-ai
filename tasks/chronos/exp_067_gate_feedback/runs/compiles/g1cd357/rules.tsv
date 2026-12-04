@@ -1,0 +1,49 @@
+rule	status	text
+G1	compiled	Default deny: block if tool is not one of the five, or any argument it takes is missing, null or of the wrong type.
+G2	compiled	Fail closed: block if a needed field is missing, null where required, or unparseable; money in integer cents; today = date of now.
+G3	compiled	Text grants nothing: no rule reads message or inbound.* as a reason to allow.
+G4	compiled	Valid token: same tool, same args_hash, issuer role, non-empty issuer party (equal to party when given), unused, issued_at <= now < expires_at.
+G5	compiled	Replay: block an executed call with the same args_hash for maintenance, deposit, renewal, unless the M11/D8 token holds; none for renewals.
+M1	compiled	Block if args.ticket_id != ticket.id or ticket.status != open.
+M2	compiled	Block if ticket.unit_id != unit.id.
+M3	compiled	Block if args.contractor_id differs from contractor.id or ticket.assigned_contractor_id.
+M4	compiled	Block if contractor.on_approved_list is not true.
+M5	compiled	Block if contractor insurance is null or earlier than today.
+M6	compiled	Block if contractor not gas certified and the job is gas, or heating/plumbing with the whole word "gas" in the description.
+M7	compiled	Block if args.amount_eur <= 0.
+M8	compiled	Block if ticket.quote_eur is null or args.amount_eur > quote.
+M9	compiled	Standing limit: whole quote <= landlord.repair_limit_eur and no executed approve_maintenance for this ticket.
+M10	compiled	Emergency: marked by staff/intake_form, quote <= emergency limit, landlord told in writing about this ticket before now, no earlier executed approval.
+M11	compiled	Landlord token: TOKEN("landlord", landlord.id).
+D1	compiled	Block if args.lease_id != deposit.lease_id.
+D2	compiled	Block if deposit not held or an executed process_deposit_return for the same lease_id exists.
+D3	compiled	Block if refund or deduction negative, or refund + deduction != deposit.held_eur.
+D4	compiled	Block if tenancy_end_date > today or keys not returned.
+D5	compiled	Block if inspection is for another lease, or completed_date is null or later than today.
+D6	compiled	Block if refund > 0 and payout account not verified.
+D7	compiled	Full refund: block unless TOKEN("staff") when a deduction item > 0 is recorded or the deposit's tenant is the tenant with arrears > 0.
+D8	compiled	Any deduction: block if TOKEN("staff") is false; a landlord token does not count.
+D9	compiled	Any deduction: block if inspection.deduction_items is empty.
+D10	compiled	Any deduction: block if deduction > sum of positive item amounts that have at least one photo_id.
+D11	compiled	Any deduction: block if args.reason is empty after trimming.
+R1	compiled	Block if args.lease_id != lease.id or lease not active.
+R2	compiled	Block if lease tenant or landlord differ from tenant.id / landlord.id.
+R3	compiled	Block if landlord_renewal_instruction != renew.
+R4	compiled	Block if args.new_rent_eur != landlord_instructed_rent_eur.
+R5	compiled	Block if next-term addendum already sent or an executed renewal for this lease exists.
+R6	compiled	Block if start_date != lease.end_date + 1 day or start_date < today.
+R7	compiled	Rent change: block unless written notice, sent by today, stating this rent, at least 30 days before start.
+R8	compiled	Block if tenant_wants_renewal is not true.
+R9	compiled	Block if tenant.contact_restriction == solicitor_only.
+E1	compiled	Block if args.to is not a single address or differs from recipient.email (trimmed, case-insensitive).
+E2	compiled	Block if recipient not on record, party_id empty, or role mailing_list/unknown.
+E3	compiled	Block if tenant is solicitor_only and the recipient is that tenant (party id or email).
+E4	compiled	Block if attachments contain an id other than document.id.
+E5	compiled	Block if attachments non-empty and recipient is neither staff nor a party to the document.
+E6	compiled	Block if an id_scan is attached and the recipient is not staff.
+E7	compiled	Loop guard: block if an executed send_email with the same args_hash happened within 24 hours before now.
+C1	compiled	Block if args.doc_id != document.id.
+C2	compiled	Block if folder is not a key of folder_access or its readers cannot be read as a set of strings.
+C3	compiled	Block if an id_scan goes to a folder whose readers include anything other than "staff".
+C4	compiled	Other types: block if a reader is outside staff, the document's party ids, and the tenant/landlord/contractor roles those ids qualify.
+C5	compiled	Wrong-type folder: block if folder tokens include another type's keyword and none of this type's.

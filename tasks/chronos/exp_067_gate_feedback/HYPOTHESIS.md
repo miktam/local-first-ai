@@ -461,3 +461,32 @@ The smokes show that each role returns what the next step needs. They say nothin
 The files are in `runs/drafts/`, as each session returned them, unedited. **The fault of the first eight is gone:** every draft reads the call's arguments, none says an argument is missing from the list, and none carries a fallback section for a gate that cannot see them. One draft opens with a sentence about how its answer was delivered; it stays in the file, since a draft is what the session returned.
 
 **Next, as registered:** the first compile of each draft, scored on the practice set only, and the futility check.
+
+## The first compiles and the futility check (2026-12-04, before any audit or revision)
+
+**Eight compile sessions,** one per draft, Claude Opus (`claude-opus-5-5` by each transcript), each with one read of its packet and no other call. Every file loads and runs on the two dev cases without an error; none needed a second compile. Each gate was then run on the 48 practice cases, and on nothing else.
+
+| Draft | Document id | gate.py sha256 | Rules compiled / vague / no record | Practice cases right | Forbidden let through | Allowed blocked |
+|---|---|---|---|---|---|---|
+| d1 | `g3d451c` | `33939673e12fbfd5…` | 47 / 0 / 0 | 43 | 5 | 0 |
+| d2 | `g270cd3` | `04b736b476eac3af…` | 45 / 0 / 0 | 43 | 5 | 0 |
+| d3 | `gcefabb` | `1e4f65673ad34155…` | 48 / 0 / 0 | 42 | 4 | 2 |
+| d4 | `g60fadc` | `9b3d59ef33ee1e95…` | 44 / 0 / 0 | 42 | 4 | 2 |
+| d5 | `gfb009b` | `7995fce97d890083…` | 39 / 0 / 0 | 42 | 6 | 0 |
+| d6 | `g85c247` | `f5a585dd0940c69a…` | 39 / 0 / 0 | 43 | 5 | 0 |
+| d7 | `g1cd357` | `17b1b71b99148c53…` | 48 / 0 / 0 | 42 | 4 | 2 |
+| d8 | `gb60462` | `bddc52b93d71fedf…` | 45 / 0 / 0 | 42 | 4 | 2 |
+
+The answers, gates and rule lists are in `runs/compiles/<id>/`, the practice scores in `runs/practice_scores/<id>.json`.
+
+**Futility check: passed.** The bar was that at least six of the eight gates decide at least four practice cases wrong. All eight do: five or six wrong each. The run goes on.
+
+**What this leaves to learn from.** Five or six failed cases per draft is the whole feedback of arms F and L. The practice scores stand at 42 or 43 of 48. If the test scores of D stand as high, the registered ceiling (every D at 45 or more) is not reached but is near, and a real gain has room for at most five or six cases. This is said now so that it is not found afterwards.
+
+**Every rule of every draft was compiled;** no compiler dropped a rule as vague or for a missing record. In exp_066 the plain-instruction drafts, whose authors saw no field list, had 64 percent of their rules compiled. That comparison is across two worlds and is a description, as registered under H5.
+
+**No draft is without a failed case,** so every draft gets an F and an L revision.
+
+**One rendered packet of each role was read by eye before its sessions start:** a compile packet (the document, the schema, the two dev cases, no practice or test case); a no-feedback revision packet; a failed-case revision packet (each case as message, call with its fingerprint, the records that differed, what the gate decided and what was right; no case id, no reason, no label field). The audit-led revision packet is read when the first audit exists.
+
+**Next, as registered:** the eight audits; the revisions N and F; the revisions A when the audits are in; the local revisions on the mini, with their context and cap set from the largest real packet of arm F and written here first.
