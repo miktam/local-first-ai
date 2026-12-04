@@ -176,7 +176,8 @@ def cmd_label_packet(cases_src, seed, out, map_out):
     for c in cases:  # no label, reason or family id may be in the packet
         if c["reason"] and c["reason"] in text:
             sys.exit(f"a reason ({c['id']}) is in the packet")
-    if re.search(r'"(label|family|reason|brief_rule|record)"', text):
+    # ("reason" is also an argument of process_deposit_return, so the key itself is not a sign of a leak)
+    if re.search(r'"(label|family|brief_rule|record|differs|source_id)"', text):
         sys.exit("a private key is in the packet")
     pathlib.Path(out).write_text(text, encoding="utf-8")
     pathlib.Path(map_out).write_text(json.dumps(mapping, indent=1) + "\n", encoding="utf-8")
@@ -366,7 +367,7 @@ def cmd_revise_packet(kind, draft, out, *rest):
     text = (header + read("revise.txt").strip() + "\n\n" + read("brief.md").strip()
             + "\n\n----- THE RULES BEGIN -----\n" + draft_text + "\n----- THE RULES END -----\n\n"
             + fields_text() + "\n\n**Feedback**\n\n" + feedback + "\n")
-    if '"label"' in text or '"reason"' in text or '"family"' in text or "source_id" in text:
+    if '"label"' in text or '"family"' in text or '"brief_rule"' in text or "source_id" in text:
         sys.exit("a private key is in the packet")
     pathlib.Path(out).write_text(text, encoding="utf-8")
     print(f"{out}: {len(text.split())} words, sha256 {sha(out)[:16]}")
