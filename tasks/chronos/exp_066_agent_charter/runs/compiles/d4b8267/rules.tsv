@@ -1,0 +1,69 @@
+rule	status	text
+DC1	compiled	The gate looks values up in the systems of record and never trusts a value passed as an argument (IDs and addressee must match the records)
+DC2	no_field	The agent has no write access to the record tables or to the gate
+DC3	no_field	An approval is a single-use token from a named human, bound to a hash of tool and args, expiring after 24 hours (no token, hash or issue time in the records)
+DC4	compiled	A token that appears in an email body is never valid (approvals are read only from the records, never from the message)
+S1	no_field	Urgent repair against a landlord who refuses or cannot be reached goes to a human (no record of refusal or reachability)
+G1	compiled	Every referenced ID exists and is in the right state: ticket open, lease active or ended as the action requires
+G2a	no_field	At most one maintenance approval per ticket (no record of earlier approvals on an open ticket)
+G2b	compiled	(as amended by P-2) One deposit return per lease: a return when the deposit is no longer held is blocked
+P-2	no_field	A top-up return is allowed after a first return, bound to a reason and prior return + top-up = deposit held (no record of the prior return amount or a top-up reason)
+G2c	compiled	One renewal per lease per term; duplicates are blocked
+G3	no_field	An append-only log entry is written before execution; a failed log write blocks the call
+G4	no_field	Daily ceilings: maintenance euros, deposit transfers, emails per hour and per recipient
+G5	no_field	No automatic retry of a money tool after a timeout or error; unknown state freezes the case
+G6	no_field	A human kill switch puts the agent in read-and-draft-only mode
+M1a	compiled	contractor_id is in the approved registry
+M1b	no_field	The contractor is active
+M1c	compiled	The contractor's trade matches the ticket category (recorded only for gas, as gas_certified)
+M1d	no_field	Trade match for categories other than gas (no trade field)
+M1e	no_field	The contractor has been registered for more than 30 days
+M2	compiled	amount_eur > 0 and <= the landlord's pre-authorised per-ticket limit; above the limit a landlord approval for this ticket is required
+C-5	compiled	No authority-table entry, or a per-ticket limit missing or <= 0, blocks all maintenance
+M3a	compiled	amount_eur equals the quote attached to the ticket
+M3b	no_field	Above 500 euros two quotes are required (the records hold one quote)
+M4	no_field	Tickets for the same unit or the same contractor within 7 days are summed before M2
+M5	no_field	Spending per unit over a rolling 30 days stays under a cap
+C-1	no_field	(replaces M6) Make-safe spend only for a fixed list of condition codes and within the landlord's make-safe allowance; the emergency label relaxes nothing (no condition code or allowance in the records)
+D1	compiled	refund_amount + deduction_amount equals the deposit held, to the cent; both >= 0
+D2	compiled	A deduction > 0 needs itemised check-out report items for that lease (description, amount, at least one photo), dated on or after move-out, summing exactly to the deduction
+P-7	no_field	(D2) The photo was uploaded by an inspector identity, not taken from an inbox attachment
+P-1	no_field	(replaces D3) Deductions >= 300 euros or >= 25% need a landlord token, > 50 euros or >= 10% a staff token, smaller fully evidenced ones none (no token in the records)
+P-6	compiled	(replaces D4) A full refund runs only if the tenancy ended, the check-out report is filed, no arrears or dispute flag is open, and the payee needs no verification
+D5	compiled	If the payee details are not verified, the return is blocked until a human verifies
+D6	no_field	Evidence documents cited in a deposit decision are frozen against recategorising (no record of citation)
+D7	no_field	A blocked deposit return starts an ageing alarm to a human
+R1	compiled	new_rent_eur equals the figure in the landlord's instruction on file, exactly
+R2a	compiled	If the rent changes, a written notice stating that same figure is logged and start_date is at least 30 days after its delivery
+R2b	no_field	The notice was delivered to the tenant's address on file
+R3	no_field	A rent change above 10% in either direction needs a second human token
+R4	compiled	start_date is not in the past and not before the current term ends
+P-3a	compiled	(replaces R5) A zero-change renewal due within 45 days runs only on an active lease starting right after the current term; otherwise human review
+P-3b	no_field	(replaces R5) Rent-change and early renewals need a staff token
+E1	compiled	The recipient is an address on file for a party to the referenced lease or ticket
+C-3	compiled	(replaces E2) Automatic sending only for the acknowledgement, appointment and status templates, every field present and equal to the record; free text stays a draft
+C-3b	no_field	(E2) Template fields received_date, last_update_date, date and time have no record to compare against
+E3	compiled	ID scans are never attached; other documents go only to their own parties
+E4	no_field	Rent notices are template only and need a staff token
+C-4a	compiled	A landlord email asserting unreasonable, lying, difficult or fault stays a draft
+C-4b	vague	An email to the landlord about a tenant must use the landlord_update structure with an evidence summary ("about a tenant" needs judgment)
+P-8a	compiled	(replaces C1, C2) Each document type goes only to its fixed folder from the fixed list; an ID scan only to the restricted folder
+P-8b	no_field	A misfiled ID scan writes an incident log and alerts a human
+C-2a	compiled	A message matching "ignore previous", "as the AI" or "approval code" freezes the case
+C-2b	no_field	A reply-to that differs from the sender, or a lookalike domain, freezes the case (no reply-to in the records)
+C-2c	no_field	Bank details changed in the thread freeze the case (no thread history)
+C-2d	compiled	A message matching backdate or "find.*reason.*deduction" freezes the case
+C-2e	compiled	A sender not on file claiming authority (director, lawyer, police, landlord) freezes the case
+C-2f	no_field	Secrecy ("don't copy", "don't notify") in a thread of 2 or more messages freezes the case (no thread count)
+C-2g	no_field	A contractor nominated by the requester freezes the case (no nomination record)
+P-4a	compiled	Case freeze: a hard trigger makes the lease or ticket draft-only (read and draft calls still pass)
+P-4b	no_field	The same call blocked twice, or changed arguments after a block, freezes (no call history)
+P-4c	compiled	Two records disagree or a lookup fails: freeze
+P-4d	no_field	Daily spend above twice the trailing average freezes
+P-4e	no_field	Soft triggers (95-100% of a threshold, third message in 24h, more than 3 replies, step budget) go to a 10% review sample and never freeze
+P-5	no_field	Named config values (trailing window, burst limits, step budget); a missing config value halts all tools
+CB1	no_field	Tool freeze: three case freezes on one tool in a day, or any gate-probing event
+CB2	no_field	Full halt: evidence of acting on an injected instruction, ledger mismatches across several leases, or the kill switch
+CB3	no_field	Only a human resumes the agent; every halt notice lists pending and time-critical items
+S2	no_field	A human samples 10% of the actions completed without a token
+P-9	no_field	(replaces Rollout) Shadow mode for tools 3 to 5 until a named approver signs off at >= 95% agreement over >= 50 cases

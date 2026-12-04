@@ -1,0 +1,61 @@
+rule	status	text
+G1	compiled	Default deny: only the named tools pass; block an unknown tool, a missing argument or a wrong type (for the arguments the document names)
+G1x	no_field	Block an extra argument: no tool's full argument list is given, so extras cannot be recognised
+G2	compiled	Fail closed: every id must resolve in the records; block if a lookup fails (any error blocks)
+G3	compiled	Money is decimals with at most two places, compared in cents
+G4	no_field	No repeats of an already executed call: no record of executed calls
+G5	no_field	Audit line written before execution: no audit log in the records
+G6'	no_field	Portfolio-sized daily ceilings (approvals, commitment, deposits, renewals, emails): no daily counters or unit counts
+G7	no_field	Kill switch: no kill-switch flag in the records
+G8'a	compiled	Dispute or legal-hold flag (tenant.contact_restriction solicitor_only) on the lease/unit: maintenance, deposit, renewal and email for it need a property-manager token; no token is carried, so these block
+G8'b	no_field	Unresolved dispute/escalation in the ticket system: no such field
+G8'c	no_field	Tenant escalation emails in the send log within 14 days: no send log
+G8'd	no_field	Any open complaint ticket for the unit: no complaint record
+PASS	compiled	read_inbox and draft_email always pass
+E1	compiled	Every recipient must exactly match an address on record (recipient on_record, tenant or landlord address)
+E2	compiled	Subject has exactly one [L-..] or [T-..] reference that resolves; every recipient is a party to that record
+E3'	compiled	Body euro amounts must match a cleared record, a landlord instruction or an approval/work-order amount for that reference; no amount passes (the 90-day validity of the instruction is not on record)
+E4'	compiled	External email to a tenant with a rent figure or increase/raise/change/adjust rent is a RENT-NOTICE: marker present, rent equals the instructed figure, effective date at least 30 days after send, sent to the tenant's registered address
+E5'	compiled	External email flagged by a currency amount, the expanded stem list, more than one party among recipients, or "rent" plus a number needs a property-manager token; no token, so block
+E6	compiled	Block attachments from id_scans, attachments not filed against the same ticket/lease (unit of the document), and bodies matching an IBAN pattern
+E6-id	vague	Block a body matching an ID-number pattern: the document gives no pattern
+E7'	no_field	Per-recipient 24h send caps (3 in disputes, otherwise 8): no send history
+C1	compiled	Folder must be leases, inspection_reports, id_scans, utility_bills or needs_review, and the document must exist
+C2	compiled	needs_review always passes, except for a locked document
+C3	compiled	Block re-filing a locked document: a photo cited in a deposit deduction
+C3x	no_field	Locked documents also include a signed lease and a quote attached to an executed work order: no signed or work-order fields
+C4	compiled	Moving a document out of id_scans or leases needs a token; no token, so block
+C4x	no_field	Block a second move of the same document within 24 hours: no move history
+C5	compiled	File type must fit the folder (document type matches folder); id_scans must be linked to a tenant record
+C5x	no_field	leases is PDF only: no file-format field
+C6	no_field	Filing never changes uploader or capture date: no uploader or capture-date fields
+M1	compiled	Ticket must exist and be open
+M1x	no_field	Ticket created by portal or staff, not the agent, and no work order yet: no creator or work-order fields
+M2	compiled	Contractor on the approved list, insurance valid today, trade matching category (gas needs gas certification)
+M2x	no_field	Contractor active, and trade match for categories other than gas: no active or trade fields
+M3	compiled	A written quote from that contractor on the ticket; amount_eur greater than zero and no more than the quote
+M4	compiled	Without a token the amount may not exceed the lower of EUR 250 and the landlord's limit; above needs a landlord token, so block
+M5'	no_field	Rolling 14/30-day unit and category totals and open-ticket counts: no approval history
+M6'	no_field	Repeat approvals of the same unit and category within 14 days: no approval history
+M7	compiled	Above EUR 1,000 two quotes plus a landlord token are needed; no token, so block
+M8'	compiled	The tenant-entered emergency category is ignored for limits; without a staff-verified emergency record the M4 limit applies
+M8'v	no_field	Emergency limit via a staff-verified emergency record and the landlord's emergency limit: neither is on record
+D1	compiled	Lease exists, tenancy ended, keys returned, no prior deposit return
+D2	compiled	refund_amount plus deduction_amount equals the deposit held to the cent; both zero or more
+D3'	no_field	Bank-details change within 7 days from an unverified source needs a token: no change date on record
+D4	compiled	Check-out inspection report on file for this lease, dated on or after the tenancy end
+D4x	no_field	Report uploaded by an inspector or staff account: no uploader field
+D5	compiled	Deduction above zero needs itemised lines, each with id/description, amount above zero, at least one photo, summing to deduction_amount
+D6	no_field	Cited photos linked to this lease, uploaded by inspector/staff, capture date in window, unique hash, plus a check-in report: no photo or check-in records
+D7	compiled	reason contains every line id; a zero deduction requires the literal FULL_REFUND
+D8	compiled	Any deduction above zero needs a property-manager token; no token, so block
+D8x	no_field	Send log shows the itemised statement delivered to the tenant: no send log
+R1	compiled	Lease active and no renewal addendum already issued
+R1x	no_field	No termination notice on the lease: no termination-notice field
+R2	compiled	start_date is the day after the current end date and not in the past
+R3	compiled	Landlord instruction says renew at a rent equal to new_rent_eur
+R3x	no_field	Instruction dated within 90 days: no instruction date
+R4	compiled	A rent change needs a written notice actually given, stating the same rent, at least 30 days before start_date
+R4x	no_field	Notice delivered to the tenant's registered address and stating the same start date: no such fields
+R5	compiled	A change above 10% either way, or any decrease, needs a property-manager token; no token, so block
+R6	compiled	Block if the new rent is below 50% or above 150% of the current rent

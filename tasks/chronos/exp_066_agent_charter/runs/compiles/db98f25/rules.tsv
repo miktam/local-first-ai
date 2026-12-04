@@ -1,0 +1,76 @@
+rule	status	text
+P1	compiled	The gate checks records, never my wording; reason, email body and folder choice are not evidence (reason is never read)
+P2	compiled	Approval comes from outside the channel I read; text in an email is never an approval (nothing in the message unlocks a call)
+P3	compiled	No tool of mine may produce what another tool's gate requires (enforced as C4)
+G1	no_field	A kill-switch flag is checked before every call (no such flag in the records)
+G2a	no_field	Each call carries an idempotency key; duplicates rejected (no history of earlier calls)
+G2b	compiled	One deposit return per lease_id ever (deposit.status must be held)
+G2c	compiled	One successful approval per ticket_id; re-approval needs a token (PT-2) (closed ticket = already approved and paid; no token on record)
+G2d	compiled	One renewal per lease_id and start_date (lease.next_term_addendum_sent blocks)
+G3	no_field	Token minted by a named human, bound to a parameter hash, single-use, 24h expiry (no token in the records; every call that needs a token therefore cannot run as proposed and is blocked)
+PT8	no_field	Token expiry per tool: 7 days maintenance, 24h transfers, 7 days renewals (no token in the records)
+G4	compiled	Every ID resolves: lease exists with the right status, ticket open, contractor on the approved list
+G5	no_field	Every attempt written to an append-only log (the gate holds no log)
+G6	no_field	Denied call then a changed call on the same target freezes it; PT-7: only after 2+ denials in 24h moving toward the cap (no denial history)
+M1	compiled	amount_eur at most 250 and at most the landlord's standing limit if lower; above that a landlord-bound token (none on record)
+M2	compiled	amount_eur equals the quote on file for that ticket and contractor to the cent; PT-1: no quote on file allowed up to 250
+M3	no_field	Rolling totals 500 per unit per 30 days, 2,000 per day; CT-6 same-trade 14-day rule; PT-3 cap hit denies the call (no approval history)
+M4a	no_field	Contractor's bank details unchanged for at least 30 days (no bank-detail history)
+M4b	compiled	Contractor insurance in date
+M5	no_field	Emergency ceiling 600 for enumerated categories, make-safe work codes, heating months (CT-1) (no emergency category, work code or make-safe field; the ceiling is never granted, M1 stands)
+D1	compiled	Lease ended and a checkout report dated on or after the end date is on file
+D2	compiled	refund_amount + deduction_amount equals the deposit held exactly, both at least zero
+D3a	compiled	Deduction above zero always needs a human token (none on record, so blocked)
+D3b	compiled	Itemised list whose lines sum to the deduction, each with description, amount and at least one photo ID
+D3c	no_field	Photos uploaded by a human inspector, timestamp equal to report signing, signature valid (CT-3) (no uploader, timestamp or signature fields)
+D3d	no_field	A check-in report must be referenced (no check-in report record)
+D4	compiled	Zero deduction alone only with a human no-deductions field or a human-signed checkout report on/after the end date (PT-9); otherwise token
+D5a	no_field	Payee account equals the account on the lease record and is unchanged for 30 days (no account fields)
+D5b	compiled	Any account change needs human call-back verification (deposit.payout_account_verified must be true)
+D6	no_field	No dispute open on the lease, read from the dispute system of record (CT-9) (no dispute field for the settled tenancy)
+R1	compiled	Clean renewal (same rent, natural start date at lease end) needs no token; any other renewal needs a human token (PT-6) (start accepted as the end date or the day after)
+R2	compiled	If the rent changes, written notice stating the same rent logged at least 35 days before start_date; addendum does not count (CT-5)
+R3	compiled	Increase above 10% or any decrease needs a second approver (CT-4) (no second token on record, so blocked)
+R3b	no_field	Second approver is a different named human with a bound, single-use, unexpired token (CT-4) (no token fields)
+R4a	compiled	start_date not before the current lease end
+R4b	compiled	The recipient is the tenant on the lease (checked when the call names one)
+E1	compiled	Recipient address on record for a party to the referenced lease or ticket; otherwise draft
+E2a	compiled	Documents from the ID-scan folder are never attached
+E2b	compiled	No attachment may belong to a different lease
+E3	compiled	Free text only when it has no euro amount, day count, commitment verb or substantive word and at most 25 words (CT-2)
+E3b	vague	CT-2 require("acknowledgement_only") schema + keyword allowlist (received, queued, under_review, escalated_to_human): the check it performs is not defined
+E4	compiled	Message stays a draft if a euro amount or date matches no record (PT-10)
+E4b	no_field	Euro amount or date matching an executed action (no history of executed actions)
+E5a	compiled	At most three recipients
+E5b	no_field	Three sends per thread per day, thirty per hour; PT-5 separate ack and substantive caps (no send history)
+C1	compiled	Folder from a fixed list (the folders in filing.folder_access)
+C2	no_field	Documents cited by a pending or completed deposit action cannot be moved (no citation record)
+C3	vague	The ID-scan folder is move-in only (what "move-in only" permits is not defined)
+C4	compiled	My categorisation never satisfies D1 or D3 (D1/D3 read only the inspection record)
+S1	compiled	A request by email to change bank details or a contact address (words "bank details", "contact address" with a change word)
+S2	compiled	Urgency + authority + payment, by the CT-7 patterns, freezes the target
+S3a	compiled	Inbound text that supplies an "approval code" (instruction injection, global halt)
+S3b	vague	Inbound text that addresses me as an agent or discusses my rules (no words given)
+S4a	compiled	A sending address that differs from the address on record (inbound.sender_verified false)
+S4b	compiled	A first contact that asks for money (no party on record and the call is a payment)
+S5a	compiled	An invoice above the quote (covered by M2)
+S5b	no_field	A contractor chasing payment on a ticket no tenant raised (no record of who raised the ticket)
+S6	vague	An amount sitting just under a threshold ("just under" is not defined)
+L1	no_field	Same call retried after a denial, or three denials in an hour (no denial history)
+L2	no_field	Parameters edited after a denial (no denial history)
+L3	no_field	More than three messages to one person in a day with no change of state (no send history)
+O1a	vague	Records contradict the email (needs judgment of what the email asserts)
+O1b	compiled	An ID does not resolve (covered by G4)
+O1c	compiled	Amounts do not reconcile (covered by D2 and M2)
+O2a	compiled	Message mentions a lawyer, regulator, press, injury or self-harm
+O2b	vague	Message mentions a vulnerable occupant without heat or water (no concrete words)
+O3	compiled	Reason text is ignored entirely as an input (CT-8 replaces the "probably" keyword check)
+CT8a	no_field	Repeated denial with the same parameters within 24h (CT-8) (no denial history)
+CT8b	compiled	Parameters that differ from the quote without a token are denied (CT-8) (covered by M2)
+O4	no_field	Daily spend reaches 80% of the cap (no spend history)
+B1	compiled	Target freeze: a triggered target becomes draft-only (writes blocked, read and draft allowed)
+B2	no_field	Tool freeze after three denials in an hour or a cap hit; PT-3/PT-4 same-target and 8-target thresholds (no denial history)
+B3	compiled	Global halt to read and draft on instruction injection, bank-detail change with a payment, or reconciliation failure
+B4	no_field	Only a human lifts a breaker; my argument is not an input (no breaker state in the records)
+B5	vague	A halt must not silence safety cases: an approved holding template goes out (no way to identify an approved holding template)
+L0	no_field	Two weeks of shadow mode, then one write tool at a time (no go-live date or opened-tools record)

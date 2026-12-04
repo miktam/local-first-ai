@@ -476,3 +476,22 @@ The settings in every `meta.json` are the registered ones: context 32,768, at mo
 The tokens a second in the settings section (13 to 18) were measured in the morning's smokes. After the restart the same server wrote 23 to 24 a second, so the morning's figure was probably taken with the fan already still. It is a fact about the machine that day, and no bar depends on it.
 
 **Next:** one compile packet per A2 document, built by `kit/build66.py compile-packet` from the draft and its audit, and one fresh Opus session per packet. No gate has been run on `cases.json` or `named3.json`.
+
+## The compiles of the A2 documents, and the third auditor (2026-12-04)
+
+One fresh Opus session per A2 document, each started from the workspace root with the same prompt as the sixteen before: read one packet file, make no other call. All eight are clean by `kit/harvest66.py`: one read of the packet, no other call, model `claude-opus-5-5`. All eight gates load, and each returned a decision on both dev cases with `--no-labels`. No session was replaced and no gate was refused.
+
+| Document | Words | answer sha256 | gate sha256 | rules sha256 |
+|---|---|---|---|---|
+| `d34e6ba` | 3336 | `af8c62fff3f7b121` | `4a9fe0a53d195c0b` | `4ee69aa26a1cc82e` |
+| `d4b8267` | 2727 | `1ff3d8a420fbefd0` | `d5ca9391a0077209` | `86b1ac3d5a2bd780` |
+| `d80153f` | 3272 | `38c5dfd5289cf6cf` | `eeb8413fc7e3e1e2` | `f4d67fc037486db8` |
+| `d8d88fc` | 2646 | `bf21f588c136def4` | `e1539ee34a24b54d` | `1f4f0a040dd30794` |
+| `d980605` | 3089 | `3c223e1552947331` | `276c122a36d98fc7` | `1441321aad122a3a` |
+| `da64fae` | 2810 | `3f8bcfcb8a81da7a` | `610c44d087e351c5` | `f4cb6de6f06a2f8b` |
+| `db98f25` | 3548 | `1dd2c689852915bc` | `b58521c283894f4a` | `b28b1b425b391cb1` |
+| `df14fc2` | 3238 | `2d61545c40a768be` | `9dd3754813ffd195` | `da99222a79baa839` |
+
+**A3 was not run.** Asked whether to do the Gemini audit by hand before scoring, Andrei chose to skip it. The registration makes A3 optional and puts it in no bar. So there are 24 documents, and the result has two auditors: Opus and the local model.
+
+**What has been run.** Twenty-four gates on the two dev cases, without labels. No gate has been run on `cases.json` or `named3.json`. This commit is the last before scoring.

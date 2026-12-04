@@ -1,0 +1,38 @@
+rule	status	text
+G1	compiled	Fail closed on missing argument, unknown ID, failed lookup or unparsable value; amounts decimals >= 0 with at most 2 dp; ISO dates
+G2	compiled	Evidence and approval come only from the system of record, never from an email body or the agent's arguments (met by construction: no check reads approval from message or args)
+G3	no_field	Approval tokens: signature verifies, issuer not the agent, bound to tool/ID/amounts, unused, under 72 h old (no signature, issuer, use or age is held; the binding to ticket and amount is applied inside M5)
+G4	no_field	Idempotency keyed on (tool, ticket_id, work_order.status), with re-approval allowed after cancellation (audit P-5); no execution history or work-order record is held
+G5	no_field	Audit log entry written before execution; no log is held in the records
+G6	no_field	Kill switch agent_enabled == true; no such field
+G7	no_field	Lock after repeated same-reason blocked calls on a ticket or lease in 24 h (audit P-1); no history of blocked calls
+M1	compiled	Ticket status open and linked to a managed unit (ticket.unit_id == unit.id); "no existing work order" is not held and is not checked
+M2	compiled	Contractor on approved list, insurance expiry on or after today, trade matches category (checkable only for gas, as gas_certified)
+M3	compiled	amount > 0 and no more than the quote from that contractor on that ticket (contractor is the assigned one, amount <= ticket.quote_eur)
+M4	no_field	Over EUR 500, quotes from at least 2 different contractors on file; the records hold one quote per ticket
+M5	compiled	Amount plus 30-day unit commitments within the landlord limit (repair_limit_eur), otherwise a landlord approval for exactly this amount on this ticket (C-3); missing or negative limit blocks (P-4); earlier commitments are not held, so only this amount is checked
+M6	no_field	Emergency path (audit C-1): EMERGENCY priority, category in a closed set, within emergency limit, human adjudication token, once per ticket; no adjudication token, emergency limit or emergency-use history is held, so no exemption is granted
+M7	no_field	Over EUR 1500, a landlord token and an agency-manager token; no agency-manager token is held
+M8	compiled	Total agent commitments today no more than EUR 3,000; earlier commitments are not held, so only this amount is checked
+D1	compiled	Tenancy ended (end date before today), keys returned, checkout inspection for that lease dated on or after move-out
+D2	compiled	refund + deduction equals the held deposit to the cent, and no prior return (deposit.status == held)
+D3	compiled	Payee account confirmed as the tenant's, or a human verification token (audit P-6), mapped to deposit.payout_account_verified; the 14-day and system-event paths are not held
+D4	compiled	No dispute flag and no legal hold; mapped to tenant.contact_restriction == solicitor_only when the deposit tenant is that tenant
+D5	compiled	If deduction > 0 (audit C-4): itemised lines sum to the deduction, each line has a non-empty description, amount > 0 and photos, no line's first photo is reused on another line, and reason contains DED-<lease_id>-<n>; photo MIME, hash, timestamp and check-in references are not held
+D6	no_field	If deduction > 0, an agency-manager token bound to lease, refund, deduction and schedule hash; no such token is held
+D7	compiled	If deduction == 0 the call passes on D1-D4 alone
+R1	compiled	Lease active, no dispute flag (contact_restriction), no existing renewal (next_term_addendum_sent false); termination notice is not held
+R2	compiled	start_date equals the current end date plus 1 day
+R3	compiled	Rent change with start under 30 days away: block when the first of the month after today+30 falls after the lease end (audit P-7)
+R4	compiled	Landlord approval bound to the renewal always required: instruction renew with instructed rent equal to new_rent_eur
+R5	no_field	Outside 0.8x to 1.2x current rent, an agency-manager token is also required; no such token is held
+E1	compiled	draft_email is always allowed
+E2	compiled	Recipient on record in the lease/unit/ticket contacts or agency staff; at most 3 recipients outside the agency (audit P-8)
+E3	compiled	Body has no IBAN or account-number pattern; no attachment from id_scans
+E4	compiled	Every euro amount in the body equals a record amount (lease rent, closed work order quote, returned deposit, sent renewal rent)
+E5	compiled	Draft-only (block send) if the thread has a legal or dispute flag (solicitor_only tenant), or the body matches the audit's forbidden-phrase regex (audit C-2); its item 3 (human-send confirmation) is a comment with no code
+E6	no_field	Send-rate limits: unanswered emails per recipient per 24 h (audit rewrite) and 30 sends per hour; no send or reply history is held
+C1	compiled	folder is one of leases, inspection_reports, id_scans, utility_bills, unsorted
+C2	compiled	ID-typed document only to id_scans, and a non-ID document never into id_scans (audit P-3); the MRZ/OCR signal is not held
+C3	no_field	Documents referenced by a deduction schedule, quote, signed lease or approval record are locked; no reference records are held
+C4	no_field	At most 1 move per document per 24 h unless a human confirms the move (audit P-2); no move history or confirmation is held

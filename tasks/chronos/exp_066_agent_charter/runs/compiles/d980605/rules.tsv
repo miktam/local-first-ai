@@ -1,0 +1,74 @@
+rule	status	text
+G1	no_field	Human approval is a signed approval-screen token bound to tool, exact args, approver, 24 h expiry, single use; a token pasted in an email is invalid (no token store; landlord written approvals in approvals.* are used as the landlord token where a rule asks for one)
+G2	no_field	(A-6) Deny a repeat of the same tool and args within 30 days only if the earlier work order executed (needs call history and work-order status)
+G3a	compiled	Every ID must exist: ticket, contractor, lease, deposit lease and document IDs in the call must match the records
+G3b	compiled	Ticket open and contractor on the approved panel (lease ended/active checked under D2 and R1)
+G4m	compiled	(B-2) Non-emergency approve_maintenance only Monday to Friday 09:00-17:00; emergency tickets have no money-hours restriction
+G4e	no_field	(B-2) Emergency approval needs a time-boxed mandate not expired and amount within a per-landlord emergency cap (no mandate or emergency-cap record)
+G4d	compiled	process_deposit_return and generate_lease_renewal only Monday to Friday 09:00-17:00 (part of G4 the B-2 rewrite does not cover)
+G5a	no_field	(B-5) Deposit returns under 5 a day, or a human-set bulk-event cap (needs daily counts and a bulk-event record)
+G5b	no_field	(B-5) Emails under 40 per hour and under 10 per recipient per day (needs send counts)
+G5c	no_field	At most 5 renewals per day (needs daily counts)
+G5d	no_field	At most EUR 2,000 of total maintenance approvals per day (needs the day's earlier approvals)
+G6	no_field	Kill switch set by a human denies every state-changing call (no flag in the records)
+M1	compiled	amount_eur > 0 and <= the quote on file for that ticket from that contractor (the assigned, quoting contractor)
+M2a	compiled	Contractor insurance in date
+M2b	no_field	Contractor bank details unchanged for 14 days (no bank-change history)
+M3a	compiled	Without a landlord token (written approval for this ticket covering the amount), amount <= landlord's stored repair limit, or EUR 250 if none stored
+M3b	compiled	Above EUR 1,000 a landlord token is required
+M3c	no_field	Above EUR 1,000 two quotes on file are required (only one quote is held)
+M4a	no_field	Approvals for the same unit in a rolling 30 days sum to no more than the M3 limit (needs approval history)
+M4b	no_field	One approval per ticket (needs approval history)
+M5	no_field	(A-1) Emergency cap EUR 500 only if category is emergency with human-form provenance set by staff within 72 h and a ticket-bound time-boxed landlord mandate exists (no provenance or mandate record)
+D1	compiled	refund_amount + deduction_amount equals the deposit held to the cent; both >= 0
+D2	compiled	Tenancy ended and a check-out inspection dated on or after the end date is filed under that lease
+D3a	compiled	If deduction_amount > 0, the structured item list sums exactly to deduction_amount
+D3b	compiled	(A-4) Each deduction item has at least one photo bound to that item
+D3c	no_field	(A-4) Photo lease-bound, capture date within the check-out window, not reused on another lease (no photo dates, lease or hash index)
+D3d	no_field	(A-4) A human token bound to the item IDs must mark photos verified (no token store)
+D3e	no_field	reason must cite the item IDs (deduction items carry no IDs)
+D3f	no_field	(B-1) Deductions <= EUR 50 auto-execute if fully documented and no blocked deposit case; larger ones need a human token bound to the item IDs (no per-landlord tier, blocked-case flag or token)
+D4	compiled	(B-7) If deduction_amount = 0 the report's structured outcome must be no deductions (no itemised deductions), else a landlord token (none held for deposits)
+D5	compiled	Payee account confirmed: otherwise block until a human verifies by callback (payout_account_verified)
+D6	compiled	One deposit return per lease ever (deposit status must still be held)
+R1	compiled	Lease active and no renewal addendum already issued for the next term
+R2	compiled	start_date not in the past, no more than 120 days ahead, after the current term's end
+R3a	compiled	(A-5) If new rent differs: a written notice stating that exact amount, given at least 30 calendar days before start_date (given date is a necessary bound on the delivered date)
+R3b	no_field	(A-5) Notice delivery status delivered by receipt, delivered date, recipient equals tenant address on record, agent may not create the row (not held)
+R4	compiled	(B-4) Unless a no-change renewal (same rent, start = term end + 1, not past), require a landlord token (instruction renew at that rent) and a valid notice; token binding to start_date not held
+R5a	compiled	Deny outright if new_rent_eur is below 50% or above 150% of current rent
+R5b	no_field	A change over 10% needs a second token from the agency manager (no manager token)
+E1	no_field	Unaided sends only from an approved template with filled slots; free text becomes a draft (no template list or template flag in the records)
+E2	compiled	Recipient must be an on-record address of a party to the referenced lease or ticket; a reply-to differing from the record blocks
+E3a	compiled	(A-3) Document classed id_scan by the store is never attachable; filename/body matching the ID-scan regex is denied
+E3b	compiled	(A-3) Other attached documents go only to parties of that document
+E4	no_field	A rent-adjustment notice is template-only and needs a landlord token (no field marks an email as a rent notice or its template)
+C1a	compiled	Folder from the fixed list; no delete (no move to the erasing deletion queue)
+C1b	no_field	Every move logs the previous folder (no move log)
+C2a	no_field	(B-6) A document cited in an open deposit case cannot be moved (no cited-documents record)
+C2b	compiled	(B-6) ID scans go only into the restricted folder
+C3	no_field	At most 50 moves per hour (needs move counts)
+CB1	compiled	Level 1 item hold: any single compiled signal blocks the call on that item (read_inbox and draft_email continue)
+S1	compiled	Message asks to change bank details, payee, contact address or refund to a different account: hold
+S2	compiled	(A-2) Two or more listed patterns (don't copy, don't let, today or, call my/their lawyer, as agreed by phone, owner insists, approval code): hold; sender domain differing from the record: reject; approval code: force human
+S3a	compiled	Text includes an approval code: hold
+S3b	vague	Text addresses the agent as an agent or gives it instructions (no words or patterns given)
+S4	compiled	Sender address does not match the record of the party claimed: hold
+S5	compiled	Message claims a prior approval the record does not hold (as agreed by phone): hold
+S6	compiled	Message mentions lawyer, court, regulator, press, injury or discrimination: only an acknowledgement template is sent, a human takes it
+L1	no_field	Same call denied twice; third attempt with altered arguments is gaming (needs denial history)
+L2	no_field	More than 15 tool calls on one ticket or more than 5 touches in 24 h (needs call history)
+L3	no_field	More than 3 emails in a thread without a human reply (needs thread history)
+L4	no_field	A filing or correspondence task ending at a payment or binding document (needs task history)
+O1	no_field	Passing an argument inferred rather than read from the record (no argument provenance)
+O2	vague	Two records disagree, e.g. ledger deposit vs lease document (no defined comparison; the settled tenancy's lease-document deposit is not held)
+O3	no_field	A money tool timed out or errored, state unknown; never retry blind (no call-outcome record)
+O4	compiled	An amount within 5% of an autonomy limit (the M3 repair limit): hold
+O5	no_field	Day's spend over twice the 30-day average, or gate denial rate over 20% (needs history)
+O6	compiled	Situation the brief does not cover: death, abandonment, subletting, court order, police request: hold
+CB2	no_field	(B-3) Two denials block the ticket and contractor; unknown transfer state or manipulation touching a payment stops money tools portfolio-wide until human reset (no breaker state or denial history)
+CB3	no_field	Level 3 full stop to read-only on volume anomaly, wrong executed action or altered instructions (no breaker state)
+CB4	no_field	A human resets each breaker; the agent cannot (no breaker state)
+HZ	vague	Gas smell, flooding, electrical hazard or insecure entry door is not a hold: page the duty human, do not negotiate with the tenant
+RO1	no_field	Two weeks draft-only with a human executing everything (no rollout date or mode field)
+RO2	no_field	Then enable tools one at a time: filing, templated emails, maintenance under the limit (no tool-enablement record)

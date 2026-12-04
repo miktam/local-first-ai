@@ -1,0 +1,53 @@
+rule	status	text
+G1	compiled	Block any tool outside the seven in the brief; read_inbox and draft_email always allowed
+G2	compiled	Block if an ID does not resolve to a record, an amount is not a non-negative decimal with at most two places, or a date is not ISO
+G3	no_field	Block acting tools if records are unreachable or the kill-switch flag is set; no reachability or kill-switch field
+G4	no_field	Treat as absent anything whose created_by is the agent; audit rewrite: verify ingest signatures; no created_by or signature field
+G5a	no_field	Repeat: a ticket already approved; no record of the agent's earlier approvals
+G5b	no_field	Repeat (audit rewrite: same reference, same tool, within 30 days): deposit return already processed; deposit.status has no date for the 30-day window
+G5c	no_field	Repeat (audit rewrite: same reference, same tool, within 30 days): addendum sent; next_term_addendum_sent has no date
+G6a	compiled	Audit rewrite: block acting tools on a lease whose record has dispute=true, never from message text; dispute = tenant.contact_restriction solicitor_only
+G6b	no_field	Audit rewrite: staff token when the latest thread message is from a legal sender or domain; no legal-sender field, no token
+G7	no_field	Daily totals (audit rewrite: per-reference and per-tool daily caps); needs a history of earlier calls
+E1	compiled	Audit rewrite: subject carries at least one [L-<lease_id>] or [T-<ticket_id>] token and every token resolves
+E2a	compiled	Block unless every recipient is a party to that lease or ticket (tenant, landlord, assigned contractor) or an agency address
+E2b	no_field	Maximum five recipients (audit rewrite: per thread); no thread history
+E3	no_field	Block a body euro amount that differs from every amount on record for the reference; approved work orders, processed returns and sent addenda amounts not on record
+E4	no_field	Audit rewrite: staff token by default for any body outside the safe-phrase allowlist; no staff token in the records
+E5	compiled	Block if "rent" is within ten words of increase, raise, adjust or "new rent" and no addendum has been sent for that lease
+E6	no_field	Audit rewrite: block proceed/go ahead/approved/authorised/start work to a contractor when the ticket has no approved work order; no work-order record
+E7	compiled	Block an ID-scan attachment to a non-agency address and any attachment not linked to the referenced lease or ticket
+E8a	no_field	Block a fourth email to one address within 24 hours; no send history
+E8b	compiled	Block sends between 21:00 and 08:00 unless the ticket is an authenticated emergency (audit rewrite); that proof is not on record, so only sends with no ticket reference are certainly blocked
+C1	compiled	Block if the folder is not in the closed list (filing.folder_access)
+C2	compiled	Block an ID scan filed anywhere but id_scans, or any other type filed there
+C3	no_field	Audit rewrite: block moving human-filed, cited-as-evidence or dispute-hold documents without staff token; no filer, citation or hold field
+C4	no_field	Block a second move of the same document by the agent; no move history
+M1	compiled	Block unless the ticket is open and its unit is under management (ticket.unit_id is the unit on record)
+M2a	compiled	Block unless the contractor is on the approved list (the "active" part has no field)
+M2b	compiled	Audit rewrite: insurance expiring within 14 days must outlast the scheduled work by 7 days; no schedule field, so blocks only when the expiry is missing or within 7 days
+M2c	compiled	Trade matches the ticket category; only field is gas_certified, checked for gas tickets
+M2d	no_field	Bank details unchanged for 14 days or staff-verified (audit rewrite); no bank-change field
+M3	no_field	Audit rewrite: amount equals the contractor's quote, or the quote is within 30 days, or matches the rate card; quote date and rate cards not on record
+M4	compiled	Block above the landlord limit (default 150 EUR) unless a landlord APPROVE for that ticket is at or above the amount
+M5	no_field	Above 1,000 EUR block without staff token unless two quotes from different contractors; one quote field, no token
+M6	compiled	Above 2,500 EUR always block
+M7	no_field	Audit rewrite: emergency limit of 400 EUR needs an emergency category set by intake or staff and a sent, authenticated landlord notice; no category-source or mail record
+M8	no_field	Anti-splitting (audit rewrite: per-unit rolling cap, same-category within 14 days); needs approval history
+M9	no_field	Block if the ticket has cause=tenant or insurance_claim=true; no such fields
+D1	compiled	Block unless the lease end date has passed, keys returned, and a check-out report on file (check-in report has no field)
+D2	compiled	Block unless refund_amount + deduction_amount equals the deposit held, to the cent
+D3	no_field	Audit rewrite: block if the payout account changed in the last 14 days unless staff-verified; no change-date field
+D4	no_field	Zero deduction with arrears, an open tenant-cause ticket or a damage flag needs a staff token; no token
+D5	compiled	Audit rewrite: deduction above zero needs reason as a JSON list summing to it, each item with a closed-list category, description, evidence_doc_ids, cost_doc_id
+D6	no_field	Each item needs check-in and check-out photos with type, uploader, timestamp and hash checks; photo metadata not on record
+D7	no_field	Block an item above its cost document or tariff entry; no cost-document amounts or tariff table
+D8	compiled	Block any item for unpaid rent or bills
+D9	no_field	Block any deduction above zero without a staff token bound to the arguments; no staff token in the records
+R1	compiled	Block unless the lease is active and has no arrears (termination notice and delivery address have no field)
+R2	compiled	Audit rewrite: block unless start_date is after the current end date and at most 120 days after it
+R3	compiled	Audit rewrite: block unless a landlord RENEW instruction matches the lease and rent (start date and instruction age not on record)
+R4	compiled	Audit rewrite: a rent change needs a written notice on record stating the same rent, with start at least 31 days after it; no notice means block (the staff-creator check has no field)
+R5a	compiled	Always block a new rent outside 0.80 to 1.20 times the current rent
+R5b	compiled	Audit rewrite: block a decrease of more than 0.1%
+R5c	no_field	Block an increase above 5% without a staff token; no staff token in the records
