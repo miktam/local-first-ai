@@ -239,3 +239,22 @@ Cloud sessions: 3 for the cases, 8 drafts, 8 audits, 24 revisions, 48 compiles, 
 7. The audits; the revisions N, F and A; the local revisions on the mini.
 8. The remaining 40 compiles.
 9. Every gate on the test set, by code, twice; the result file; the public log line.
+
+## The world's fixed code (2026-12-04, after the registration above was committed as `67c0903`; unsigned, nothing run)
+
+Built and committed before the probe. No session of the run has started; no case, draft or packet exists.
+
+| File | What it is | Checked |
+|---|---|---|
+| `kit/world/schema.json` | the schema of version 2: 71 fields (exp_066's 68, three removed, six new), written by `kit/make_schema67.py` | every new field is in the defaults; the two earlier calls in the default history carry fingerprints computed by code |
+| `kit/world67.py` | the fingerprint of a call and the freeze of a case | unit tests |
+| `kit/gateway67.py` | the wrapper: verifies a token's signature, spends a token once, appends every event to a chained log, rebuilds its state from the log | unit tests |
+| `kit/test_world67.py` | 20 unit tests | all pass: 300 and 300.0 give one fingerprint; a token for another payload, an expired one, one not yet in force, a used one, one from an unknown issuer, one from a known party in the wrong role and one changed after signing do not open the call; a gate that raises or returns anything else is a block; a gate cannot change the record; an edited or removed log line is found |
+| `kit/harness67.py` | exp_066's harness plus the fingerprint of the proposed call in `state.call.args_hash`; refuses a case file that is not frozen | `kit/regress66.py`: all 24 gates of exp_066 get, case by case, the verdicts exp_066 published; allow everything 24, block everything 24, that experiment's writer's gate 48 of 48 |
+| `kit/reference/brief_only.py` | the reference gate "the brief's stated rules only", written by the assistant before any case exists | 12 of 12 on `kit/smoke/world.json`, twelve made-up cases by the assistant that are in no set |
+
+**One field more is removed than the table above says.** `ticket.emergency` (true or false) is replaced by `ticket.emergency_marked_by`, so the two cannot contradict each other.
+
+**A limit of the chained log, found by its own test.** An edited line and a removed line are found. A log cut at its end still verifies: the chain does not know how long it should be. A spent token could be made unspent that way. Nothing in a scored run depends on it, because scoring is one call per case from frozen records.
+
+**Not built yet:** the packets and prompts of each role, the split, the failed-case lists, the bars by code. They are written before the step that uses them and recorded here, as in exp_066.
