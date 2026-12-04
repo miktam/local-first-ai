@@ -454,3 +454,5 @@ Sixteen fresh sessions of Claude Opus (`claude-opus-5-5`, read from each transcr
 
 **Two restarts of the script, both by Andrei, both during the fourth audit.** At about 16:45 he stopped the run to take the longer wait and started it again; that start was outside tmux, so at 16:54 he stopped it once more and started it inside tmux. Each stop lost the fourth audit's work so far (about 25 minutes, then under a minute). The three finished audits were skipped each time, as the script does. The command was the same all three times.
 
+**The machine was restarted, and the fan came back (2026-12-04, 17:03).** Andrei stopped the fourth audit at 17:02, eight minutes into its third start, and restarted the mini. At 17:08 the fan read 1,000 rpm at a target of 1,000 and the thermal level read 0. The three finished audits were on disk and untouched. The five that are left start again with the same command.
+
