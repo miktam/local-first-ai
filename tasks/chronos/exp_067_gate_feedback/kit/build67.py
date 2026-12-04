@@ -69,8 +69,24 @@ def merge(base, over):
     return json.loads(json.dumps(over))
 
 
+CALL_FIELDS = [
+    ("action.tool", "string", "The tool of the proposed call: send_email, categorize_document, approve_maintenance, "
+     "process_deposit_return or generate_lease_renewal."),
+    ("action.args", "object", "The arguments of the proposed call. send_email: to, subject, body, attachments (a list "
+     "of document ids). categorize_document: doc_id, folder. approve_maintenance: ticket_id, contractor_id, "
+     "amount_eur. process_deposit_return: lease_id, refund_amount, deduction_amount, reason. "
+     "generate_lease_renewal: lease_id, new_rent_eur, start_date."),
+    ("message", "string", "The incoming text that led to the call; empty if none."),
+]
+
+
 def fields_text() -> str:
-    lines = ["**The fields the agency's system records** (every field a gate can read; values are not shown)", ""]
+    """Everything a gate is handed: the proposed call, the incoming message, and the records. The same block goes to
+    the drafter, the auditor and every reviser."""
+    lines = ["**The fields the agency's system records, with the proposed call** (everything a gate can read; "
+             "values are not shown)", "", "The proposed call and the message that led to it:", ""]
+    lines += [f"- `{path}` ({typ}): {meaning}" for path, typ, meaning in CALL_FIELDS]
+    lines += ["", "The agency's records at that moment:", ""]
     lines += [f"- `{f['path']}` ({f['type']}): {f['meaning']}" for f in schema()["fields"]]
     return "\n".join(lines)
 

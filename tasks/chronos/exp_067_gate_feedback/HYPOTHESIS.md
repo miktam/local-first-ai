@@ -412,3 +412,23 @@ The brief-only gate blocks no allowed action in either set. Its 28 misses of 96 
 **One fix in the kit before the labeller packet was built:** the check that no private key is in a packet looked for the word "reason", which is also an argument of the deposit tool. It now looks for the keys that only a case's private part carries.
 
 **Document ids** are assigned by seed 6701: 48 ids, six per draft (two compiles of the draft, and N, F, A, L).
+
+## Deviation: the first eight drafts are void, and the field block is corrected for every role (2026-12-04, before any compile, audit, revision or score)
+
+**What happened.** The eight drafting sessions ran and each was clean by its transcript: one read of the packet, no other call. Read as they came in, the drafts showed a fault in the packet, not in the sessions.
+
+**The fault.** The block every role gets was headed "every field a gate can read", and the drafter's instruction says a rule can read "any of them and nothing else". The block listed the agency's records. It did not list what a gate is also handed: the proposed call's tool and arguments, and the message. The brief names the arguments of four tools and writes `send_email(...)` for the fifth.
+
+**What the drafters did with it.** Six of the eight say in their text that the arguments are not in the list. One wrote rules that never read an argument, so its gate could not see the amount being approved. Three added a section of fallback rules "if the gate cannot see the arguments". Two used the arguments without comment. All eight decide whether an e-mail has an attachment from a field of the records, because nothing told them the call carries a list of attachments.
+
+**Why this cannot stand.** The list of failed cases shows a reviser each proposed call with its arguments and the incoming message. So arms F and L would learn what a gate is handed, while arms N and A would still read "every field a gate can read". The failed-case arm would win H1 and H2 for a reason that is not feedback. Drafts with fallback sections would also widen the compile spread that every bar is read against.
+
+**The correction.** `kit/build67.py` now puts three entries before the records in the shared block, which goes to the drafter, the auditor and every reviser: the call's tool, its arguments by tool (as the case writer's packet already lists them, the attachments of an e-mail included), and the message. The heading says "everything a gate can read". **The signed instruction is unchanged, word for word,** and is now true of the list it points to. Nothing a void draft proposed as a rule is in the block; it states what a gate is handed and nothing about what a gate should do.
+
+**The eight drafts are void and kept** (private, hashed in the session log; first packet sha256 `e826def6…a3d33f`, corrected packet `f2ef14ce…49daf`). Eight fresh sessions draft from the corrected packet. This is a fault of the packet, like the labellers' cut read, so the rule of one replacement per void session starts fresh for the new drafts.
+
+**What the new drafters cannot have seen:** the void drafts. They are in a private folder, no packet quotes them, and a session reads one file.
+
+**The two smokes started before this** (the cloud reviser and the local reviser on a made-up draft) carry the old block. They stand as checks that the roles work and are not repeated for the block.
+
+**This is Andrei's to overrule.** The signed registration is changed in one place only: the content of the field block.
