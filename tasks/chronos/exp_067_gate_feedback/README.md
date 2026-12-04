@@ -13,4 +13,4 @@ exp_066 had a second model audit gate rules, and no audit improved a gate. Two e
 | [kit/regress66.py](kit/regress66.py) | checks the harness against exp_066's published verdicts: `python3.14 -I kit/regress66.py ../exp_066_agent_charter` |
 | `kit/reference/`, `kit/smoke/` | reference gates and twelve made-up cases that are in no set |
 
-Status: registered 2026-12-04, unsigned. Nothing has run.
+Status: registered and signed 2026-12-04 at `61e3750`. Running.

@@ -313,3 +313,13 @@ Andrei, 2026-12-04, to the question whether the drafters should see the field li
 - **What it buys:** every role that writes or reviews a rule reads the same records. N against D now shows what a second pass alone does, and a gain of the local reviser over the draft cannot come from the field list.
 - **What it costs:** drafts written with the field list may leave fewer wrong practice cases to learn from. The futility stop is the control. The drafts are also no longer the kind exp_066 measured.
 - **What it does not test:** whether seeing the fields makes a better draft. No draft here is written without them. The share of rules compiled is reported beside exp_066's as a description.
+
+## Signed (2026-12-04)
+
+Andrei, 2026-12-04, after the amendment above and with the registration at `61e3750`: "Then sign and push all", and "And run it by yourself". The registration was pushed at `61e3750` at 20:18 and is signed at that hash. The bars stand as written above.
+
+- **Size.** He chose no smaller run. Eight drafts, as registered.
+- **"Run it by yourself."** The assistant dispatches every cloud session and also starts the local revisions on the mini itself, in tmux, after reading the fan. The registration said those were started by Andrei.
+- **The probe is not repeated.** The run begins in the sitting and the session in which the probe ran, an hour after it. What a new session sees that the probe's did not is five more commit subjects of the assistant's working repository; they say that exp_067 is registered, that its drafters see the field list, and name no case, label or rule.
+
+The run starts with the rest of the kit, then the case writer.
