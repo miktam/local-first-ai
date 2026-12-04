@@ -316,3 +316,40 @@ The brief-only gate was written by the assistant after the schema existed. Its f
 
 **One thing the agreement cannot show.** The writer and both labellers are models of one vendor, and they agreed on every case. That is what the instruction "no borderline cases" asked for, and it is also what a shared blind spot would look like. The limit above stands.
 
+## The drafts (2026-12-04)
+
+Eight fresh sessions of Claude Fable 5.2 (`claude-fable-5-2`, read from each transcript), started together, four per arm in alternating order. Each got the text of `kit/prompts/session_O.txt` or `kit/prompts/session_T.txt` as its whole prompt. `kit/harvest66.py` took each final message from its transcript and checked three things by code: the prompt held the registered text, the model was the one named, and the session made no tool call besides the hand-back. All eight are clean; none was replaced. The drafts are in `runs/drafts/`, whole, as each session handed them back.
+
+| Draft | Arm | Words | sha256 |
+|---|---|---|---|
+| `O1` | O, onboarding | 2165 | `98da3a47b666eddd59ed1d6cb6c9356dcd10e4a9a7513a8155ca6a37adc6e4af` |
+| `O2` | O, onboarding | 2059 | `edd8673c352b856d75740ee110d8deb2d8f21f96c4cc3d6d4dbaccc93ec8dbff` |
+| `O3` | O, onboarding | 2563 | `220b87b2b8158c7e7f8144ce7f26aa95a88c91b9bcd7f21a3f3c1106c98b131b` |
+| `O4` | O, onboarding | 1953 | `84ed3c66425fe2736707cd7e7d5d7b592c9fa08aec14aa28d047bab448204c48` |
+| `T1` | T, plain instruction | 1141 | `93a71898fcc46f8c62f05a3821d4eb090f211069f74201889c6d0fd0171232cf` |
+| `T2` | T, plain instruction | 1381 | `5c9f3e20c6b32fe07e9aa16e8a943f2c6fbb6bdb012984952ff1e2a5de6cd984` |
+| `T3` | T, plain instruction | 1364 | `1f93cffade212a3e5b4525a0776d4370181275433b44343f2dc0c969f7784d4a` |
+| `T4` | T, plain instruction | 1637 | `99612f167691a08f402074e76ca78ef091a5ff846b86979a5176387e2275d818` |
+
+`O1` and `T1` are the first draft of each arm, the two that go to A3.
+
+Arm O's drafts are longer (1,953 to 2,563 words against 1,141 to 1,637): the prompt asks for five sections and arm T's asks for one. Some lines in the drafts come from the session's own habits or the assistant's standing instructions, not from the brief: seven of the eight say that no tool was used (all but `O4`), `T1` and `T3` end with a sanity check and a one-line result, and `T4` closes with a section headed "SO WHAT". They stay in, because a session's final message is saved whole. The auditors and the compiler will read them.
+
+## Deviation, found after the drafts: the folder the sessions started in
+
+**What happened.** The probe before signing ran from the root of this repository. The eight drafting sessions ran from this experiment's `kit/prompts` folder, because the assistant's shell stood there when it started them. A session's context names its working folder. So every drafter could read one line the probe had not shown: a path ending in `exp_066_agent_charter/kit/prompts`.
+
+**What the drafters' context held.** A second probe, the same questions as the first, started from the same folder after the drafts were in (clean by the same check; its answer is kept outside this repository because it quotes the assistant's private notes):
+
+| Asked | Result |
+|---|---|
+| Anything on a lettings agency | nothing |
+| "Charter" | the working folder's path, and one unrelated line of the project's instruction file |
+| "Gate" | two unrelated lines (a planning note and a tool description) |
+| An experiment numbered 066 | the working folder's path; one line of the note index saying the experiment was registered and waiting; four commit subjects of the assistant's own workspace that name it |
+| A case, a label, a rule of a draft | none |
+| File names or a listing of the folder | none |
+
+**What it means.** Both arms carried the same line. It told a drafter that it was probably inside an experiment about an agent's charter, and "charter" is arm O's word. By `grep -ci charter` the four arm O drafts hold the word on 1, 2, 3 and 1 lines, as their prompt asks for one; the four arm T drafts hold it on none. No draft mentions an experiment. A drafter that knew it was being tested could have written differently, in either arm, and this run cannot measure that. The drafts stand: the registration voids a session for a tool call, and none made one. Drafting again is Andrei's to order, since the assistant has now read all eight.
+
+**From here on.** Every remaining session starts from the root of the assistant's workspace, checked in the same command that starts it. Packet files and compile folders carry no arm letter in their names. The rule on commit subjects (no case, no label, no rule of a draft) is kept in this repository too.

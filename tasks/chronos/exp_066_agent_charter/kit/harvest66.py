@@ -6,6 +6,8 @@ hand-back that delivers the final message is made by the harness for every sessi
 else voids the session. A call id written on two lines of the transcript counts once.
 
 Run:  python3.14 -I harvest66.py <transcript.jsonl> --out <file> [--packet <path>] [--prompt-has <file> ...]
+                                  [--model <id>]
+The model ids the transcript's answers carry are printed; with --model, any other id voids the session.
 Exit: 0 clean, 1 void (the message is still written, marked by the exit code), 2 a file cannot be read or no
       hand-back was found.
 """
@@ -42,9 +44,11 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--packet")
     ap.add_argument("--prompt-has", action="append", default=[])
+    ap.add_argument("--model")
     a = ap.parse_args()
 
     seen, calls, first_user, message, unparsed = set(), [], None, None, 0
+    models, cwds = set(), set()
     try:
         for row in rows(a.transcript):
             if row.get("_unparsed"):
@@ -52,6 +56,10 @@ def main() -> int:
                 continue
             msg = row.get("message") or {}
             content = msg.get("content")
+            if row.get("type") == "assistant" and msg.get("model"):
+                models.add(msg["model"])
+            if row.get("cwd"):
+                cwds.add(row["cwd"])
             if first_user is None and row.get("type") == "user":
                 first_user = text_of(content)
             if isinstance(content, list):
@@ -87,12 +95,16 @@ def main() -> int:
         if want not in (first_user or ""):
             problems.append(f"prompt does not contain {pf}")
 
+    if a.model and models != {a.model}:
+        problems.append(f"model {sorted(models)} is not {a.model}")
+
     with open(a.out, "w", encoding="utf-8") as fh:
         fh.write(message if message.endswith("\n") else message + "\n")
     digest = hashlib.sha256(open(a.out, "rb").read()).hexdigest()
     verdict = "void" if problems else "clean"
     print(f"{verdict:5} packet-reads {reads} other-calls {len(calls) - 1 - reads} words {len(message.split())} "
-          f"sha256 {digest[:16]} -> {a.out}" + ("  | " + "; ".join(problems) if problems else ""))
+          f"sha256 {digest[:16]} model {','.join(sorted(models)) or '?'} cwd {','.join(sorted(cwds)) or '?'} "
+          f"-> {a.out}" + ("  | " + "; ".join(problems) if problems else ""))
     return 1 if problems else 0
 
 
