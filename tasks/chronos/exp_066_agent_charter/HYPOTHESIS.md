@@ -264,3 +264,17 @@ Fractions are rounded down. A smaller test keeps both classes equal inside every
 
 **Correction to the probe table.** Its last row first said two calls. The transcript writes that one call on two lines; `kit/toolcalls66.py` now counts a call id once, and the row says one. The script's exit codes were checked on both transcripts and on a missing file: 0, 1 and 2.
 
+## Signed (2026-12-04)
+
+Andrei, 2026-12-04, after the registration was pushed at `4a0242f`: "exp_066: go, signed as registered at 4a0242f". The bars stand as written above. The run starts with the case writer.
+
+## Deviation, recorded before any session of the run (2026-12-04)
+
+**Some sessions make one tool call: they read their own packet.** The registration says every cloud session uses no tools. An auditor, a compiler, a labeller and the case writer must each be given a document word for word (a draft, the schema, the cases). The assistant that dispatches them can only do that exactly by writing the document to a file; retyping it into a prompt could change it. So:
+
+- **Drafters use no tools at all,** as registered. Their brief and prompt are short and are given directly; code checks that the session's prompt contains the registered text, character for character.
+- **Every other cloud session may read one file, its own packet,** at a path named in its prompt. The packet holds what the table "Who sees what" lists for that role and nothing else. Packet names are random ids.
+- **The check by code is tightened to match** (`kit/harvest66.py`): one hand-back; reads of the packet's exact path and of no other path; any other call voids the session. The session's final message is taken from the transcript by the same script, not retyped.
+
+Nothing else changes. This was decided by the assistant on a mechanical ground and is Andrei's to overrule; no session of the run had started when it was written.
+
