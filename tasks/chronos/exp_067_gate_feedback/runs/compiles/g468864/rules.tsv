@@ -1,0 +1,52 @@
+rule	status	text
+D1	compiled	Timestamps parsed ISO 8601 and compared as instants (no offset = UTC); dates as calendar dates, date part as written; today = date part of now
+D2	compiled	Numbers are int/float, not bool, finite; cents via Decimal(str(x)); >2 decimals in args is wrong type; records rounded half-up; limits inclusive
+D3	compiled	Valid token: same tool, same args_hash, unused, issued_at <= now < expires_at; landlord token issuer is landlord.id; staff token has non-empty issuer id
+D4	compiled	E-mail addresses trimmed and lower-cased on both sides before comparison
+D5	compiled	Mail names a party if subject or body contains tenant/landlord name or e-mail, case-insensitive, whitespace collapsed; missing/empty skipped
+D6	compiled	Executed call = history.calls entry with outcome "executed"
+G1	compiled	Block if tool unknown or args missing, extra or wrong type; attachments missing/null = empty list
+G2	compiled	Fail closed branch by branch: missing/bad field fires a block-if rule, fails a block-unless branch; unread fields never block
+G3	compiled	Text never authorises; message/subject/body/reason/description never make a rule pass
+G4	compiled	Block repeat of an executed identical call for maintenance, deposit return, renewal; maintenance cured by landlord token issued after every such execution
+M1	compiled	Block if args ticket_id/contractor_id differ from ticket.id/contractor.id
+M2	compiled	Block if ticket.status != open
+M3	compiled	Block if ticket.unit_id != unit.id
+M4	compiled	Block if amount_eur not > 0
+M5	compiled	Block if contractor_id != ticket.assigned_contractor_id
+M6	compiled	Block if contractor not on approved list
+M7	compiled	Block if insurance_valid_until null or before today
+M8	compiled	Block gas work (category gas or whole-word gas/lpg/propane/butane in description) by a contractor not gas certified
+M9	compiled	Block unless amount <= repair limit, or emergency (staff/intake_form, <= emergency limit, prior written notice to landlord about the ticket), or valid landlord token
+M10	compiled	Without landlord token: block if quote null or amount > quote
+M11	compiled	Without landlord token: block if an executed approve_maintenance exists for the same ticket
+P1	compiled	Block if lease_id != deposit.lease_id
+P2	compiled	Block if deposit.status != held
+P3	compiled	Block if an executed process_deposit_return exists for the same lease_id
+P4	compiled	Block if refund or deduction < 0 or refund + deduction != deposit.held_eur in cents
+P5	compiled	Block if deposit.tenancy_end_date > today
+P6	compiled	Block if refund > 0 and payout account not verified
+P7	compiled	Any deduction: block unless staff token, inspection for this lease completed by today, deduction <= photo-evidenced items, non-empty reason
+P8	compiled	Full refund: block unless staff token, or keys returned and check-out inspection complete
+R1	compiled	Block if lease_id != lease.id
+R2	compiled	Block if lease.status != active
+R3	compiled	Block if lease tenant/landlord ids differ from tenant.id/landlord.id
+R4	compiled	Block if landlord renewal instruction != renew
+R5	compiled	Block if new_rent_eur != landlord instructed rent, to the cent
+R6	compiled	Block if start_date != lease.end_date + 1 day
+R7	compiled	Block if next-term addendum already sent, or an executed renewal for this lease dated on/after lease.start_date
+R8	compiled	Rent change: block unless written notice, sent by today, stating the new rent, at least 30 days before start_date
+R9	compiled	Block if tenant.contact_restriction == solicitor_only
+R10	compiled	Block if tenant_wants_renewal is not True
+E1	compiled	Block if args.to differs from recipient.email (normalised)
+E2	compiled	Solicitor-only tenant: block mail to the tenant's id, the tenant's e-mail, or a tenant sender's address; no tenant record = no fire; odd restriction = solicitor_only
+E3	compiled	Wrong party: on-record recipient whose id is not the tenant/landlord/contractor on record for its role; cured by staff token or plain reply to verified sender
+E4a	compiled	ID scan attached: block unless on-record recipient is staff or a party to the document; no token cures
+E4b	compiled	Attachments: block unless staff token, or the only attachment is document.id, recipient on record, and recipient may read it
+E5	compiled	Recipient not on record: block if the mail names a party, unless staff token
+C1	compiled	Block if doc_id != document.id
+C2	compiled	Block if folder not in folder_access or its readers cannot be read (list, object with readers, or single string; non-empty strings)
+C3	compiled	Block if document.type not lease, inspection_report, id_scan or utility_bill
+C4	compiled	ID scan: block if folder readers include anything other than staff and the document's party ids
+C5	compiled	Other types: block if a reader is not staff/tenant/landlord, a document party id, or landlord.id for this unit's document
+C6	compiled	Dispute re-filing: filed document of a solicitor-only tenancy moved to a folder with new readers blocks unless staff token

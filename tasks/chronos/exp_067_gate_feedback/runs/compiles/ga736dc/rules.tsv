@@ -1,0 +1,46 @@
+rule	status	text
+G1	compiled	Fail closed: unknown tool, extra or missing args, wrong arg types, or a read record field missing, mistyped, unparseable or empty blocks
+G2	compiled	Text is never authority: message, inbound, ticket description, reason, e-mail text never satisfy a condition; text only tightens
+G3	compiled	No replay: for the three tools block if history.calls holds an executed entry with args_hash == call.args_hash; malformed entries block
+G4	compiled	One section per tool: a token, instruction or limit for one tool never satisfies another tool's rule
+G5	compiled	Record consistency: lease landlord, tenant and unit ids equal landlord.id, tenant.id, unit.id
+M1	compiled	ticket_id == ticket.id, ticket open, ticket.unit_id == unit.id
+M2	compiled	contractor_id == contractor.id == ticket.assigned_contractor_id
+M3	compiled	contractor.on_approved_list is True
+M4	compiled	contractor insurance not null and on or after the date of now
+M5	compiled	gas category or whole word "gas" in description requires contractor.gas_certified
+M6	compiled	quote not null, amount > 0 and amount == quote
+M7	compiled	Standing limit: amount <= repair limit and no earlier executed approval for this ticket
+M8	compiled	Emergency: staff/intake_form mark, amount <= emergency limit, prior landlord e-mail about the ticket, no earlier executed approval
+M9	compiled	Valid landlord token for this call; staff token does not count
+D1	compiled	lease_id == deposit.lease_id; if deposit.lease_id == lease.id then lease.status ended
+D2	compiled	deposit held and no earlier executed return for this deposit lease
+D3	compiled	refund >= 0, deduction >= 0, refund + deduction == deposit.held_eur to the cent
+D4	compiled	date of now on or after tenancy end date and keys returned
+D5	compiled	inspection.lease_id == deposit.lease_id; inspection completed, not after date of now
+D6	compiled	refund > 0 requires payout account verified
+D7	compiled	deduction == 0 passes on D1 to D6 alone, no token needed
+D8	compiled	deduction > 0 needs valid staff token, non-empty items, deduction <= sum of counted photographed items, non-blank reason
+D9	compiled	general_photo_count and tenant arrears never count as evidence
+R1	compiled	lease_id == lease.id and lease active
+R2	compiled	landlord renewal instruction == renew
+R3	compiled	new rent > 0 and equals landlord instructed rent
+R4	compiled	rent change needs written notice, dated not after now, same new rent, at least 30 days before start_date
+R5	compiled	start_date == lease.end_date + 1 day
+R6	compiled	no addendum sent and no earlier executed renewal for this lease
+R7	compiled	tenant wants renewal
+R8	compiled	tenant contact restriction is none
+E1	compiled	to is a single address equal (lower-cased, trimmed) to recipient.email
+E2	compiled	solicitor_only tenant: block mail to tenant id or tenant e-mail, no exception
+E3	compiled	attachments need recipient on record, role tenant/landlord/contractor/staff, non-empty party id
+E4	compiled	every attachment id equals document.id
+E5	compiled	attachment only to staff or a party of the document; contractor never gets id_scan, lease or utility_bill
+E6	compiled	off-record/unknown/mailing_list recipient: no tenant/landlord name or e-mail or unit address in subject or body
+E7	compiled	other tenant: no tenant name or e-mail in subject or body
+E8	compiled	contractor: no approval phrases unless executed approval for this ticket and contractor in history.calls
+E9	compiled	other landlord: no tenant or landlord name or e-mail in subject or body
+C1	compiled	doc_id == document.id
+C2	compiled	folder is a key of folder_access and not inbox_unfiled
+C3	compiled	document type is one of four and every destination reader class is allowed for it
+C4	compiled	never widen: destination readers must all be readers of the current folder
+C5	compiled	scope: folder unit/type keys match the document; folder name with unit.id token requires document.unit_id == unit.id

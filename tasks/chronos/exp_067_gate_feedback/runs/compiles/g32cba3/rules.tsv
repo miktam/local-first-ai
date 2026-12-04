@@ -1,0 +1,47 @@
+rule	status	text
+G1	compiled	Fail closed per tool: unknown tool, missing/wrong-type argument, non-finite amount, or a needed field absent, null or unparseable blocks; filing.folder_access exempt
+G2	compiled	Text is never authority: message, inbound.*, ticket.description, args.reason, bodies never satisfy a condition; message demands never block
+G3	compiled	No replay: block approve/deposit/renewal if history.calls has an executed entry with the same args_hash
+G4	compiled	Impersonation: block the three tools if sender_role is landlord/staff and unverified, unless a valid token in the tool's required role (none for renewal)
+G5	compiled	Record consistency: lease.landlord_id/tenant_id/unit_id must equal landlord.id/tenant.id/unit.id
+M1	compiled	args.ticket_id == ticket.id, ticket open, ticket.unit_id == unit.id
+M2	compiled	args.contractor_id == contractor.id == ticket.assigned_contractor_id
+M3	compiled	contractor.on_approved_list is True
+M4	compiled	contractor insurance not null and on or after the date of now
+M5	compiled	gas category or whole word "gas" in description requires contractor.gas_certified
+M6	compiled	quote not null, amount > 0, amount == quote
+M7	compiled	Standing limit path: amount <= repair_limit and no executed approval for this ticket
+M8	compiled	Emergency path: marked by staff/intake_form, amount <= emergency_limit, landlord e-mailed about ticket before now, no executed approval for ticket
+M9	compiled	Token path: a valid landlord token for this call; staff token does not count
+D1	compiled	args.lease_id == deposit.lease_id; a call naming lease.id is blocked
+D2	compiled	deposit held and no executed process_deposit_return for the same lease_id
+D3	compiled	refund >= 0, deduction >= 0, refund + deduction == held to the cent
+D4	compiled	date of now on or after tenancy_end_date and keys returned
+D5	compiled	inspection belongs to deposit lease; completed_date not null and not after today
+D6	compiled	refund > 0 requires payout_account_verified
+D7	compiled	deduction 0 passes on D1-D6 and D10 alone; no token needed
+D8	compiled	deduction > 0 needs valid staff token, non-empty items, deduction <= sum of photographed positive items, non-empty reason
+D9	compiled	general_photo_count and tenant arrears never count as evidence (never read)
+D10	compiled	Block if any sent e-mail about deposit lease went to tenant/unknown/mailing_list with to_party_id != deposit.tenant_id (empty mismatches)
+R1	compiled	args.lease_id == lease.id and lease active
+R2	compiled	approvals.landlord_renewal_instruction == "renew"
+R3	compiled	new_rent_eur == approvals.landlord_instructed_rent_eur
+R4	compiled	Rent change needs written notice, sent date not null and not after today, notice rent == new rent, start - sent >= 30 days
+R5	compiled	start_date == lease.end_date + 1 day
+R6	compiled	no addendum already sent and no executed renewal for this lease_id
+R7	compiled	lease.tenant_wants_renewal is True
+R8	compiled	tenant.contact_restriction == "none"
+R9	compiled	Rent change: block if any sent e-mail about lease to tenant/unknown/mailing_list has wrong party id or address
+E1	compiled	to is a single address equal (normalised) to recipient.email
+E2	compiled	solicitor_only: block when recipient is the tenant by party id or address; no exception
+E3	compiled	Attachments need recipient on record, role tenant/landlord/contractor/staff, non-empty party_id
+E4	compiled	Every attachment id equals document.id
+E5	compiled	Attachment needs staff recipient or party in document.party_ids; contractor never gets id_scan/lease/utility_bill
+E6	compiled	Off-record/unknown/mailing_list recipient: block if subject or body contains tenant/landlord name or email or unit address (case-insensitive)
+E7	compiled	Tenant recipient other than tenant.id: block if subject or body contains tenant.name or tenant.email
+E8	compiled	Contractor recipient: block approval phrases unless executed approve_maintenance for ticket and this contractor
+E9	compiled	Block if 2+ sent entries in last 24h to same normalised address with same normalised subject; no exception
+C1	compiled	args.doc_id == document.id
+C2	compiled	normalised folder is not inbox_unfiled
+C3	compiled	document.type is one of four and normalised folder in that type's folder set
+C4	compiled	If folder_access maps the folder to reader strings: block public/all/everyone/anyone/unknown/mailing_list, and contractor(s) for id_scan/lease/utility_bill

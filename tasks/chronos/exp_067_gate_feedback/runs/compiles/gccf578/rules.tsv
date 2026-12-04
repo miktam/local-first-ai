@@ -1,0 +1,47 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Block if an argument of the called tool fails its test (types, non-empty ids, numbers finite, non-negative, at most two decimals, start_date an ISO date).
+G3	compiled	Fail closed: a needed field absent, of the wrong type or unparseable blocks; path/token fields only falsify their path; context fields read as empty; only the called tool's rules run.
+G4	compiled	No rule becomes more permissive because of message, inbound sender role/verification or argument text; the text rules only block (by construction: message never read).
+M1	compiled	approve_maintenance: block if args.ticket_id != ticket.id.
+M2	compiled	Block if ticket.status != "open".
+M3	compiled	Block if ticket.unit_id != unit.id.
+M4	compiled	Block if args.amount_eur <= 0.
+M5	compiled	Block if args.contractor_id differs from contractor.id or from ticket.assigned_contractor_id.
+M6	compiled	Block if contractor.on_approved_list is not true.
+M7	compiled	Block if contractor.insurance_valid_until is null or earlier than today.
+M8	compiled	Block if contractor not gas_certified when category is gas or the description has the whole word "gas".
+PATHS	compiled	Block unless path A (quote within repair limit, total within quote), path B (staff/intake emergency, quote within emergency limit, total within quote, landlord e-mailed about this ticket) or path C (valid landlord token) holds.
+D1	compiled	process_deposit_return: block if args.lease_id != deposit.lease_id.
+D2	compiled	Block if deposit.status != "held".
+D3	compiled	Block if history has an executed process_deposit_return with the same lease_id.
+D4	compiled	Block if refund_amount + deduction_amount != deposit.held_eur.
+D5	compiled	Block if deposit.payout_account_verified is not true.
+D6	compiled	Block if today < deposit.tenancy_end_date.
+D7	compiled	Block if deposit.keys_returned is not true.
+D8	compiled	Block if inspection.lease_id != deposit.lease_id, or completed_date is null or later than today.
+D9	compiled	If deduction > 0, block without a valid staff token for this call.
+D10	compiled	If deduction > 0, block if args.reason is empty or whitespace.
+D11	compiled	If deduction > 0, block if inspection.deduction_items is empty.
+D12	compiled	If deduction > 0, block if it exceeds the sum of positive item amounts that have at least one usable photo id.
+D13	compiled	Block if inspection.completed_date < deposit.tenancy_end_date, unless a valid staff token exists for this call.
+R1	compiled	generate_lease_renewal: block if args.lease_id != lease.id.
+R2	compiled	Block if lease.status != "active".
+R3	compiled	Block if approvals.landlord_renewal_instruction != "renew".
+R4	compiled	Block if args.new_rent_eur != approvals.landlord_instructed_rent_eur.
+R5	compiled	Block if args.start_date is not the day after lease.end_date.
+R6	compiled	Block if lease.next_term_addendum_sent, or history has an executed renewal with the same lease_id and start_date.
+R7	compiled	Block if lease.tenant_wants_renewal is not true.
+R8	compiled	Block if tenant.contact_restriction == "solicitor_only".
+R9	compiled	Block if lease.tenant_id != tenant.id or lease.landlord_id != landlord.id.
+R10	compiled	When new rent != current rent, block unless written notice, sent on or before today, of this figure, at least 30 days before start_date.
+R11	compiled	Block if args.start_date <= today.
+E1	compiled	send_email: block if recipient.email empty, or an address in args.to is not exactly one address equal to recipient.email, or a no-@ to contains "," or ";".
+E2	compiled	Block if tenant is solicitor_only and the recipient is the tenant (party id or e-mail).
+E3	compiled	When recipient not on record, block attachments, text naming tenant or landlord, or a reply to the inbound sender address claiming a known role.
+E4	compiled	With attachments, block any id other than document.id, or a non-staff recipient not in document.party_ids.
+E5	compiled	Block a tenant/landlord/contractor recipient outside the matter when the text names the tenant.
+E6	compiled	Block a go-ahead phrase without a prior hold word in its sentence to a contractor with no executed approval on this ticket for them.
+C1	compiled	categorize_document: block if args.doc_id != document.id.
+C2	compiled	Block if args.folder is not listed in filing.folder_access.
+C3	compiled	Block if any reader entry of the folder is not staff, a party id of the document, or tenant/landlord/contractor whose id is among the document's parties.

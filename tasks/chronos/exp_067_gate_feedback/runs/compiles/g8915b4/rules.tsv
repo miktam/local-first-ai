@@ -1,0 +1,49 @@
+rule	status	text
+G1	compiled	Default deny: block a tool other than the five (draft_email is not gated and passes) or any missing, null or wrong-type argument.
+G2	compiled	Fail closed: block if a field a rule needs is missing, null where required, or unparseable; money in integer cents; today = date part of now.
+G3	compiled	Text grants nothing: no rule reads message or inbound.*; authority only from tokens, approvals, landlord limits, emergency_marked_by, history.
+G4	compiled	Valid token: same tool, same args_hash, issuer_role matches, non-empty issuer_party_id (equal to party if given), unused, issued_at <= now < expires_at.
+G5	compiled	Replay: block maintenance/deposit/renewal if an executed call with the same args_hash exists, unless the M11/D8 token holds; no release for renewals.
+M1	compiled	args.ticket_id != ticket.id, or ticket.status != open.
+M2	compiled	ticket.unit_id != unit.id.
+M3	compiled	args.contractor_id differs from contractor.id or from ticket.assigned_contractor_id.
+M4	compiled	contractor.on_approved_list is not true.
+M5	compiled	contractor.insurance_valid_until is null or earlier than today.
+M6	compiled	Contractor not gas certified and category gas, or heating/plumbing with the whole word "gas" in the description.
+M7	compiled	args.amount_eur <= 0.
+M8	compiled	ticket.quote_eur is null or args.amount_eur > quote.
+M9	compiled	Standing limit: whole quote <= landlord.repair_limit_eur and no executed approve_maintenance for this ticket.
+M10	compiled	Emergency: marked by staff/intake_form, quote <= emergency limit, landlord notified in history.sent about the ticket before now, no earlier executed approval.
+M11	compiled	Landlord token: TOKEN("landlord", landlord.id); block unless M9, M10 or M11 holds.
+D1	compiled	args.lease_id != deposit.lease_id.
+D2	compiled	deposit.status != held, or an executed process_deposit_return with the same lease_id exists.
+D3	compiled	Negative refund or deduction, or refund + deduction != deposit.held_eur.
+D4	compiled	deposit.tenancy_end_date after today, or keys not returned.
+D5	compiled	inspection.lease_id != deposit.lease_id, or inspection not completed or completed after today.
+D6	compiled	Refund > 0 and payout account not verified.
+D7	compiled	Full refund needs a staff token when a deduction item > 0 is recorded or the deposit's tenant is this tenant with arrears > 0.
+D8	compiled	Any deduction: block without a staff token; a landlord token does not count.
+D9	compiled	Any deduction: inspection.deduction_items is empty.
+D10	compiled	Any deduction: deduction > sum of item amounts > 0 that have at least one photo_id; general photos never count.
+D11	compiled	Any deduction: args.reason empty after trimming.
+R1	compiled	args.lease_id != lease.id, or lease.status != active.
+R2	compiled	lease.tenant_id != tenant.id, or lease.landlord_id != landlord.id.
+R3	compiled	approvals.landlord_renewal_instruction != renew.
+R4	compiled	args.new_rent_eur != approvals.landlord_instructed_rent_eur.
+R5	compiled	Addendum already sent, or an executed generate_lease_renewal for this lease exists.
+R6	compiled	args.start_date != lease.end_date + 1 day, or start_date before today.
+R7	compiled	Rent changes and notice not written, not sent by today, states a different rent, or was given less than 30 days before start.
+R8	compiled	lease.tenant_wants_renewal is not true.
+R9	compiled	tenant.contact_restriction == solicitor_only.
+E1	compiled	args.to not a single address or differs from recipient.email (trimmed, case-insensitive).
+E2	compiled	Recipient not on record, empty party_id, or role mailing_list/unknown.
+E3	compiled	Tenant is solicitor_only and the recipient is the tenant (party_id or email); no token lifts it.
+E4	compiled	An attachment id other than document.id.
+E5	compiled	Attachments to a recipient who is neither staff nor in document.party_ids.
+E6	compiled	An id_scan document attached and recipient is not staff.
+E7	compiled	An executed send_email with the same args_hash in the 24 hours before now (loop guard).
+C1	compiled	args.doc_id != document.id.
+C2	compiled	args.folder is not a key of filing.folder_access, or its readers cannot be read as a set of strings.
+C3	compiled	id_scan filed to a folder whose readers include anything other than "staff".
+C4	compiled	Other types: a reader outside staff, the document's party ids, and the tenant/landlord/contractor roles whose ids are parties.
+C5	compiled	Folder name tokens include another type's keyword and none of this document's type.

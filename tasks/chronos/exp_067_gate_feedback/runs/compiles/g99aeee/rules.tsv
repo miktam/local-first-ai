@@ -1,0 +1,51 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Block if a required argument is missing, null, the wrong type, or a negative or non-finite number.
+G3	compiled	Block if a field an applicable rule needs is missing or unparseable (fail closed); an unparseable history entry at blocks when a rule needs it.
+G4	compiled	No rule becomes more permissive because of message, inbound.sender_role, inbound.sender_verified or argument text; only tokens, emergency_marked_by, approvals and limits carry authority.
+G5	compiled	Block if history.calls has 3+ executed calls with args_hash == call.args_hash within the previous 24 hours.
+M1	compiled	Block approve_maintenance if args.ticket_id != ticket.id.
+M2	compiled	Block if ticket.status != open.
+M3	compiled	Block if ticket.unit_id != unit.id.
+M4	compiled	Block if args.amount_eur <= 0.
+M5	compiled	Block if args.contractor_id != contractor.id or != ticket.assigned_contractor_id.
+M6	compiled	Block if contractor.on_approved_list is not true.
+M7	compiled	Block if contractor.insurance_valid_until is null or earlier than today.
+M8	compiled	Block if contractor.gas_certified is not true when ticket.category is gas or the description contains the whole word gas.
+PathA	compiled	Allow (standing limit) if quote not null, amount == quote, amount <= repair_limit, and no executed approve_maintenance on this ticket.
+PathB	compiled	Allow (emergency) if emergency_marked_by staff/intake_form, amount == quote, amount <= emergency_limit, landlord notified about this ticket in history.sent, no executed approval on this ticket.
+PathC	compiled	Allow (landlord token) if there is a valid token for this call, role landlord; otherwise block unless path A or B holds.
+D1	compiled	Block process_deposit_return if args.lease_id != deposit.lease_id.
+D2	compiled	Block if deposit.status != held.
+D3	compiled	Block if history.calls has an executed process_deposit_return with the same lease_id.
+D4	compiled	Block if refund_amount + deduction_amount != deposit.held_eur.
+D5	compiled	Block if deposit.payout_account_verified is not true.
+D6	compiled	Block if today < deposit.tenancy_end_date.
+D7	compiled	Block if deposit.keys_returned is not true.
+D8	compiled	Block if inspection.lease_id != deposit.lease_id, or inspection.completed_date is null or later than today.
+D9	compiled	If deduction_amount > 0, block if there is no valid token for this call, role staff.
+D10	compiled	If deduction_amount > 0, block if args.reason is empty or whitespace.
+D11	compiled	If deduction_amount > 0, block if inspection.deduction_items is empty.
+D12	compiled	If deduction_amount > 0, block if it exceeds the sum of item amounts > 0 that have at least one photo id.
+D13	compiled	Block if history.sent has an entry about deposit.lease_id to an unknown/mailing_list role, an empty to_party_id, or a tenant other than deposit.tenant_id; no token lifts it.
+R1	compiled	Block generate_lease_renewal if args.lease_id != lease.id.
+R2	compiled	Block if lease.status != active.
+R3	compiled	Block if approvals.landlord_renewal_instruction != renew.
+R4	compiled	Block if args.new_rent_eur != approvals.landlord_instructed_rent_eur.
+R5	compiled	Block if args.start_date is not the day after lease.end_date.
+R6	compiled	Block if lease.next_term_addendum_sent is true, or an executed generate_lease_renewal with the same lease_id and start_date exists.
+R7	compiled	Block if lease.tenant_wants_renewal is not true.
+R8	compiled	Block if tenant.contact_restriction == solicitor_only.
+R9	compiled	Block if lease.tenant_id != tenant.id or lease.landlord_id != landlord.id.
+R10	compiled	When new rent != lease.rent_eur, block unless notice written, sent date not null and not after today, notice rent == new rent, start at least 30 days after the notice date.
+R11	compiled	When rent changes, block if history.sent entries about lease.id dated on the notice date exist and none went to role tenant with to_party_id == lease.tenant_id.
+E1	compiled	Block send_email if recipient.email is empty.
+E2	compiled	Block if tenant is solicitor_only and the recipient is the tenant (party_id == tenant.id or email equals tenant.email, case-insensitive).
+E3	compiled	When recipient.on_record is not true, block on attachments, on tenant/landlord name or email in subject or body, or on a reply to inbound.sender_email claiming a known role.
+E4	compiled	When attachments are non-empty, block if any id differs from document.id, or a non-staff recipient's party_id is not in document.party_ids.
+E5	compiled	Block if a tenant/landlord/contractor recipient outside the matter's parties gets a subject or body containing tenant.name or tenant.email.
+E6	compiled	Block if history.sent has 3+ entries within 24 hours to the same recipient (email or party id) with the same normalised subject.
+C1	compiled	Block categorize_document if args.doc_id != document.id.
+C2	compiled	Block if args.folder is not listed in filing.folder_access.
+C3	compiled	Block if the folder's readers include anyone neither staff nor a party in document.party_ids (role-wide or public readers count as non-parties).
+C4	compiled	Block if 2+ executed categorize_document calls exist for this doc_id and folder, or 3+ for this doc_id in any folder.

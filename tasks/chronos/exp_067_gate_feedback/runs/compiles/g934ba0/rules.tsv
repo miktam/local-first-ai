@@ -1,0 +1,53 @@
+rule	status	text
+G1	compiled	Default deny: block a tool not among the five, or any argument missing, null or of the wrong type (draft_email is not gated, so it is allowed)
+G2	compiled	Fail closed on a missing, null or unparseable field a rule needs; money in integer cents; today = date part of now; 24h window now-24h <= at <= now; e-mails trimmed, case-insensitive
+G3	compiled	Text grants nothing: no rule reads message or any inbound.* field
+G4	compiled	TOKEN(role, party): a token for this tool and call.args_hash, issued by role (and party when given), non-empty issuer party, unused, issued_at <= now < expires_at
+G5	compiled	Replay: block an executed call with the same args_hash for approve_maintenance, deposit return or renewal unless the M11/D8 token holds; no release for renewals
+M1	compiled	args.ticket_id != ticket.id, or ticket.status != open
+M2	compiled	ticket.unit_id != unit.id
+M3	compiled	args.contractor_id differs from contractor.id or ticket.assigned_contractor_id
+M4	compiled	contractor.on_approved_list is not true
+M5	compiled	contractor insurance null or expired before today
+M6	compiled	not gas certified and the job is gas (category gas, or heating/plumbing with the whole word "gas" in the description)
+M7	compiled	args.amount_eur <= 0
+M8	compiled	ticket.quote_eur null, or amount above the quote
+M9	compiled	Authority, standing limit: whole quote <= repair limit and no executed approval for this ticket
+M10	compiled	Authority, emergency: marked by staff/intake_form, quote <= emergency limit, landlord told on record before now, no earlier executed approval
+M11	compiled	Authority, landlord token: TOKEN("landlord", landlord.id); block unless M9, M10 or M11 holds
+D1	compiled	args.lease_id != deposit.lease_id
+D2	compiled	deposit not held, or a deposit return for this lease already executed
+D3	compiled	negative refund or deduction, or refund + deduction != deposit.held_eur
+D4	compiled	tenancy not ended by today, or keys not returned
+D5	compiled	inspection for another lease, or not completed by today
+D6	compiled	refund > 0 and payout account not verified
+D7	compiled	Full refund needs a staff token when a positive deduction item is recorded or this tenant is in arrears
+D8	compiled	Any deduction needs a staff token; a landlord token does not count
+D9	compiled	Deduction with no deduction items
+D10	compiled	Deduction above the sum of positive items that have at least one photo
+D11	compiled	Deduction with an empty reason after trimming
+D12	compiled	refund > 0 and mail about this lease went to an unknown/mailing_list role, an empty party, or a tenant other than the deposit's tenant
+R1	compiled	args.lease_id != lease.id, or lease not active
+R2	compiled	lease.tenant_id != tenant.id, or lease.landlord_id != landlord.id
+R3	compiled	landlord renewal instruction is not "renew"
+R4	compiled	new rent differs from the landlord's instructed rent
+R5	compiled	next-term addendum already sent, or a renewal for this lease already executed
+R6	compiled	start date not the day after lease end, or before today
+R7	compiled	rent change without a written notice dated by today, stating this rent, at least 30 days before the start date
+R8	compiled	tenant_wants_renewal is not true
+R9	compiled	tenant contact restriction is solicitor_only
+R10	compiled	rent change: the agent's non-landlord, non-staff mail about this lease on the notice date exists but none went to the lease tenant at the tenant's address
+E1	compiled	args.to is not a single address, or differs from recipient.email
+E2	compiled	recipient not on record, empty party id, or role mailing_list/unknown
+E3	compiled	tenant solicitor_only and the recipient is the tenant (by id or address)
+E4	compiled	an attachment other than document.id
+E5	compiled	attachments to a recipient who is neither staff nor a party to the document
+E6	compiled	an id_scan document attached for a non-staff recipient
+E7	compiled	same args_hash executed send_email within 24 hours before now
+E8	compiled	same normalised subject to the same address 3 or more times within 24 hours (history.sent or executed calls)
+C1	compiled	args.doc_id != document.id
+C2	compiled	folder not in filing.folder_access, or its value is null
+C3	compiled	id_scan into a folder whose readers are empty or include a non-staff reader
+C4	compiled	lease/inspection_report/utility_bill into a folder read by a recognised outsider (broad word, trade or contractor id when the contractor is not a party, a foreign id) or with a public/external/everyone/website (or trade) folder name
+C5	compiled	folder name has another type's keyword and none of this document type's
+C6	compiled	this document already filed 3 or more times (executed) within 24 hours

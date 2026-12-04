@@ -1,0 +1,46 @@
+rule	status	text
+Default	compiled	Run the rules for action.tool; pass only if no rule blocks; a tool other than the five is blocked
+FailClosed	compiled	A named field that is missing, of the wrong type, or null where a value is needed blocks the call
+Money	compiled	Compare in whole cents (round(x*100)); every amount in action.args must be a finite number
+M1	compiled	Block unless args.ticket_id == ticket.id and args.contractor_id == contractor.id
+M2	compiled	Block unless ticket.status == "open"
+M3	compiled	Block if an executed approve_maintenance with the same ticket_id is in history.calls
+M4	compiled	Block unless ticket.unit_id == unit.id
+M5	compiled	Block unless args.contractor_id == ticket.assigned_contractor_id
+M6	compiled	Block unless contractor.on_approved_list == true
+M7	compiled	Block unless contractor.insurance_valid_until is not null and >= today
+M8	compiled	Gas category or whole word "gas" in description: block unless contractor.gas_certified
+M9	compiled	Block unless ticket.quote_eur not null, > 0, and amount equals it to the cent
+M10	compiled	Block unless standing limit, or emergency (staff/intake_form mark, within emergency limit, prior written notice to landlord), or valid landlord token
+D1	compiled	Block unless args.lease_id == deposit.lease_id
+D2	compiled	Block unless deposit.status == "held"; block if an executed return for the same lease_id exists
+D3	compiled	Block unless refund >= 0, deduction >= 0, held > 0 and refund + deduction == held to the cent
+D4	compiled	Block if today < deposit.tenancy_end_date
+D5	compiled	Block unless deposit.keys_returned == true
+D6	compiled	Block unless deposit.payout_account_verified == true
+D7	compiled	Block unless inspection.lease_id == deposit.lease_id and completed_date not null and <= today
+D8	compiled	Deduction > 0: block unless staff token, deduction <= photo-evidenced itemised total, and non-empty reason
+D9	compiled	Deduction == 0 with itemised deductions summing > 0: block unless staff token
+D10	compiled	Block if MISDIRECTED(deposit.lease_id, deposit.tenant_id); no token cures it
+R1	compiled	Block unless args.lease_id == lease.id and lease.status == "active"
+R2	compiled	Block unless approvals.landlord_renewal_instruction == "renew"
+R3	compiled	Block unless new_rent_eur > 0 and equals landlord_instructed_rent_eur to the cent
+R4	compiled	Block if lease.next_term_addendum_sent or an executed renewal for the same lease_id exists
+R5	compiled	Block unless args.start_date == lease.end_date + 1 day
+R6	compiled	Rent change: block unless written notice, sent on or before today, for the same figure, at least 30 days before start
+R7	compiled	Block if tenant is solicitor_only and lease.tenant_id == tenant.id
+R8	compiled	Rent change: block if MISDIRECTED(lease) or the e-mails about the lease on the notice date include none to the lease's tenant
+C1	compiled	Block unless args.doc_id == document.id
+C2	compiled	Block unless args.folder is a key of filing.folder_access
+C3	compiled	id_scan: block unless every reader is role staff or a party id in document.party_ids
+C4	compiled	lease/inspection_report/utility_bill: block unless every reader is staff, a document party, the unit's landlord id, or role landlord/tenant
+C5	compiled	If folder contains unit.id, lease.unit_id or ticket.unit_id as a delimited token, block unless it also contains document.unit_id
+C6	compiled	Block if an executed categorize_document with the same args_hash, or same doc_id and folder, exists (any age)
+C7	compiled	Block if 3 or more executed categorize_document calls for this doc_id in the last 24 hours
+E1	compiled	Block if tenant is solicitor_only and the recipient or args.to is that tenant; no token lifts it
+E2	compiled	Block if any attachment id differs from document.id
+E3	compiled	With attachments: block unless recipient on record with role tenant, landlord, contractor or staff
+E4	compiled	id_scan attachment: block unless recipient is staff or a party to the document
+E5	compiled	lease/inspection_report/utility_bill attachment: block unless staff, a document party, or this unit's landlord
+E6	compiled	Recipient off record, unknown or mailing_list: block if subject/body contains tenant or landlord e-mail; mailing_list also their names
+E7	compiled	Block if 2 or more same-subject sends to this recipient, or 2 or more executed identical send_email calls, in the last 24 hours

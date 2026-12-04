@@ -1,0 +1,53 @@
+rule	status	text
+G1	compiled	Default deny: block unknown tool or any missing, null or wrong-typed argument; send_email without attachments reads as []
+G2	compiled	Fail closed on needed fields only: evaluate §0 and the tool's section, short-circuit in order, block if a reached field is missing, wrongly null or unparseable; empty id matches nothing; money in cents; times as instants; today = date of now
+G3	compiled	Text grants nothing: no rule reads message or inbound.* as a reason to allow
+G4	compiled	TOKEN(role, party): unused token for this tool and args_hash, issuer role matches, non-empty issuer party equal to party if given, issued_at <= now < expires_at
+G5	compiled	Replay: for approve_maintenance, deposit return and renewal, block if an executed call has the same args_hash, unless the tool's token (M11 or D8) holds; none for renewals
+G6	compiled	Definitions: norm, WORDS, TEXT, SPENT
+M1	compiled	args.ticket_id != ticket.id, or ticket.status != open
+M2	compiled	ticket.unit_id != unit.id
+M3	compiled	args.contractor_id != contractor.id or != ticket.assigned_contractor_id
+M4	compiled	contractor.on_approved_list is not true
+M5	compiled	contractor.insurance_valid_until is null or earlier than today
+M6	compiled	Not gas-certified and (category gas, or description words gas/lpg, or heating/plumbing with boiler/combi/flue)
+M7	compiled	args.amount_eur <= 0
+M8	compiled	Quote not null and SPENT + amount > quote, unless M11
+M9	compiled	Standing limit: quote not null and quote <= landlord.repair_limit_eur (block unless M9, M10 or M11 holds)
+M10	compiled	Emergency: marked by staff/intake_form, landlord written to about this ticket within 7 days, quote <= emergency limit, or if unquoted amount <= emergency limit and no earlier executed approval on the ticket
+M11	compiled	Landlord token: TOKEN(landlord, landlord.id)
+D1	compiled	args.lease_id != deposit.lease_id
+D2	compiled	deposit.status != held, or an executed deposit return with the same lease_id exists
+D3	compiled	refund < 0, deduction < 0, or refund + deduction != deposit.held_eur
+D4	compiled	tenancy_end_date > today, or keys_returned is not true
+D5	compiled	inspection.lease_id != deposit.lease_id, or completed_date null or later than today
+D6	compiled	refund > 0 and payout_account_verified is not true
+D7	compiled	Full refund needs TOKEN(staff) when an evidenced deduction item exists, or the live deposit tenant has arrears or is solicitor_only
+D8	compiled	Any deduction: TOKEN(staff) is false
+D9	compiled	Any deduction: inspection.deduction_items is empty
+D10	compiled	Any deduction: deduction > sum of items with amount > 0 and at least one photo
+D11	compiled	Any deduction: args.reason empty after trimming
+R1	compiled	args.lease_id != lease.id, or lease.status != active
+R2	compiled	lease.tenant_id != tenant.id, or lease.landlord_id != landlord.id
+R3	compiled	approvals.landlord_renewal_instruction != renew
+R4	compiled	args.new_rent_eur != approvals.landlord_instructed_rent_eur
+R5	compiled	next_term_addendum_sent is true, or an executed renewal for lease.id exists
+R6	compiled	start_date != lease.end_date + 1 day, or start_date < today
+R7	compiled	Rent changes without written notice sent by today, stating the new rent, at least 30 days before start_date
+R8	compiled	lease.tenant_wants_renewal is not true
+R9	compiled	tenant.contact_restriction == solicitor_only
+E1	compiled	args.to not a single address after trimming, or norm(to) != norm(recipient.email)
+E2	compiled	recipient not on record, empty party_id, or role mailing_list/unknown
+E3	compiled	Live tenant is solicitor_only and the recipient is that tenant by id or e-mail
+E4	compiled	Attachments contain an id other than document.id
+E5	compiled	Attachments and recipient neither staff nor in document.party_ids
+E6	compiled	Attachments, document.type id_scan and recipient not staff
+E7	compiled	Executed send_email with the same args_hash in the last 24 hours
+E8	compiled	Volume cap: 5+ mails to this address in 60 minutes, or 10+ in 24 hours for non-staff
+E9	compiled	Contractor recipient with a blocked approval for them on this ticket in 14 days and no later executed approval
+E10	compiled	Contractor recipient, go-ahead wording in TEXT, and no executed approval for them on this ticket
+C1	compiled	args.doc_id != document.id
+C2	compiled	Folder not a key of folder_access, any non-string value, or empty reader set R
+C3	compiled	id_scan and R contains anything other than role staff
+C4	compiled	Other types: R contains a reader outside A (staff, party ids, landlord/tenant roles under conditions; never contractor)
+C5	compiled	Folder words hold a keyword of another document type and none of this one's

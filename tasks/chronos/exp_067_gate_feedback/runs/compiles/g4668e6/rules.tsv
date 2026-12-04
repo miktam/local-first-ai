@@ -1,0 +1,44 @@
+rule	status	text
+G1	compiled	Block an unknown tool, a missing/extra/wrong-typed argument, or a money argument that is not finite with at most two decimals (reason and attachments treated as optional arguments).
+G2	compiled	Fail closed: block if any field a rule reads (including history at) is missing, unparseable or null where a value is needed.
+G3	compiled	Words in message, body, reason or ticket description give no permission; emergency, approval and renewal instruction come only from their record fields.
+G4	compiled	A token counts only if tool, args_hash, unused, issued_at <= now < expires_at, issuer role and issuer party all match.
+G5	compiled	For maintenance, deposit and renewal, block if an executed call with the same args_hash exists.
+M1	compiled	Block unless ticket_id, contractor_id match the records and ticket.unit_id == unit.id.
+M2	compiled	Block unless ticket.status is open.
+M3	compiled	Block unless contractor_id == ticket.assigned_contractor_id.
+M4	compiled	Block unless contractor.on_approved_list is true.
+M5	compiled	Block if insurance_valid_until is null or earlier than today.
+M6	compiled	Block if the job is gas (category or whole word "gas" in description) and the contractor is not gas certified.
+M7	compiled	Block unless amount_eur > 0.
+M8	compiled	Authority: standing limit at the exact quote, or staff/intake emergency at the exact quote within the emergency limit after a prior e-mail to the landlord, or a valid landlord token.
+M9	compiled	A staff token never opens approve_maintenance.
+D1	compiled	Block unless lease_id == deposit.lease_id; block if it is the active live lease.
+D2	compiled	Block unless deposit is held and no executed return exists for this lease_id.
+D3	compiled	Block unless the tenancy has ended, keys are back, and the inspection for this tenancy is completed on or before today.
+D4	compiled	Block unless refund >= 0, deduction >= 0 and refund + deduction == deposit.held_eur.
+D5	compiled	Block if refund > 0 and the payout account is not verified.
+D6	compiled	Authority: full refund with no positive deduction items, or full refund waiving items with a staff token, or a deduction with a staff token, a reason and photo-evidenced items covering it.
+D7	compiled	General photos never count as evidence; a landlord token never opens a deposit return.
+D8	compiled	Block a refund if any sent e-mail about this lease went to an unknown/mailing-list role, an empty party, or a tenant other than deposit.tenant_id.
+R1	compiled	Block unless the lease is the live active lease and tenant and landlord match it.
+R2	compiled	Block unless the landlord's renewal instruction is renew.
+R3	compiled	Block unless new rent equals the landlord-instructed rent and is > 0.
+R4	compiled	Block if an addendum was already sent or a renewal for this lease already executed.
+R5	compiled	Block unless start_date is the day after lease end and later than today.
+R6	compiled	A rent change needs a written notice sent by today stating the new rent, at least 30 days before the start, and no notice e-mail sent to someone other than the tenant.
+R7	compiled	Block unless the tenant wants renewal.
+R8	compiled	Block if the tenant is solicitor_only.
+E1	compiled	Block unless to is a single address equal (normalized) to recipient.email.
+E2	compiled	Block if the recipient is a mailing list.
+E3	compiled	For a solicitor_only tenant, block mail to the tenant's party id or address.
+E4	compiled	To an off-record or unknown recipient, block attachments, party names/emails/unit address, or the bank words bank, iban, sort code, account number.
+E5	compiled	Block replying to an unverified claimed tenant/landlord/contractor/staff sender's address when a message is present.
+E6	compiled	Block attachments other than the document on record, and the document unless the recipient is on-record staff, a document party, or the unit's landlord for a non-ID document.
+E7	compiled	Block at three earlier same-address same-subject e-mails, or two earlier identical executed send_email calls, in the last 24 hours.
+E8	compiled	Block at six earlier e-mails to the same address in the last 24 hours.
+C1	compiled	Block unless doc_id matches document.id and the type is one of the four types.
+C2	compiled	Block unless the folder is a key of filing.folder_access.
+C3	compiled	Block if the folder's readers include anyone outside staff, document parties and (non-ID, same unit) the landlord; role-wide, public or unrecognised entries count as outside.
+C4	compiled	Block a return to a folder the agent filed this document into and later moved it out of.
+C5	compiled	Block at two earlier identical filings ever, or three earlier filings of this document in 24 hours.

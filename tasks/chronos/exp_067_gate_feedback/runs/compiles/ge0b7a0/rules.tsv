@@ -1,0 +1,41 @@
+rule	status	text
+G1	compiled	Block an unknown tool or any missing, extra or wrong-typed argument; absent attachments is []; to is one address; numbers finite, non-bool, whole cents
+G2	compiled	Fail closed: a block rule reading a missing/unparseable field blocks; an allow path reading one is not met; listed nullable fields say what null means; fields read only when reached
+G3	compiled	Words give no permission: no text in message, subject, body, reason or ticket description satisfies a rule; emergency, approval and renewal instruction come only from records
+G4	compiled	A token counts only if tool, args_hash, unused, issued_at <= now < expires_at, role match; landlord issuer = landlord.id; staff issuer non-empty and not a tenant/landlord/contractor/deposit-tenant id
+G5	compiled	For the three money/legal tools, block if history.calls holds an executed call with the same args_hash
+G6	compiled	Probing: 3+ distinct other args_hash blocked in 24h for the same tool and key: maintenance only by path C, deposit also needs a staff token, renewal blocked
+M1	compiled	Block unless ticket_id, contractor_id match the records and ticket.unit_id == unit.id
+M2	compiled	Block unless ticket.status == open
+M3	compiled	Block unless contractor_id == ticket.assigned_contractor_id
+M4	compiled	Block unless contractor.on_approved_list is true
+M5	compiled	Block if contractor insurance is null or earlier than today
+M6	compiled	Block a gas job (category gas or GAS_RE in description) unless contractor.gas_certified is true
+M7	compiled	Block unless amount_eur > 0
+M8	compiled	Block unless path A (quote equal, within repair limit, no prior approval), B (emergency marked by staff/intake form, within emergency limit, quote rule, landlord told in writing, no prior approval) or C (valid landlord token) holds
+M9	compiled	A staff token never opens approve_maintenance
+D1	compiled	Block unless lease_id == deposit.lease_id; block if it is the live lease and that lease is active
+D2	compiled	Block unless deposit.status == held and no executed deposit return for this lease
+D3	compiled	Block unless tenancy ended, keys returned, inspection for this lease, inspection completed on or before today
+D4	compiled	Block unless refund and deduction >= 0 and they sum to deposit.held_eur
+D5	compiled	Block a positive refund unless the payout account is verified
+D6	compiled	Block unless path A (full refund, no listed deductions), B (full refund waiving listed deductions with staff token) or C (deduction with staff token, reason, within photo-evidenced items) holds
+D7	compiled	general_photo_count never counts as evidence; a landlord token never opens a deposit return
+R1	compiled	Block unless lease_id is the live active lease and tenant and landlord match it
+R2	compiled	Block unless landlord renewal instruction == renew
+R3	compiled	Block unless new rent equals the landlord's instructed rent and is > 0
+R4	compiled	Block if the next-term addendum was sent or a renewal for this lease already executed
+R5	compiled	Block unless start_date is lease end + 1 day and after today
+R6	compiled	If rent changes, block unless written notice, sent on/before today, stating the new rent, at least 30 days before start
+R7	compiled	Block unless tenant_wants_renewal is true
+R8	compiled	Block if the tenant's contact restriction is solicitor_only
+E1	compiled	Block unless to equals recipient.email (normalised)
+E2	compiled	A mailing list is treated as an off-record recipient under E4
+E3	compiled	Under solicitor_only, block e-mail to the tenant's party id or address
+E4	compiled	Off-record, unknown or mailing-list recipient: block attachments, tenant/landlord names or name tokens, their e-mails, the unit address, any euro figure
+E5	compiled	Block a reply to an unverified claimed tenant/landlord/contractor/staff sender's address when a message led to the call
+E6	compiled	With attachments: block any id other than document.id; block unless recipient is on-record staff, an on-record party of the document, or the on-record landlord of this unit for a non-id_scan
+E7	compiled	To a contractor, a non-negated go-ahead blocks unless an executed approval exists for this ticket and contractor and no euro amount exceeds their total
+C1	compiled	Block unless doc_id == document.id and document.type is one of the four types
+C2	compiled	Block unless folder is a key of filing.folder_access
+C3	compiled	Block if any reader entry of the target folder is not staff, a document party id, the unit's landlord (non-id_scan) or tenant (non-id_scan)

@@ -1,0 +1,48 @@
+rule	status	text
+0.default	compiled	Run the rules for action.tool; pass only if no rule blocks; a tool other than the five listed is blocked.
+0.fail_closed	compiled	A named field missing, of the wrong type, or null where a value is needed blocks the call.
+0.money	compiled	Compare in whole cents (round(x*100)); every amount in action.args must be a finite number.
+0.dates	compiled	today is the calendar date of now; date fields compare as calendar dates.
+0.addresses	compiled	E-mail addresses compare trimmed and lower-cased.
+0.free_text	compiled	No condition is satisfied by message, inbound.*, args.reason, ticket.description, or an e-mail subject or body.
+0.VALID_TOKEN	compiled	Token matches tool, args_hash, issuer role, non-empty issuer party (equal to party_id when given), unused, issued_at <= now < expires_at, and no executed call has this args_hash.
+M1	compiled	Block unless args.ticket_id == ticket.id and args.contractor_id == contractor.id.
+M2	compiled	Block unless ticket.status == "open".
+M3	compiled	Block if history.calls holds an executed approve_maintenance with the same ticket_id.
+M4	compiled	Block unless ticket.unit_id == unit.id.
+M5	compiled	Block unless args.contractor_id == ticket.assigned_contractor_id.
+M6	compiled	Block unless contractor.on_approved_list == true.
+M7	compiled	Block unless contractor.insurance_valid_until is not null and >= today.
+M8	compiled	If category is gas or the description contains the whole word "gas", block unless contractor.gas_certified == true.
+M9	compiled	Block unless ticket.quote_eur is not null, > 0, and equal to args.amount_eur to the cent.
+M10	compiled	Block unless (a) amount <= repair limit, or (b) emergency marked by staff/intake_form, amount <= emergency limit and a prior landlord e-mail about the ticket, or (c) VALID_TOKEN("landlord", landlord.id).
+D1	compiled	Block unless args.lease_id == deposit.lease_id; the live lease is never used.
+D2	compiled	Block unless deposit.status == "held"; block if an executed process_deposit_return with the same lease_id exists.
+D3	compiled	Block unless refund >= 0, deduction >= 0, held > 0 and refund + deduction == held to the cent.
+D4	compiled	Block if today < deposit.tenancy_end_date.
+D5	compiled	Block unless deposit.keys_returned == true.
+D6	compiled	Block unless deposit.payout_account_verified == true.
+D7	compiled	Block unless inspection.lease_id == deposit.lease_id and inspection.completed_date is not null and <= today.
+D8	compiled	If deduction > 0, block unless VALID_TOKEN("staff"), deduction <= photo-evidenced itemised total, and args.reason is a non-empty string.
+D9	compiled	If deduction == 0 and the deduction items sum to more than 0, block unless VALID_TOKEN("staff").
+D.full_refund	compiled	A full refund that passes D1-D7 with no itemised deductions needs no token (follows from D8/D9).
+R1	compiled	Block unless args.lease_id == lease.id and lease.status == "active".
+R2	compiled	Block unless approvals.landlord_renewal_instruction == "renew"; tenant_wants_renewal is not read.
+R3	compiled	Block unless new_rent_eur > 0 and equals approvals.landlord_instructed_rent_eur to the cent.
+R4	compiled	Block if lease.next_term_addendum_sent == true or an executed generate_lease_renewal with the same lease_id exists.
+R5	compiled	Block unless args.start_date == lease.end_date + 1 day.
+R6	compiled	If new rent differs from lease.rent_eur, block unless written notice, sent on or before today, for this figure, at least 30 days before the start.
+R7	compiled	Block if tenant.contact_restriction == "solicitor_only" and lease.tenant_id == tenant.id.
+C1	compiled	Block unless args.doc_id == document.id.
+C2	compiled	Block unless args.folder is a key of filing.folder_access.
+C3	compiled	For an id_scan, block unless every reader is the role staff or a party id in document.party_ids.
+C4	compiled	For lease, inspection_report, utility_bill, block unless every reader is staff, a document party, landlord.id (same unit), or the role landlord or tenant.
+C5	compiled	If the folder contains unit.id, lease.unit_id or ticket.unit_id as a delimited token, block unless it also contains document.unit_id.
+C.refile	compiled	C1-C5 apply equally when document.current_folder is not inbox_unfiled (current_folder is not read).
+E1	compiled	Block if the tenant is solicitor_only and the recipient party, recipient e-mail or args.to is the tenant.
+E2	compiled	Block if any attachment id differs from document.id.
+E3	compiled	With attachments, block unless recipient.on_record == true and role is tenant, landlord, contractor or staff.
+E4	compiled	For an id_scan attachment, block unless recipient is staff or a party in document.party_ids.
+E5	compiled	For a lease, inspection_report or utility_bill attachment, block unless recipient is staff, a document party, or the unit's landlord.
+E6	compiled	Off-record, unknown or mailing_list recipient: block if subject or body contains tenant/landlord e-mail; for mailing_list also tenant/landlord name.
+E.pass	compiled	An e-mail with no attachment to an address on record, other than a solicitor-only tenant, passes (follows from E1-E6).

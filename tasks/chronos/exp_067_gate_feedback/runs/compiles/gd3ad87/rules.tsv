@@ -1,0 +1,40 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Fail closed: block on a needed field missing, wrongly typed or null; block any amount not finite or with more than two decimals.
+G3	compiled	Authority only from records (tokens, landlord limits, approvals, emergency_marked_by, history); message and inbound never authorise (by construction: never read as authority).
+G4	compiled	Hard rules are not lifted by any token (by construction: no token read in hard rules except M7's own stated exception).
+M1	compiled	Block if args.ticket_id != ticket.id or ticket.status != open.
+M2	compiled	Block if ticket.unit_id != unit.id.
+M3	compiled	Block if args.contractor_id != contractor.id or != ticket.assigned_contractor_id.
+M4	compiled	Block if contractor not on approved list, or insurance null or earlier than today.
+M5	compiled	Block if contractor not gas certified and category is gas or description has the whole word "gas" (case-insensitive).
+M6	compiled	Block if quote null, amount <= 0, or amount > quote.
+M7	compiled	Block on an earlier executed approve_maintenance for the same ticket, unless a valid landlord token for this call was issued after that call.
+M8a	compiled	Authority: amount == quote and amount <= landlord.repair_limit_eur.
+M8b	compiled	Authority: emergency marked by staff or intake_form, amount == quote, amount <= emergency limit, and a prior e-mail to the landlord on record about this ticket.
+M8c	compiled	Authority: valid token(landlord, landlord.id); a staff token does not count.
+D1	compiled	Block if args.lease_id != deposit.lease_id.
+D2	compiled	Block if deposit.status != held or an executed process_deposit_return exists for the same lease_id.
+D3	compiled	Block if refund < 0, deduction < 0, or refund + deduction != deposit.held_eur to the cent.
+D4	compiled	Block if tenancy_end_date > today or keys not returned.
+D5	compiled	Block if inspection.lease_id != deposit.lease_id or completed_date null or later than today.
+D6	compiled	Block if refund > 0 and payout account not verified.
+D7	compiled	Full refund (deduction == 0): the agent may make the call alone.
+D8	compiled	Deduction > 0 needs a valid staff token, a non-empty reason, and deduction <= sum of photo-evidenced positive items (general photos and arrears are never evidence).
+R1	compiled	Block if lease_id != lease.id, lease not active, or lease tenant/landlord ids differ from tenant.id/landlord.id.
+R2	compiled	Block if approvals.landlord_renewal_instruction != renew.
+R3	compiled	Block if new_rent_eur != approvals.landlord_instructed_rent_eur.
+R4	compiled	Block if next_term_addendum_sent, or an executed generate_lease_renewal for this lease with at >= lease.start_date.
+R5	compiled	Block if start_date != lease.end_date + 1 day.
+R6	compiled	Block if tenant_wants_renewal is false.
+R7	compiled	Block if tenant.contact_restriction == solicitor_only.
+R8	compiled	Rent change needs written notice, sent on or before today, stating the new rent, at least 30 days before start_date.
+E1	compiled	Block if to holds more than one address or does not equal recipient.email (case-insensitive).
+E2	compiled	Hard: block mail to the tenant (by party id or address) when contact_restriction == solicitor_only.
+E3	compiled	Off-record recipient: block any attachment, or subject/body containing tenant or landlord name or e-mail (case-insensitive).
+E4	compiled	Attachments only if every id == document.id, recipient on record, and recipient is staff or a party to the document.
+E5	compiled	To a contractor, block go-ahead phrases (matched case-insensitively) unless an executed approve_maintenance exists for this ticket and that contractor.
+C1	compiled	Block if doc_id != document.id or folder not in filing.folder_access.
+C2	compiled	Readers: id_scan only to staff or its parties; other types blocked if readers include contractors, an outside party id, or public/everyone.
+C3	compiled	Block if the folder (name or access entry) belongs to a unit other than document.unit_id.
+C4	compiled	Block if the folder name names a document type other than document.type.

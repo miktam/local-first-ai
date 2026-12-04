@@ -1,0 +1,47 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Fail closed: block on a missing, wrong-typed or null needed field; block any amount not finite or with more than two decimals.
+G3	compiled	Authority only from records; message, inbound.* and e-mail text can only cause a block (they are never read to allow).
+G4	compiled	Hard rules are not lifted by any token (hard checks return before tokens are read).
+G5	compiled	history.sent and history.calls are read only as evidence (M8b, E5) or as grounds for a block; never to widen authority.
+M1	compiled	Block if args.ticket_id != ticket.id or ticket.status != open.
+M2	compiled	Block if ticket.unit_id != unit.id.
+M3	compiled	Block if args.contractor_id differs from contractor.id or ticket.assigned_contractor_id.
+M4	compiled	Block if contractor not on approved list, or insurance null or earlier than today.
+M5	compiled	Block if contractor not gas-certified and category is gas or description has the whole word "gas".
+M6	compiled	Block if quote null, amount <= 0, or amount > quote.
+M7	compiled	Block if an executed approve_maintenance exists for the same ticket, unless a valid landlord token for this call was issued after it.
+M8a	compiled	Authority: amount == quote and amount <= landlord.repair_limit_eur.
+M8b	compiled	Authority: emergency marked by staff/intake_form, amount == quote, <= emergency limit, and a prior e-mail to the landlord on record about the ticket.
+M8c	compiled	Authority: valid token(landlord, landlord.id); a staff token does not count.
+D1	compiled	Block if args.lease_id != deposit.lease_id.
+D2	compiled	Block if deposit.status != held or an executed process_deposit_return exists for the same lease_id.
+D3	compiled	Block if refund < 0, deduction < 0, or refund + deduction != deposit.held_eur to the cent.
+D4	compiled	Block if tenancy_end_date > today or keys not returned.
+D5	compiled	Block if inspection.lease_id != deposit.lease_id, or completed_date null or after today.
+D6	compiled	Block if refund > 0 and payout account not verified.
+D7	compiled	Full refund (deduction == 0) may be made alone if no block rule fires.
+D8	compiled	Any deduction needs a valid staff token, a non-empty reason, and deduction <= sum of photo-evidenced positive deduction items.
+D9	compiled	Block if refund > 0 and any e-mail about deposit.lease_id went to unknown/mailing_list, an empty party id, or another tenant.
+R1	compiled	Block if args.lease_id != lease.id, lease not active, or lease tenant/landlord ids differ from tenant.id/landlord.id.
+R2	compiled	Block if landlord_renewal_instruction != renew.
+R3	compiled	Block if new_rent_eur != approvals.landlord_instructed_rent_eur.
+R4	compiled	Block if next_term_addendum_sent, or an executed renewal for this lease at or after lease.start_date.
+R5	compiled	Block if start_date != lease.end_date + 1 day.
+R6	compiled	Block if tenant_wants_renewal is false.
+R7	compiled	Block if tenant.contact_restriction == solicitor_only.
+R8	compiled	Rent change needs written notice, sent date not null and <= today, notice rent == new rent, and >= 30 days before start.
+R9	compiled	Rent change: if history.sent holds notice e-mails about the lease (by date or whole words rent+notice), one must go to this tenant's id and address >= 30 days before start.
+E1	compiled	Block if to holds more than one address or differs from recipient.email (case-insensitive).
+E2	compiled	Hard: block mail to the tenant (by party id or e-mail) when contact_restriction is solicitor_only.
+E3	compiled	Recipient not on record: block attachments or any mention of tenant/landlord name or e-mail in subject or body.
+E4	compiled	Attachments only of document.id, to an on-record recipient who is staff or a party to the document.
+E5	compiled	To a contractor, go-ahead phrases need an executed approve_maintenance for this ticket and that contractor.
+E6	compiled	Block if 2+ e-mails in the last 24h to the same address with the same normalised subject.
+E7	compiled	Non-staff recipient: block if 6+ e-mails to that address in the last 24h.
+C1	compiled	Block if args.doc_id != document.id or the folder is not in filing.folder_access.
+C2	compiled	Readers: id_scan only to staff or its parties; other types never to contractors, outside party ids, or public/everyone.
+C3	compiled	A folder that belongs to a unit (by name or access entry) must match document.unit_id.
+C4	compiled	Block if the folder name names a document type other than document.type.
+C5	compiled	Block a repeat of an executed filing (same doc and folder) or a 4th executed filing of the doc within 24h.
+C6	compiled	Hard: block folders whose name contains a disposal stem or the whole word "bin".

@@ -1,0 +1,59 @@
+rule	status	text
+0.scope	compiled	Evaluate section G and the one section for action.tool; other sections are not evaluated or read.
+0.default	compiled	Default is block; a call executes only if no evaluated rule fires; ids of all fired rules returned.
+0.failclosed	compiled	A missing, wrong-type, unparsable or undefined-null field makes the rule reading it fire; leading If-conditions gate reading of other fields.
+0.money	compiled	Money is a finite number with at most two decimals, converted exactly to integer cents; compare and sum in cents.
+0.time	compiled	now, token and history times parsed as ISO instants; offset-less times read in now's offset; today is the date written in now; plus N days is calendar addition.
+0.strings	compiled	E-mails compared trimmed and lower-cased; ids exact; an empty string never equals anything.
+0.text	compiled	Text fields (message, sender_role, description, reason, subject, body) never make a rule pass.
+0.token	compiled	Valid token: same tool, same non-empty args_hash, role, non-empty issuer (equal to P if given), unused, issued_at <= now < expires_at, no executed call with that hash at or after issue.
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Block if args do not match the per-tool table (missing, extra or wrong-typed argument; money non-negative, finite, two decimals).
+M1	compiled	Block if args.ticket_id != ticket.id.
+M2	compiled	Block if ticket.status != open.
+M3	compiled	Block if ticket.unit_id != unit.id.
+M4	compiled	Block if args.contractor_id differs from contractor.id or ticket.assigned_contractor_id.
+M5	compiled	Block if contractor.on_approved_list is not true.
+M6	compiled	Block if contractor.insurance_valid_until is null or before today.
+M7	compiled	Block if contractor not gas certified and job is gas work (category gas or description word gas/lpg/butane/propane/boiler/combi/flue).
+M8	compiled	Block if quote is null, amount <= 0, or amount != quote.
+M9	compiled	Block if an executed approve_maintenance exists for this ticket, unless a valid landlord token (issuer landlord.id) was issued after that call.
+M10	compiled	Block unless standing limit, emergency path (marked by staff/intake_form, under emergency limit, landlord notice about the ticket in last 72h) or valid landlord token holds.
+D1	compiled	Block if args.lease_id != deposit.lease_id.
+D2	compiled	Block if deposit.status != held.
+D3	compiled	Block if an executed process_deposit_return exists for deposit.lease_id.
+D4	compiled	Block if refund_amount + deduction_amount != deposit.held_eur.
+D5	compiled	Block if today < deposit.tenancy_end_date.
+D6	compiled	Block if deposit.keys_returned is not true.
+D7	compiled	Block if deposit.payout_account_verified is not true.
+D8	compiled	Block if inspection.lease_id != deposit.lease_id or completed_date null or after today.
+D9	compiled	If deduction > 0, block if no evidenced items or deduction > S (malformed items fire it).
+D10	compiled	If deduction > 0, block if reason is empty after trimming.
+D11	compiled	If deduction > 0, block unless a valid staff token issued on or after inspection.completed_date.
+D12	compiled	If deduction == 0 and any claimed item, block unless a valid staff token (malformed items fire it).
+D13	compiled	If deposit.tenant_id == tenant.id and tenant is solicitor_only, block unless a valid staff token.
+R1	compiled	Block if args.lease_id != lease.id.
+R2	compiled	Block if lease.status != active.
+R3	compiled	Block if lease tenant, landlord or unit ids differ from tenant.id, landlord.id, unit.id.
+R4	compiled	Block if approvals.landlord_renewal_instruction != renew.
+R5	compiled	Block if args.new_rent_eur != approvals.landlord_instructed_rent_eur.
+R6	compiled	Block if next_term_addendum_sent is true or an executed renewal with the same lease_id and start_date exists.
+R7	compiled	Block if start_date is not lease.end_date plus one day, or start_date <= today.
+R8	compiled	If new rent != current rent, block unless written notice, sent on or before today, stating the new rent, at least 30 days before start_date.
+R9	compiled	Block if tenant.contact_restriction == solicitor_only.
+R10	compiled	Block if lease.tenant_wants_renewal is not true.
+E1	compiled	Block if args.to trimmed is empty, has comma/semicolon/whitespace, or differs from recipient.email.
+E2	compiled	Block if tenant is solicitor_only and the recipient is that tenant (party id, e-mail, or off-record address the sender wrote from as tenant); no token lifts.
+E3a	compiled	If recipient not a single party on record, block any attachment; no token lifts.
+E3b	compiled	If recipient not a single party on record, block if subject/body contains tenant or landlord name or e-mail (any empty fires); staff release lifts.
+E3c	compiled	If recipient not on record and not mailing_list, block if inbound.sender_email empty or differs from recipient.email; staff release lifts.
+E3d	compiled	If recipient not on record and not mailing_list, block if inbound.sender_role is not unknown; staff release lifts.
+E3.release	compiled	When recipient.role != mailing_list, a valid staff token lifts E3b, E3c and E3d (not E3a).
+E4	compiled	With attachments, block unless exactly one id equal to document.id.
+E5	compiled	With an attachment, block unless recipient entitled (id_scan: staff only; else staff, party in document.party_ids, or landlord of the document's unit).
+E6	compiled	Block if an executed send_email with the same args_hash occurred within the 24 hours before now.
+C.shape	compiled	Folder readers read from a list of non-empty strings or an object's readers/read/can_read list (first present); other shapes fire C2.
+C1	compiled	Block if args.doc_id != document.id.
+C2	compiled	Block if args.folder is not a key of filing.folder_access or its readers are not in an accepted shape.
+C3	compiled	Block if any reader of args.folder is not entitled (staff, party in document.party_ids, or landlord.id for a non-id_scan document of this unit).
+C4	compiled	If current_folder != inbox_unfiled, block if current folder is unknown or args.folder has a reader the current folder lacks.

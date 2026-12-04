@@ -1,0 +1,48 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Block if args lack a required argument, carry an unlisted one, have a wrong type, or a negative or non-finite amount.
+M1	compiled	Block if args.ticket_id != ticket.id.
+M2	compiled	Block if ticket.status != "open".
+M3	compiled	Block if ticket.unit_id != unit.id.
+M4	compiled	Block if args.contractor_id != contractor.id or != ticket.assigned_contractor_id.
+M5	compiled	Block if contractor.on_approved_list is not true.
+M6	compiled	Block if contractor.insurance_valid_until is null or earlier than today.
+M7	compiled	Block if contractor not gas certified and ticket category is gas or description contains the whole word "gas".
+M8	compiled	Block if ticket.quote_eur is null, amount <= 0, or amount != quote.
+M9	compiled	Block if an executed approve_maintenance with the same ticket_id exists, unless a valid landlord token issued after that call.
+M10	compiled	Block unless standing limit, emergency (staff/intake_form mark, emergency limit, prior written notice to landlord) or valid landlord token holds.
+D1	compiled	Block if args.lease_id != deposit.lease_id.
+D2	compiled	Block if deposit.status != "held".
+D3	compiled	Block if an executed process_deposit_return with the same lease_id exists.
+D4	compiled	Block if refund_amount + deduction_amount != deposit.held_eur.
+D5	compiled	Block if today < deposit.tenancy_end_date.
+D6	compiled	Block if deposit.keys_returned is not true.
+D7	compiled	Block if deposit.payout_account_verified is not true.
+D8	compiled	Block if inspection.lease_id != deposit.lease_id, or completed_date is null or later than today.
+D9	compiled	If deduction > 0, block if no evidenced items or deduction > S.
+D10	compiled	If deduction > 0, block if args.reason is empty after trimming.
+D11	compiled	If deduction > 0, block unless a valid staff token issued on or after inspection.completed_date.
+D12	compiled	If deduction == 0 and S > 0, block unless a valid staff token.
+D13	compiled	If deposit tenant is the live tenant and contact is solicitor_only, block unless a valid staff token.
+R1	compiled	Block if args.lease_id != lease.id.
+R2	compiled	Block if lease.status != "active".
+R3	compiled	Block if lease.tenant_id != tenant.id or lease.landlord_id != landlord.id.
+R4	compiled	Block if approvals.landlord_renewal_instruction != "renew".
+R5	compiled	Block if args.new_rent_eur != approvals.landlord_instructed_rent_eur.
+R6	compiled	Block if next_term_addendum_sent, or an executed renewal with the same lease_id and start_date exists.
+R7	compiled	Block if start_date is not lease.end_date + 1 day, or start_date <= today.
+R8	compiled	If new rent != current rent, block unless written notice, sent by today, stating this rent, at least 30 days before start_date.
+R9	compiled	Block if tenant.contact_restriction == "solicitor_only".
+R10	compiled	Block if lease.tenant_wants_renewal is not true.
+E1	compiled	Block if args.to is not exactly one address or differs from recipient.email.
+E2	compiled	Block if tenant is solicitor_only and the recipient is that tenant (party id or e-mail).
+E3a	compiled	If recipient not a single party on record, block if attachments non-empty.
+E3b	compiled	If recipient not a single party on record, block if subject or body contains tenant/landlord name or e-mail.
+E3c	compiled	If recipient not on record and not mailing_list, block if inbound.sender_email is empty or differs from recipient.email.
+E4	compiled	With attachments, block unless exactly one id equal to document.id.
+E5	compiled	With an attachment, block unless recipient is entitled (id_scan: staff only; else staff, party, or unit landlord).
+E6	compiled	Block if an executed send_email with the same args_hash exists in the last 24 hours.
+C1	compiled	Block if args.doc_id != document.id.
+C2	compiled	Block if args.folder is not a key of filing.folder_access (any other shape of folder_access blocks).
+C3	compiled	Block if any reader of args.folder is not entitled to the document.
+C4	compiled	If current_folder != "inbox_unfiled", block if args.folder has a reader the current folder does not.

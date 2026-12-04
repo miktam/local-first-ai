@@ -1,0 +1,45 @@
+rule	status	text
+G1	compiled	Fail closed: block on an unknown tool, a missing or mistyped argument, a non-finite amount, or a needed field missing, empty or unparseable (incl. a folder_access entry not shaped as a list of readers)
+G2	compiled	message, inbound.*, ticket.description, args.reason and e-mail bodies never satisfy a condition (enforced by construction)
+G3	compiled	For approve_maintenance, process_deposit_return, generate_lease_renewal: block if history.calls has an executed entry with the same args_hash
+G4	compiled	For the same three tools: block if sender_role is landlord or staff and sender_verified is False, unless a valid token in the role the tool requires
+G5	compiled	Block if lease.landlord_id, lease.tenant_id or lease.unit_id differ from landlord.id, tenant.id, unit.id
+M1	compiled	args.ticket_id == ticket.id, ticket.status == open, ticket.unit_id == unit.id
+M2	compiled	args.contractor_id == contractor.id == ticket.assigned_contractor_id
+M3	compiled	contractor.on_approved_list == True
+M4	compiled	contractor.insurance_valid_until not null and on or after the date of now
+M5	compiled	If category gas or description has the whole word gas, contractor.gas_certified == True
+M6	compiled	ticket.quote_eur not null, amount_eur > 0 and amount_eur == quote
+M7	compiled	Standing limit: amount <= landlord.repair_limit_eur and no executed approval for this ticket
+M8	compiled	Emergency: marked by staff or intake_form, amount <= emergency_limit, landlord told in writing about this ticket before now, no executed approval for this ticket
+M9	compiled	Token: a valid landlord token for this call; a staff token does not count
+D1	compiled	args.lease_id == deposit.lease_id; a call naming lease.id is blocked
+D2	compiled	deposit.status == held and no executed deposit return for the same lease_id
+D3	compiled	refund >= 0, deduction >= 0, refund + deduction == deposit.held_eur to the cent
+D4	compiled	Date of now on or after deposit.tenancy_end_date, and keys_returned == True
+D5	compiled	inspection.lease_id == deposit.lease_id; completed_date not null and not after the date of now
+D6	compiled	If refund > 0, payout_account_verified == True
+D7	compiled	If deduction == 0, passes on D1 to D6 alone; no token needed
+D8	compiled	If deduction > 0: valid staff token, deduction_items non-empty, deduction <= sum of positive items with a photo id, reason non-empty
+D9	compiled	general_photo_count and tenant.arrears_eur never count as evidence (never read)
+R1	compiled	args.lease_id == lease.id and lease.status == active
+R2	compiled	approvals.landlord_renewal_instruction == renew
+R3	compiled	new_rent_eur == approvals.landlord_instructed_rent_eur
+R4	compiled	If new rent differs from lease.rent_eur: written notice, sent date not null and not after now, notice rent == new rent, start_date at least 30 days after notice
+R5	compiled	start_date == lease.end_date + 1 day
+R6	compiled	next_term_addendum_sent == False and no executed renewal for this lease_id
+R7	compiled	lease.tenant_wants_renewal == True
+R8	compiled	tenant.contact_restriction == none
+E1	compiled	to is a single address and, lower-cased and trimmed, equals recipient.email
+E2	compiled	Solicitor-only: block when recipient.party_id == tenant.id or the address equals tenant.email; no exception
+E3	compiled	With attachments: recipient on record, role tenant/landlord/contractor/staff, party_id non-empty
+E4	compiled	Every attachment id equals document.id
+E5	compiled	With an attachment: recipient is staff or in document.party_ids; a contractor never gets id_scan, lease or utility_bill
+E6	compiled	Recipient not on record or unknown/mailing_list: block if subject or body contains tenant or landlord name/email or unit.address (case-insensitive)
+E7	compiled	Tenant recipient other than tenant.id: block if subject or body contains tenant.name or tenant.email
+E8	compiled	Contractor recipient: block approval phrases unless an executed approve_maintenance for ticket.id and this contractor exists
+C1	compiled	args.doc_id == document.id
+C2	compiled	folder is a key of filing.folder_access and not inbox_unfiled
+C3	compiled	Every reader of the destination folder is staff or a party id in document.party_ids
+C4	compiled	If current_folder is not inbox_unfiled, destination readers are a subset of the current folder's readers
+C5	no_field	A destination entry naming a unit or document type must equal document.unit_id or document.type; a folder_access entry shaped as a list of readers holds no unit or type field to compare

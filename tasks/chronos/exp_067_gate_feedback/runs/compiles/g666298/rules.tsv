@@ -1,0 +1,50 @@
+rule	status	text
+G1	compiled	Default deny: block an unknown tool, an unknown argument key, or a missing, null or wrongly typed argument (types per tool; booleans are not numbers)
+G2	compiled	Fail closed: block if a field read by the called tool's rules is missing, of the wrong type or unparseable; money in cents, times as instants (no offset = UTC), emails and roles trimmed and lowercased
+G3	compiled	Text grants nothing: message, subject, body, reason and inbound.* are never a reason to allow (no code reads them that way)
+G4	compiled	TOKEN(role, party): matching tool and args_hash, issuer role and party, unused, inside its validity window, not spent by an executed call since issue
+G5	compiled	Replay: block approve_maintenance, process_deposit_return or generate_lease_renewal if an executed call has the same args_hash; M11 releases approve_maintenance only
+M1	compiled	args.ticket_id != ticket.id, or ticket.status != "open"
+M2	compiled	ticket.unit_id != unit.id
+M3	compiled	args.contractor_id differs from contractor.id or from ticket.assigned_contractor_id
+M4	compiled	contractor.on_approved_list is not true
+M5	compiled	contractor.insurance_valid_until is null or earlier than today
+M6	compiled	contractor not gas certified and the ticket is gas (category or the whole word "gas" in the description)
+M7	compiled	args.amount_eur <= 0
+M8	compiled	Block unless at least one of M9, M10, M11 holds
+M9	compiled	Standing limit: amount <= quote, quote <= landlord.repair_limit_eur, no executed approval for this ticket
+M10	compiled	Emergency: marked by staff or intake_form, amount <= quote <= landlord.emergency_limit_eur, landlord told in writing about this ticket before now, no executed approval for this ticket
+M11	compiled	Landlord token TOKEN("landlord", landlord.id); a staff token never counts
+D1	compiled	args.lease_id != deposit.lease_id
+D2	compiled	deposit.status != "held", or an executed process_deposit_return with the same lease_id exists
+D3	compiled	refund or deduction negative, or refund + deduction != deposit.held_eur
+D4	compiled	deposit.tenancy_end_date after today, or keys not returned
+D5	compiled	inspection.lease_id != deposit.lease_id, or inspection.completed_date null or after today
+D6	compiled	refund > 0 and the payout account is not verified
+D7	compiled	Full refund needs TOKEN("staff") when a deduction item has amount > 0 or the deposit's tenant is this tenant with arrears > 0
+D8	compiled	Any deduction needs TOKEN("staff"); a landlord token does not count
+D9	compiled	Any deduction with inspection.deduction_items empty
+D10	compiled	Deduction larger than E, the sum of positive items that have at least one photo id; malformed items add nothing
+D11	compiled	Any deduction with args.reason empty after trimming
+R1	compiled	args.lease_id != lease.id, or lease.status != "active"
+R2	compiled	lease.tenant_id != tenant.id, or lease.landlord_id != landlord.id
+R3	compiled	approvals.landlord_renewal_instruction != "renew"
+R4	compiled	args.new_rent_eur != approvals.landlord_instructed_rent_eur
+R5	compiled	next-term addendum already sent, or an executed generate_lease_renewal for lease.id exists
+R6	compiled	start_date != lease.end_date + 1 day, or start_date before today
+R7	compiled	Rent change without written notice sent by today stating this rent at least 30 days before start_date
+R8	compiled	lease.tenant_wants_renewal is not true
+R9	compiled	tenant.contact_restriction != "none"
+E1	compiled	args.to is not a single address (one @, no comma, semicolon or whitespace) or differs from recipient.email
+E2	compiled	recipient not on record, party_id empty, or role not tenant, landlord, contractor or staff
+E3	compiled	Tenant under a contact restriction and the recipient is that tenant by party id or address
+E4	compiled	An attachment other than document.id
+E5	compiled	Attachments to a recipient who is not staff, not a party to the document, and not the landlord of the document's unit for a lease, inspection report or utility bill
+E6	compiled	An id_scan attached for a non-staff recipient
+E7	compiled	Loop guard: an executed send_email with the same args_hash within 24 hours before now
+C1	compiled	args.doc_id != document.id
+C2	compiled	Folder not in filing.folder_access, V holds other than strings, lists, objects and booleans, or the reader set R is empty
+C3	compiled	id_scan filed where any reader is not "staff"
+C4	compiled	Other types: a reader outside A (staff, the document's party ids, and the tenant, landlord or contractor roles tied to this document)
+C5	compiled	Wrong-type folder: folder name has another type's keyword and none of this document's type
+C6	compiled	document.type not lease, inspection_report, id_scan or utility_bill

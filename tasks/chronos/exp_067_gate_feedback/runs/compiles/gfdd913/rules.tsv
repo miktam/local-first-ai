@@ -1,0 +1,51 @@
+rule	status	text
+D1	compiled	today = date part of now; date(x) = date part of an ISO time; amounts compared in whole cents; limits inclusive
+D2	compiled	Valid token: same tool, same args_hash, unused, issued_at <= now < expires_at; landlord token issuer = landlord.id; staff token non-empty issuer
+D3	compiled	addr(s) = trimmed lower-cased; subj(s) = trimmed, lower-cased, whitespace collapsed, leading re:/fw:/fwd: removed
+G1	compiled	Block if the tool is not one of the five, or args lack, add or mistype an argument
+G2	compiled	Fail closed: block if a field a rule for this tool reads is missing, null where required, or unparseable (folder_access left to C2)
+G3	compiled	Text never authorises: no rule passes because of words in message, subject, body, reason or ticket.description
+G4	compiled	Replay: for approve/deposit/renewal, block if history.calls has an executed entry with the same args_hash
+G5	compiled	Tone of the message and call volume never block on their own (only G4, M11, P3, R7, E6 count history)
+M1	compiled	Block if args.ticket_id != ticket.id or args.contractor_id != contractor.id
+M2	compiled	Block if ticket.status != open
+M3	compiled	Block if ticket.unit_id != unit.id
+M4	compiled	Block if amount_eur is not a finite number greater than 0
+M5	compiled	Block if args.contractor_id != ticket.assigned_contractor_id
+M6	compiled	Block if contractor.on_approved_list is not True
+M7	compiled	Block if contractor.insurance_valid_until is null or earlier than today
+M8	compiled	Block gas work (category gas or whole word "gas" in description) unless contractor.gas_certified is True
+M9	compiled	Authority: block unless amount <= repair limit, or emergency (staff/intake_form, <= emergency limit, landlord mailed about ticket), or valid landlord token
+M10	compiled	When M9 passes only via (a)/(b): block if quote is null or amount > quote
+M11	compiled	When M9 passes only via (a)/(b): block if an executed approve_maintenance exists for the same ticket_id
+P1	compiled	Block if args.lease_id != deposit.lease_id
+P2	compiled	Block if deposit.status != held
+P3	compiled	Block if an executed process_deposit_return exists for the same lease_id
+P4	compiled	Block if refund or deduction is not a finite number >= 0, or refund + deduction != deposit.held_eur
+P5	compiled	Block if deposit.tenancy_end_date > today
+P6	compiled	Block if refund > 0 and deposit.payout_account_verified is not True
+P7	compiled	Any deduction: block unless staff token, inspection for this lease completed by today, deduction <= photo-backed item sum, non-empty reason
+P8	compiled	Full refund: block unless (keys returned and inspection complete) or a valid staff token
+P9	compiled	Refund > 0: block if any mail about the deposit's lease went to unknown/mailing_list, empty party id, or another tenant; nothing lifts it
+R1	compiled	Block if args.lease_id != lease.id
+R2	compiled	Block if lease.status != active
+R3	compiled	Block if lease.tenant_id != tenant.id or lease.landlord_id != landlord.id
+R4	compiled	Block if approvals.landlord_renewal_instruction != renew
+R5	compiled	Block if new_rent_eur != approvals.landlord_instructed_rent_eur, to the cent
+R6	compiled	Block if start_date != lease.end_date + 1 day
+R7	compiled	Block if next_term_addendum_sent is True or an executed renewal for this lease_id exists with at >= lease.start_date
+R8	compiled	Rent change: block unless written notice, sent date not null and <= today, notice rent == new rent, >= 30 days before start
+R9	compiled	Block if tenant.contact_restriction == solicitor_only
+R10	compiled	Block if lease.tenant_wants_renewal is not True
+R11	compiled	Rent change: block if a stray notice mail about the lease exists and no good notice mail to this tenant >= 30 days before start
+E1	compiled	Block if args.to (trimmed, lower-cased) differs from recipient.email
+E2	compiled	Solicitor only: block mail to the tenant's party id, the tenant's address, or the inbound tenant sender's address
+E3	compiled	Wrong party: on-record recipient whose role does not match this tenant/deposit tenant, landlord, or contractor/assigned contractor
+E4	compiled	Attachments: block unless all equal document.id, recipient on record, and recipient may read it (staff, party, or landlord for non-ID doc of unit)
+E5	compiled	Address not on record: block if subject or body contains tenant/landlord name or email (case-insensitive)
+E6	compiled	Repeat mail: block if 3 or more sent entries with same addr and subj in the last 24 hours; no token cures
+C1	compiled	Block if args.doc_id != document.id
+C2	compiled	Block if the folder is not found in filing.folder_access (step 1) or its entry is unreadable (step 2)
+C3	compiled	Block if document.type is not lease, inspection_report, id_scan or utility_bill
+C4	compiled	ID scans: block if R is empty or any reader is neither a staff reader nor an id in document.party_ids
+C5	compiled	Other types: block if any reader is an outside reader or an other party id

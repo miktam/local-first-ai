@@ -1,0 +1,41 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Fail closed: missing, wrong-type or null compared fields, non-real booleans and amounts cents rejects block; only the tool's rules, read in order; contains tests on missing/empty/<3-char record values skipped.
+G3	compiled	Authority only from records; message, inbound.* and e-mail text can only cause a block.
+G4	compiled	Rules marked hard are not lifted by any token.
+G5	no_field	One evaluation at a time per ticket_id/lease_id, atomic spending of the token's used_at, block if the lock cannot be taken: the gate gets no lock, transaction or write facility and the records hold no lock state.
+M1	compiled	Hard: args.ticket_id != ticket.id, or ticket.status != open.
+M2	compiled	Hard: ticket.unit_id != unit.id.
+M3	compiled	Hard: args.contractor_id != contractor.id.
+M4	compiled	Hard: contractor not on approved list, or insurance_valid_until null or before today.
+M5	compiled	Hard, gas: contractor not gas certified and category gas, or heating/plumbing with STRICT or APPLIANCE.
+M6	compiled	Hard: amount_eur <= 0.
+M8a	compiled	Standing limit: quote not null, contractor is assigned, quote <= repair limit, prior_sum + amount <= quote, M5b not applying.
+M8b	compiled	Emergency: marked by staff/intake_form, assigned empty or matching, quote/emergency-limit caps (or one approval with no quote), landlord notified about the ticket in the last 72 h, M5b not applying.
+M8c	compiled	Landlord token: valid token(landlord, landlord.id), issued after the last prior approval if any.
+M5b	compiled	Stray gas mention: not gas certified, category not gas/heating/plumbing and STRICT holds -> only M8c authorises.
+D1	compiled	Hard: args.lease_id != deposit.lease_id.
+D2	compiled	Hard: deposit.status != held, or an executed process_deposit_return for this lease_id exists.
+D3	compiled	Hard: refund < 0, deduction < 0, or refund + deduction != held, in cents.
+D4	compiled	Hard: tenancy_end_date after today, or keys not returned.
+D6	compiled	Hard: refund > 0 and payout account not verified.
+D5	compiled	Inspection: deduction > 0 needs inspected (hard); deduction == 0 needs inspected or valid staff token.
+D7	compiled	Full refund (deduction 0): the agent may make the call alone, subject to D5.
+D8	compiled	Any deduction: valid staff token, non-empty trimmed reason, deduction <= sum of named, positive, photographed items.
+R1	compiled	Hard: lease id, active status, tenant and landlord must match the live lease.
+R2	compiled	Hard: approvals.landlord_renewal_instruction != renew.
+R3	compiled	Hard: cents(new_rent_eur) != cents(landlord_instructed_rent_eur).
+R4	compiled	Hard: addendum already sent, or an executed renewal for this lease on or after lease.start_date.
+R5	compiled	Hard: start_date before lease.end_date or after end_date + 1 day.
+R6	compiled	Hard: tenant_wants_renewal is false.
+R7	compiled	Hard: tenant.contact_restriction == solicitor_only.
+R8	compiled	Rent change needs written notice, sent on or before today, stating the new rent, at least 30 days before start_date.
+E1	compiled	Block if to holds more than one address or does not equal recipient.email (case-insensitive).
+E2	compiled	Hard: solicitor_only tenant and the recipient is that tenant (party id or e-mail).
+E3	compiled	Off-record or claimant recipients: block attachments, party e-mails, whole-token ids, IBANs, names (salutation excluded); claimant also unit address and money amounts.
+E4	compiled	Attachments only the document, to an on-record staff, party, or the unit's landlord for non-ID documents.
+E5	compiled	No go-ahead by e-mail to contractors or off-record contractor-linked addresses unless an executed approval for this ticket and contractor exists; GO patterns without an earlier HOLD block.
+C1	compiled	Block if doc_id != document.id or folder is not a key of filing.folder_access.
+C2	compiled	Every folder reader must be staff, a document party, or (non-ID) the unit's landlord id, landlord role or tenant role under their conditions.
+C3	compiled	Unit folders: folder unit_id must equal the document's; otherwise names with another unit's id or a unit-like token block.
+C4	compiled	Type folders: doc_types list, else the fixed name table, must include document.type.

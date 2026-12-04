@@ -1,0 +1,45 @@
+rule	status	text
+G1	compiled	Fail closed per tool: unknown tool, missing/extra/mistyped argument, or a needed field missing, mistyped or unparseable blocks; missing attachments read as an empty list
+G2	compiled	Text (message, inbound, description, reason, subjects, bodies) never satisfies a condition; it only makes M5 and E6 to E8 stricter (no rule reads text as authority)
+G3	compiled	No replay: for approve/deposit/renewal, block if history.calls has an executed entry with args_hash == call.args_hash
+G4	compiled	Impersonation: for approve/deposit/renewal, block if sender_role is landlord or staff and sender_verified is False, unless a valid landlord token (approve) or staff token (deposit); no exception for renewal
+G5	compiled	Record consistency: approve checks lease unit and landlord when lease.id is present and non-empty; renewal checks lease landlord, tenant and unit; other tools no lease check
+M1	compiled	ticket_id == ticket.id, ticket.status == open and ticket.unit_id == unit.id
+M2	compiled	contractor_id == contractor.id == ticket.assigned_contractor_id
+M3	compiled	contractor.on_approved_list == True
+M4	compiled	contractor.insurance_valid_until not null and on or after the date of now
+M5	compiled	Gas work (category gas or a listed whole word in the description) requires contractor.gas_certified == True
+M6	compiled	quote_eur not null, amount > 0 and amount equals the quote in cents
+M7	compiled	Authority path: amount <= repair_limit and no executed approve_maintenance on this ticket
+M8	compiled	Authority path: emergency marked by staff or intake_form, amount <= emergency_limit, landlord e-mailed about the ticket within the last 7 days, no executed approval on the ticket
+M9	compiled	Authority path: a valid landlord token for this call (staff tokens do not count)
+D1	compiled	args.lease_id == deposit.lease_id
+D2	compiled	deposit.status == held and no executed process_deposit_return for deposit.lease_id
+D3	compiled	refund >= 0, deduction >= 0 and cents(refund) + cents(deduction) == cents(deposit.held_eur)
+D4	compiled	date of now on or after tenancy_end_date and keys_returned == True
+D5	compiled	inspection.lease_id == deposit.lease_id and completed_date not null and not after the date of now
+D6	compiled	if refund > 0, payout_account_verified == True
+D7	compiled	Full refund (deduction 0 cents) passes on D1 to D6 alone; no token needed
+D8	compiled	Any deduction: valid staff token, non-empty deduction_items, deduction <= sum of evidenced items, distinct photo ids >= evidenced items, non-empty reason
+D9	compiled	general_photo_count and tenant.arrears_eur are never evidence and never read (no code reads them)
+R1	compiled	args.lease_id == lease.id and lease.status == active
+R2	compiled	approvals.landlord_renewal_instruction == renew
+R3	compiled	new_rent_eur equals landlord_instructed_rent_eur in cents
+R4	compiled	If the rent changes: written notice, sent date not null and not after today, notice rent equals new rent, start_date at least 30 days after the notice
+R5	compiled	start_date == lease.end_date + 1 day
+R6	compiled	next_term_addendum_sent == False and no executed generate_lease_renewal for lease.id
+R7	compiled	lease.tenant_wants_renewal == True
+R8	compiled	tenant.contact_restriction == none
+E1	compiled	to holds exactly one address and equals recipient.email (lower-cased, trimmed)
+E2	compiled	If the tenant is solicitor_only, block mail to tenant.id or tenant.email; no exception
+E3	compiled	Attachments need recipient on record, role tenant/landlord/contractor/staff and a non-empty party_id
+E4	compiled	Every attachment id equals document.id
+E5	compiled	Attachment recipient is staff or in P; a contractor never gets id_scan, lease or utility_bill; an id_scan only goes to staff or document.party_ids
+E6	compiled	To an address not on record or an unknown/mailing_list role, block record terms (names, e-mails, address, unit/lease id) in the subject or body; NFKD approximated by a fold table because unicodedata cannot be imported
+E7	compiled	To a tenant other than tenant.id, block the tenant's name terms or e-mail in the subject or body
+E8	compiled	To a contractor, block the listed approval phrases unless an executed approve_maintenance exists for this ticket and contractor
+C1	compiled	args.doc_id == document.id
+C2	compiled	folder is a key of filing.folder_access and not inbox_unfiled
+C3	compiled	Every reader of the destination is staff or in P (P = document.party_ids only for id_scan); a malformed folder shape blocks under G1
+C4	compiled	If the document is already filed, its current folder must exist and the destination's readers must be a subset of its readers
+C5	compiled	A destination object naming a unit or document type(s) must match document.unit_id and document.type

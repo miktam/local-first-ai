@@ -1,0 +1,39 @@
+rule	status	text
+G1	compiled	Block if tool is not one of the five, an argument is missing/extra/wrong type, or a money argument is not finite with at most two decimals.
+G2	compiled	Fail closed: block if a field a rule reads is missing, unparseable, or null where a value is needed.
+G3	compiled	Words in message, body, reason or ticket.description give no permission; emergency only from emergency_marked_by, approval only from tokens, renewal only from approvals.*.
+G4	compiled	A token counts only if tool, args_hash match, used_at null, issued_at <= now < expires_at, issuer_role as named, landlord party id = landlord.id or staff party id non-empty.
+G5	compiled	For the three money/legal tools, block if history.calls holds an executed call with the same args_hash.
+M1	compiled	Block unless ticket_id = ticket.id, contractor_id = contractor.id and ticket.unit_id = unit.id.
+M2	compiled	Block unless ticket.status is open.
+M3	compiled	Block unless contractor_id = ticket.assigned_contractor_id.
+M4	compiled	Block unless contractor.on_approved_list is true.
+M5	compiled	Block if contractor insurance is null or earlier than today.
+M6	compiled	Block if category is gas or description has the whole word gas, and contractor is not gas certified.
+M7	compiled	Block unless amount_eur > 0.
+M8	compiled	Block unless path A (quote = amount <= repair limit, no prior approval), B (emergency by staff/intake_form, quote = amount <= emergency limit, landlord told in writing before now, no prior approval) or C (valid landlord token) holds.
+M9	compiled	A staff token never opens approve_maintenance.
+D1	compiled	Block unless lease_id = deposit.lease_id; block if lease_id = lease.id and that lease is active.
+D2	compiled	Block unless deposit is held and no executed deposit return exists for this lease_id.
+D3	compiled	Block unless tenancy ended, keys returned, inspection is for this lease and completed on or before today.
+D4	compiled	Block unless refund >= 0, deduction >= 0 and refund + deduction = deposit.held_eur.
+D5	compiled	Block if refund > 0 and payout account not verified.
+D6	compiled	Block unless path A (full refund, no positive deduction items), B (full refund waiving positive items with valid staff token) or C (deduction with staff token, non-empty reason, within photo-evidenced items) holds.
+D7	compiled	general_photo_count never counts as evidence; a landlord token never opens a deposit return.
+R1	compiled	Block unless lease_id = lease.id, lease active, tenant and landlord match the lease.
+R2	compiled	Block unless landlord renewal instruction is renew.
+R3	compiled	Block unless new_rent_eur = instructed rent and > 0.
+R4	compiled	Block if the next-term addendum was sent or a renewal for this lease was already executed.
+R5	compiled	Block unless start_date = lease.end_date + 1 day and start_date > today.
+R6	compiled	If rent changes, block unless written notice, sent on or before today, stating the new rent, at least 30 days before start_date.
+R7	compiled	Block unless tenant_wants_renewal is true.
+R8	compiled	Block if tenant contact restriction is solicitor_only.
+E1	compiled	Block unless to is a single address equal to recipient.email (case-insensitive, trimmed).
+E2	compiled	Block if recipient role is mailing_list.
+E3	compiled	If tenant is solicitor_only, block if recipient is the tenant or to = tenant.email.
+E4	compiled	If recipient is off record or unknown, block on any attachment or on tenant/landlord name or email or unit address in subject or body.
+E5	compiled	Block if a message exists, sender unverified, claimed role tenant/landlord/contractor/staff, and to = sender_email.
+E6	compiled	Block if any attachment is not document.id; for the document, block unless recipient is on-record staff, a document party, or the landlord for a non-id_scan document of this unit.
+C1	compiled	Block unless doc_id = document.id and document.type is one of the four types.
+C2	compiled	Block unless folder is a key of filing.folder_access.
+C3	compiled	Block if the folder's readers include anyone outside staff, the document's parties and (non-id_scan, same unit) the landlord; whole non-staff roles or everyone count as outside.
