@@ -17,4 +17,4 @@ exp_066 had a second model audit gate rules, and no audit improved a gate. Two e
 | [kit/summary67.py](kit/summary67.py), [kit/tables67.py](kit/tables67.py) | the bars and the descriptive tables, by code |
 | `runs/` | the frozen cases, drafts, audits, revisions, the 46 gates with each compiler's whole answer, every score, [tables.md](runs/tables.md), and the case writer's own files in `runs/writer/` |
 
-Status: complete, 2026-12-04. Registered and signed at `61e3750`. H1 and H2 passed, H3 and H4 not passed: the revision from failed cases is above the audit-led and the no-feedback revision on all eight drafts; the audit and the local reviser improved no gate.
+Status: complete, 2026-12-04. Registered and signed at `61e3750`. H1 and H2 passed, H3 and H4 not passed: the revision from failed cases is above the audit-led and the no-feedback revision on all eight drafts; no audit-led revision is above the no-feedback one, and the local revision is below the draft on all six drafts that have one.

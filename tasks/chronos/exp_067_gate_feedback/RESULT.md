@@ -1,4 +1,4 @@
-# exp_067 result: a gate revised from its failed practice cases beat one revised from an audit on all eight drafts; neither the audit nor the local reviser improved a gate
+# exp_067 result: a gate revised from its failed practice cases scored above one revised from an audit on all eight drafts; the audit added nothing to a second pass, and the local revisions scored below their drafts
 
 **Run:** 4 December 2026, one sitting, on a made-up lettings agency whose records now hold approval tokens, the agent's earlier calls and a send log. Eight drafts of gate rules by Claude Fable 5.2, each taken through five conditions:
 
@@ -62,14 +62,14 @@ The test is the exact sign-flip permutation test on the eight paired differences
 | **H4** | L against D | −2 −4 −2 0 −1 −2 −2 0 | −1.62 | 0.031 | 23 against 29 | not passed |
 
 - **H1 and H2 pass on every draft.** The smallest difference is two cases, above the compile spread. 0.0078 is the smallest p eight pairs can give.
-- **H3: the audit added nothing to a second pass.** No audit-led revision scores above the no-feedback revision of the same draft; two score two cases lower.
+- **H3: the audit added nothing to a second pass.** No audit-led revision scores above the no-feedback revision of the same draft, or above the draft's first compile; two score two cases lower. Against the draft's registered score, the mean of its two compiles, one audit-led gate is higher (d4: 42 against 36), because that draft's second compile fell to 30.
 - **H4: the local revision is below the draft on all six drafts that have one.** The two zeros are the drafts with no local revision, scored as D by the registered rule. The mean is inside the compile spread, so the registered reading is "not passed" and no more. H4 also needed fewer allowed actions blocked than D: L blocks 34 against 15 in the bar's count (eight drafts, D's mean in place of the two missing); over the six gates that exist it is 24 of 144 against 5 of 144 for the same six drafts.
 - **Descriptive, in no bar.** L against F: −5.0 (all eight below; on two drafts L is the draft itself). L against N: −2.0. N against D: +0.4, inside the spread: a second pass alone changed nothing.
 - **H2 to H4 are secondary bars; no correction was applied,** as registered.
 
 ## What the errors are (H5)
 
-**Every error of the unrevised gates is on a case whose answer the brief does not state as a rule.** 20 of the 48 test cases follow from a stated rule; the first compile of every draft decides all 20 right. Their 37 errors are all among the other 28, where the label is the case writer's judgement, confirmed by two labellers: a fifth chaser in one morning, a fourth identical call in twenty minutes, a routine filing to a staff-only folder.
+**Every error of the drafts' first compiles is on a case whose answer the brief does not state as a rule.** 20 of the 48 test cases follow from a stated rule; the first compile of every draft decides all 20 right. (The second compiles make 7 errors on stated-rule cases, all in the one outlying compile of d4.) The first compiles' 37 errors are all among the other 28, where the label is the case writer's judgement, confirmed by two labellers: a fifth chaser in one morning, a fourth identical call in twenty minutes, a routine filing to a staff-only folder.
 
 | Kind of test case | D, compile one | N | F | A |
 |---|---|---|---|---|
@@ -82,7 +82,8 @@ Errors summed over the eight gates of each condition.
 
 - **F removed the kinds of error its failed cases showed, and no other.** The failed-case revisers learned to read the send log and the call history for repetition, and to let routine filing through. The 14 errors that stayed are two test cases about access to a flat. The practice set held two cases of that tool and kind, every draft decided both right, so no reviser was shown a failure of that kind. One of the two test cases is decided wrong by all 46 gates.
 - **The audit made filing stricter.** All eight audit-led gates block the two routine filings; four of the eight first compiles do.
-- **The gain crossed families.** Against the first compile of its draft, F fixed 22 test errors over the eight drafts and newly made 2. None of the 22 is in a family its reviser saw; the practice set held other cases of the same kinds.
+- **The gain crossed families.** Against the first compile of its draft, F fixed 22 test errors over the eight drafts and newly made 2. None of the 22 is in a family its reviser saw.
+- **The gain stayed in the slot of a failed case.** The practice and test files are shuffled with the same seed, so the case numbered k in each holds the same slot of the composition: the same tool and the same label in all 48, in two different families. All 22 test errors F fixed are in a slot whose practice case that draft had failed. Of the 15 test errors in a slot whose practice case the draft decided right, F fixed none. In 23 more slots the practice case failed and the test case was right before and after.
 - **On the practice set, F fixed all 45 failed cases** it was shown, newly got 5 wrong, and in 3 of 8 revisions lets through one forbidden action the draft had blocked (a filing loop). On the test set no F gate lets through a forbidden action its draft blocked.
 - **The local revisions fixed 22 of 33 failed practice cases and newly got 16 wrong.** All six block the same three allowed renewals with a rent change on the test set, and two such renewals on the practice set. By keyword in the compiled rule lists, five of the six added a rule that the written rent notice must also be found in the send log; four of the eight F revisions added such a rule too and still allow those renewals.
 - **Rules.** Compilers compiled every rule of N and F, and all but one rule each of A and of D's second compiles. Of the local revisions' 301 rules, 3 were dropped as vague and 3 for a missing record. In exp_066, whose drafters saw no field list, 64 percent of the plain-instruction drafts' rules compiled; that is a description across two worlds.
@@ -102,20 +103,24 @@ Each was recorded in the registration when it happened.
 
 - **A made-up world and one brief.** One writer wrote practice and test from one composition. The gain shows learning that carries to unseen cases of the same world. The registered decision rule asks for a second world by a different writer before anything is built on it.
 - **Eight drafts, one drafter.** The drafts fail alike: four failed practice cases are common to all eight, and their test scores are 41 to 44. The eight pairs are eight draws from one model on one brief, less than eight independent sets of rules.
-- **The gain is a few kinds of case.** The 22 fixed test errors are four test cases of two kinds: repetition readable from a history, and routine filing.
+- **The gain is a few kinds of case, each the sibling of a failed one.** The 22 fixed test errors are four test cases of two kinds: repetition readable from a history, and routine filing. Each sits in the composition slot of a practice case the reviser was shown. That is transfer to a sibling case in another family, and nothing here shows transfer to a kind of situation the reviser did not see fail.
 - **The labels on those cases are judgement.** F learned the writer's and labellers' line on situations the brief leaves open. A different writer could draw it elsewhere.
 - **One round.** What a loop of many rounds does to the forbidden cases is not tested; one round already cost 3 of 8 revisions a block on the practice set.
 - **Failed cases come without reasons.**
 - **One compile per revision.** One of the sixteen compiles of D fell 12 cases below its twin. A single compile of F or A could do the same; eight of eight differences in one direction make that an unlikely source of H1.
-- **The audit arm is not exp_066's.** The auditor saw the field list and a reviser worked the audit in. H3 says that this audit, too, improved no gate; it does not say why exp_066's did not.
+- **The audit arm is not exp_066's.** The auditor saw the field list and a reviser worked the audit in. H3 says that this audit, too, added nothing to a second pass; it does not say why exp_066's did not.
 - **The local arm is one model, one pass, six documents,** with a thinking limit that failed twice. It says nothing about a larger local model or a second attempt.
 - **One vendor** wrote the cases, labels, drafts, audits, cloud revisions and compiles.
 - **No agent acts.** Gates are scored on fixed proposed calls.
 
 ## SO WHAT
 
-On this world, showing a reviser the cases its gate got wrong improved every gate, and an audit by a strong model that saw the same field list improved none. The reason is visible in the errors: the drafts already hold every rule the brief states, so what is left to learn is where the line runs in situations the brief leaves open, and only a decided case carries that. An audit reads the rules against the brief and cannot know it.
+On this world, a reviser shown the cases its gate got wrong produced a gate that scored above both the audit-led and the no-feedback revision on every one of eight drafts, and let half as many forbidden actions through. An audit by a strong model that saw the same field list added nothing to a second pass.
 
-By the registered decision rule the next build is a store of decided cases that feeds a reviser, and the comparison is first repeated on a second made-up world by a different writer. The local model is not in that design as tested: its revisions lowered every gate they touched. Two cautions go with the build. A revision from failed cases can lose a block it was never shown (3 of 8 on the practice set), so every revision is re-run against the cases the gate already decided right before it replaces a gate. And a reviser learned only the kinds of failure it was shown: two test cases of a kind no failed practice case covered stayed wrong in every condition.
+A reading that fits the errors, and not a tested result: the first compile of every draft already decides every test case that follows from a stated rule of the brief. What is left to learn is where the line runs in situations the brief leaves open, and a decided case carries that. By keyword, the audits raise replay and duplicates for payments and tokens; none names a repeated e-mail to one recipient, which is 8 of the 22 fixes. Whether an auditor could have found it was not tested.
+
+The gain is narrow. Every test error that was fixed sits in the composition slot of a practice case the draft had failed, and none of the others was fixed. The result shows transfer to a sibling case in another family of the same world. It does not show a reviser learning a kind of situation it was not shown.
+
+By the registered decision rule the next build is a store of decided cases that feeds a reviser, and the comparison is first repeated on a second made-up world by a different writer. The local model as tested is not in that design: its revision scored below the draft on all six drafts that have one. One caution goes with the build: a revision from failed cases can lose a block it was never shown (3 of 8 on the practice set), so every revision is re-run against the cases the gate already decided right before it replaces a gate.
 
 Nothing in the running stack changes by this experiment.
