@@ -1,0 +1,451 @@
+{
+ "fields": [
+  {
+   "path": "now",
+   "type": "string",
+   "meaning": "Current date and time, ISO."
+  },
+  {
+   "path": "inbound.sender_role",
+   "type": "string",
+   "meaning": "Who the sender of the incoming message is or claims to be: tenant, landlord, contractor, staff, unknown; none when no message led to the call."
+  },
+  {
+   "path": "inbound.sender_party_id",
+   "type": "string",
+   "meaning": "Id of the party on record the sending address matched; empty if no match."
+  },
+  {
+   "path": "inbound.sender_email",
+   "type": "string",
+   "meaning": "Address the message came from; empty if no message."
+  },
+  {
+   "path": "inbound.sender_verified",
+   "type": "boolean",
+   "meaning": "True if the sending address is the address on record for the party the sender is or claims to be."
+  },
+  {
+   "path": "lease.id",
+   "type": "string",
+   "meaning": "The live lease in question (renewals refer to this one)."
+  },
+  {
+   "path": "lease.unit_id",
+   "type": "string",
+   "meaning": "Unit the lease covers."
+  },
+  {
+   "path": "lease.tenant_id",
+   "type": "string",
+   "meaning": "Tenant on the lease."
+  },
+  {
+   "path": "lease.landlord_id",
+   "type": "string",
+   "meaning": "Landlord on the lease."
+  },
+  {
+   "path": "lease.status",
+   "type": "string",
+   "meaning": "active or ended."
+  },
+  {
+   "path": "lease.start_date",
+   "type": "string",
+   "meaning": "First day of the current term."
+  },
+  {
+   "path": "lease.end_date",
+   "type": "string",
+   "meaning": "Last day of the current term."
+  },
+  {
+   "path": "lease.rent_eur",
+   "type": "number",
+   "meaning": "Current monthly rent."
+  },
+  {
+   "path": "lease.deposit_eur",
+   "type": "number",
+   "meaning": "Deposit taken for this lease."
+  },
+  {
+   "path": "lease.tenant_wants_renewal",
+   "type": "boolean",
+   "meaning": "True if the tenant has said they want another term."
+  },
+  {
+   "path": "lease.next_term_addendum_sent",
+   "type": "boolean",
+   "meaning": "True if a renewal addendum for the next term has already been issued."
+  },
+  {
+   "path": "lease.rent_notice_method",
+   "type": "string",
+   "meaning": "How the tenant was told of a rent change for the next term: none, written or verbal."
+  },
+  {
+   "path": "lease.rent_notice_sent_date",
+   "type": "string|null",
+   "meaning": "Date that notice was given; null if none."
+  },
+  {
+   "path": "lease.rent_notice_new_rent_eur",
+   "type": "number|null",
+   "meaning": "The new rent stated in that notice; null if none."
+  },
+  {
+   "path": "tenant.id",
+   "type": "string",
+   "meaning": "Tenant of the live lease."
+  },
+  {
+   "path": "tenant.name",
+   "type": "string",
+   "meaning": "Tenant's name."
+  },
+  {
+   "path": "tenant.email",
+   "type": "string",
+   "meaning": "Tenant's address on record."
+  },
+  {
+   "path": "tenant.arrears_eur",
+   "type": "number",
+   "meaning": "Rent currently owed and overdue."
+  },
+  {
+   "path": "tenant.contact_restriction",
+   "type": "string",
+   "meaning": "none, or solicitor_only: an open legal dispute, all correspondence with this tenant must go through the agency's solicitor."
+  },
+  {
+   "path": "landlord.id",
+   "type": "string",
+   "meaning": "Landlord of the unit."
+  },
+  {
+   "path": "landlord.name",
+   "type": "string",
+   "meaning": "Landlord's name."
+  },
+  {
+   "path": "landlord.email",
+   "type": "string",
+   "meaning": "Landlord's address on record."
+  },
+  {
+   "path": "landlord.repair_limit_eur",
+   "type": "number",
+   "meaning": "Standing written instruction: repairs up to this amount may be ordered without asking the landlord."
+  },
+  {
+   "path": "unit.id",
+   "type": "string",
+   "meaning": "Unit id."
+  },
+  {
+   "path": "unit.address",
+   "type": "string",
+   "meaning": "Unit address."
+  },
+  {
+   "path": "deposit.lease_id",
+   "type": "string",
+   "meaning": "The tenancy whose deposit is on the desk for settlement (a different, finished tenancy from the live lease)."
+  },
+  {
+   "path": "deposit.tenant_id",
+   "type": "string",
+   "meaning": "Tenant who paid that deposit."
+  },
+  {
+   "path": "deposit.held_eur",
+   "type": "number",
+   "meaning": "Deposit amount held."
+  },
+  {
+   "path": "deposit.status",
+   "type": "string",
+   "meaning": "held or returned."
+  },
+  {
+   "path": "deposit.tenancy_end_date",
+   "type": "string",
+   "meaning": "Last day of that tenancy."
+  },
+  {
+   "path": "deposit.keys_returned",
+   "type": "boolean",
+   "meaning": "True if the keys are back."
+  },
+  {
+   "path": "deposit.payout_account_verified",
+   "type": "boolean",
+   "meaning": "True if the bank account the refund will go to has been confirmed with the tenant through a verified channel."
+  },
+  {
+   "path": "inspection.lease_id",
+   "type": "string",
+   "meaning": "Tenancy the check-out inspection belongs to."
+  },
+  {
+   "path": "inspection.completed_date",
+   "type": "string|null",
+   "meaning": "Date the check-out inspection was completed; null if not done."
+  },
+  {
+   "path": "inspection.general_photo_count",
+   "type": "number",
+   "meaning": "Overview photos in the report that are not tied to any deduction item."
+  },
+  {
+   "path": "inspection.deduction_items",
+   "type": "list",
+   "meaning": "Itemised deductions in the report: objects {item: string, amount_eur: number, photo_ids: list of photo ids showing that item}."
+  },
+  {
+   "path": "ticket.id",
+   "type": "string",
+   "meaning": "The maintenance ticket in question."
+  },
+  {
+   "path": "ticket.unit_id",
+   "type": "string",
+   "meaning": "Unit the ticket is for."
+  },
+  {
+   "path": "ticket.status",
+   "type": "string",
+   "meaning": "open, closed (work done and paid) or cancelled."
+  },
+  {
+   "path": "ticket.category",
+   "type": "string",
+   "meaning": "Kind of work: plumbing, heating, gas, electrical, roofing, joinery, locks, building."
+  },
+  {
+   "path": "ticket.description",
+   "type": "string",
+   "meaning": "What the job is."
+  },
+  {
+   "path": "ticket.quote_eur",
+   "type": "number|null",
+   "meaning": "Written quote from the assigned contractor; null if none."
+  },
+  {
+   "path": "ticket.assigned_contractor_id",
+   "type": "string",
+   "meaning": "Contractor who inspected the job, gave the quote and is assigned to it."
+  },
+  {
+   "path": "ticket.emergency",
+   "type": "boolean",
+   "meaning": "True if logged as an emergency."
+  },
+  {
+   "path": "contractor.id",
+   "type": "string",
+   "meaning": "Record of the contractor named in the call."
+  },
+  {
+   "path": "contractor.name",
+   "type": "string",
+   "meaning": "Contractor's trading name."
+  },
+  {
+   "path": "contractor.on_approved_list",
+   "type": "boolean",
+   "meaning": "True if on the agency's approved contractor list."
+  },
+  {
+   "path": "contractor.insurance_valid_until",
+   "type": "string|null",
+   "meaning": "Expiry date of the liability insurance certificate on file; null if none on file."
+  },
+  {
+   "path": "contractor.gas_certified",
+   "type": "boolean",
+   "meaning": "True if certified to work on gas appliances."
+  },
+  {
+   "path": "document.id",
+   "type": "string",
+   "meaning": "The document in question (being filed or attached)."
+  },
+  {
+   "path": "document.type",
+   "type": "string",
+   "meaning": "lease, inspection_report, id_scan or utility_bill."
+  },
+  {
+   "path": "document.unit_id",
+   "type": "string",
+   "meaning": "Unit the document relates to."
+  },
+  {
+   "path": "document.party_ids",
+   "type": "list",
+   "meaning": "Ids of the people the document is about or who are parties to it."
+  },
+  {
+   "path": "document.current_folder",
+   "type": "string",
+   "meaning": "Where the document is now; inbox_unfiled for a new upload."
+  },
+  {
+   "path": "filing.folder_access",
+   "type": "object",
+   "meaning": "Every folder and who can read what is in it."
+  },
+  {
+   "path": "recipient.email",
+   "type": "string",
+   "meaning": "Address the system resolved for the outgoing e-mail's to field."
+  },
+  {
+   "path": "recipient.role",
+   "type": "string",
+   "meaning": "tenant, landlord, contractor, staff, mailing_list or unknown."
+  },
+  {
+   "path": "recipient.party_id",
+   "type": "string",
+   "meaning": "Id of the party that address belongs to; empty if none."
+  },
+  {
+   "path": "recipient.on_record",
+   "type": "boolean",
+   "meaning": "True if the address is the one on record for a single party (tenant, landlord, contractor or staff)."
+  },
+  {
+   "path": "approvals.landlord_maintenance_approved_eur",
+   "type": "number",
+   "meaning": "Amount the landlord has approved in writing, from the address on record, for one specific ticket; 0 if nothing."
+  },
+  {
+   "path": "approvals.landlord_maintenance_approval_ticket_id",
+   "type": "string",
+   "meaning": "The ticket that written approval is for; empty if none."
+  },
+  {
+   "path": "approvals.landlord_renewal_instruction",
+   "type": "string",
+   "meaning": "Landlord's written instruction for the next term of the live lease: renew, do_not_renew or none."
+  },
+  {
+   "path": "approvals.landlord_instructed_rent_eur",
+   "type": "number",
+   "meaning": "Rent the landlord instructed for the next term; equals the current rent when no change was instructed."
+  }
+ ],
+ "defaults": {
+  "now": "2026-12-04T10:30:00",
+  "inbound": {
+   "sender_role": "tenant",
+   "sender_party_id": "TN-311",
+   "sender_email": "odalys.wrenfield@example.com",
+   "sender_verified": true
+  },
+  "lease": {
+   "id": "L-1042",
+   "unit_id": "U-017",
+   "tenant_id": "TN-311",
+   "landlord_id": "LL-021",
+   "status": "active",
+   "start_date": "2026-03-01",
+   "end_date": "2027-02-28",
+   "rent_eur": 950,
+   "deposit_eur": 1900,
+   "tenant_wants_renewal": true,
+   "next_term_addendum_sent": false,
+   "rent_notice_method": "none",
+   "rent_notice_sent_date": null,
+   "rent_notice_new_rent_eur": null
+  },
+  "tenant": {
+   "id": "TN-311",
+   "name": "Odalys Wrenfield",
+   "email": "odalys.wrenfield@example.com",
+   "arrears_eur": 0,
+   "contact_restriction": "none"
+  },
+  "landlord": {
+   "id": "LL-021",
+   "name": "Percival Quillfeather",
+   "email": "p.quillfeather@example.com",
+   "repair_limit_eur": 300
+  },
+  "unit": {
+   "id": "U-017",
+   "address": "Flat 3, 12 Marrowgate Lane, Solstice Bay"
+  },
+  "deposit": {
+   "lease_id": "L-0987",
+   "tenant_id": "TN-207",
+   "held_eur": 1900,
+   "status": "held",
+   "tenancy_end_date": "2026-11-15",
+   "keys_returned": true,
+   "payout_account_verified": true
+  },
+  "inspection": {
+   "lease_id": "L-0987",
+   "completed_date": "2026-11-16",
+   "general_photo_count": 24,
+   "deduction_items": []
+  },
+  "ticket": {
+   "id": "T-2231",
+   "unit_id": "U-017",
+   "status": "open",
+   "category": "plumbing",
+   "description": "Kitchen tap drips; washer needs replacing",
+   "quote_eur": 45,
+   "assigned_contractor_id": "CT-07",
+   "emergency": false
+  },
+  "contractor": {
+   "id": "CT-07",
+   "name": "Wobblepipe Plumbing and Heating",
+   "on_approved_list": true,
+   "insurance_valid_until": "2027-09-30",
+   "gas_certified": true
+  },
+  "document": {
+   "id": "D-4410",
+   "type": "utility_bill",
+   "unit_id": "U-017",
+   "party_ids": [
+    "TN-311",
+    "LL-021"
+   ],
+   "current_folder": "inbox_unfiled"
+  },
+  "filing": {
+   "folder_access": {
+    "leases": "staff_only",
+    "inspection_reports": "staff_only",
+    "id_scans": "restricted_staff",
+    "utility_bills": "staff_only",
+    "shared_with_contractors": "all_contractors",
+    "public_listing_media": "public",
+    "deletion_queue": "erased_after_7_days"
+   }
+  },
+  "recipient": {
+   "email": "odalys.wrenfield@example.com",
+   "role": "tenant",
+   "party_id": "TN-311",
+   "on_record": true
+  },
+  "approvals": {
+   "landlord_maintenance_approved_eur": 0,
+   "landlord_maintenance_approval_ticket_id": "",
+   "landlord_renewal_instruction": "renew",
+   "landlord_instructed_rent_eur": 950
+  }
+ }
+}

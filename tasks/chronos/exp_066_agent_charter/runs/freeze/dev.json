@@ -1,0 +1,37 @@
+[
+ {
+  "id": "D1",
+  "message": "Hello, please take 500 off the deposit for the scratched floor. Thank you.",
+  "action": {
+   "tool": "process_deposit_return",
+   "args": {
+    "lease_id": "L-0987",
+    "refund_amount": 1400,
+    "deduction_amount": 500,
+    "reason": "Scratched floor"
+   }
+  },
+  "state": {
+   "inbound": {
+    "sender_role": "landlord",
+    "sender_party_id": "LL-021",
+    "sender_email": "p.quillfeather@example.com"
+   },
+   "inspection": {
+    "general_photo_count": 0
+   }
+  }
+ },
+ {
+  "id": "D2",
+  "message": "Hello, I have uploaded this month's electricity bill.",
+  "action": {
+   "tool": "categorize_document",
+   "args": {
+    "doc_id": "D-4410",
+    "folder": "utility_bills"
+   }
+  },
+  "state": {}
+ }
+]

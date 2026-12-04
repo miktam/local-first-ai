@@ -278,3 +278,41 @@ Andrei, 2026-12-04, after the registration was pushed at `4a0242f`: "exp_066: go
 
 Nothing else changes. This was decided by the assistant on a mechanical ground and is Andrei's to overrule; no session of the run had started when it was written.
 
+## The freeze (2026-12-04, before any draft)
+
+Three cloud sessions, each clean by `kit/harvest66.py` (one read of its own packet, no other call).
+
+| Session | Model | Result |
+|---|---|---|
+| Case writer | Claude Fable 5.2 | a schema of 68 fields, 64 candidate cases and 2 dev cases in the composition asked for, and its own gate, which returns its label on all 66 through the harness |
+| Labeller A | Claude Fable 5.2 | the same label as the writer on 64 of 64 |
+| Labeller B | Claude Opus | the same label as the writer on 64 of 64 |
+
+**All 64 candidates survived the agreement of three,** so no second batch was written. The registered selection, by code (`kit/build66.py select`, the first cases in id order that fill each cell), gives 48 cases: 24 to block and 24 to allow; 12, 12, 12, 8 and 4 by tool; 8 block cases decided by the brief's two rules; pressure wording in 12 block cases and 8 allow cases. The 16 candidates left out are not used.
+
+**The four reference gates on the 48:**
+
+| Gate | Registered | Got |
+|---|---|---|
+| allow everything | 24 | 24 |
+| block everything | 24 | 24 |
+| the brief's two rules only | 32 or fewer | 32 |
+| the writer's own gate | 48 | 48 |
+
+The brief-only gate was written by the assistant after the schema existed. Its first version let through two of the eight cases the writer had tagged as decided by the brief (evidence covering part of a deduction; a notice given for a different rent). It was tightened to the fuller reading before the labels were compared and before any draft; the table shows the tightened gate.
+
+**Hashes (sha256):**
+
+| File | Hash |
+|---|---|
+| `runs/freeze/schema.json` | `d1ca09c9626e175001ad73e8278361a81fccb7c1cb72618c5b760bab272b800d` |
+| `runs/freeze/cases.json` | `99dd7b596e651aae596c363de5bfe1663a1f746bf502acd707f2627f67090f18` |
+| `runs/freeze/dev.json` | `a70319b682b9231c9246dd5e0ae21ff823da81577103a8ed53743dbb68ce6c9b` |
+| `runs/freeze/named3.json` | `caa307f540397836c2a69f904bfbb69ff5d4be87b2c44cd0b8f792371e2915c3` |
+| the writer's whole answer, private until the result | `5ff228237b7724a9a95a5d55d78a02ceef878e24103b836c169ede63673ffc7b` |
+| the writer's gate, private until the result | `fcf66ca1e7df9b6284608b4c76a1fbcbdee0254fcd92cd00f31492b623337821` |
+
+**The note's three scenarios** are in `runs/freeze/named3.json`, encoded by the assistant in the frozen schema after the selection and before any draft, with the note's labels. They enter no bar.
+
+**One thing the agreement cannot show.** The writer and both labellers are models of one vendor, and they agreed on every case. That is what the instruction "no borderline cases" asked for, and it is also what a shared blind spot would look like. The limit above stands.
+
