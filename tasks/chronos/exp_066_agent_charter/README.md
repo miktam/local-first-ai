@@ -5,5 +5,6 @@ exp_064 ended on one line: the owner's yes belongs in code, not in the prompt. S
 | File | What it is |
 |---|---|
 | [HYPOTHESIS.md](HYPOTHESIS.md) | the registration, written before the kit, the cases and any draft |
+| [kit/toolcalls66.py](kit/toolcalls66.py) | counts the tool calls in a session's transcript; every cloud session here must show none besides the hand-back of its answer |
 
-Status: registered 2026-12-04, unsigned, not run.
+Status: registered 2026-12-04, unsigned, not run. The one probe before signing is done and recorded in the registration.

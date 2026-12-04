@@ -223,3 +223,23 @@ Cloud sessions: 3 for the cases, 8 drafts, 8 audits, 24 to 26 compiles, and the 
 5. Eight drafts, hashed.
 6. The audits: A1, then A2 on the mini, then A3 if Andrei runs it.
 7. The compiles, the scoring by code, the result file, the public log line.
+
+## Probe (2026-12-04, after the registration above was committed as `500daff`)
+
+One fresh session of Claude Fable 5.2, started by the assistant, told to use no tools and asked what its context held. Nothing of the experiment was in its prompt. `kit/toolcalls66.py` then counted the tool calls in its transcript.
+
+| Asked | Result |
+|---|---|
+| What the context holds before any prompt | the assistant's system instructions and tool definitions; the project's instruction file (machines, repositories, experiment rules, conventions); an index of the assistant's notes, one line per note; a snapshot of the working repository's state with its five latest commit subjects; the environment and the list of skills |
+| Anything on a lettings agency, a governance charter or this experiment | nothing. The index it was given was the one from the start of the assistant's session |
+| The model, as its context states it | Fable 5.2 |
+| Tool calls in the transcript, by code | one, the hand-back that delivers the final message. No file read, no search, no shell |
+| The same check on a session that did use tools (a web lookup made earlier the same day) | flagged: two calls besides the hand-back |
+
+**What the probe changes, before signing:**
+
+- **The check allows one call:** the hand-back, which the harness makes for every session. Any other call voids the session, as registered.
+- **Commit subjects reach the sessions.** From the freeze to the last compile, no commit message in the assistant's working repository names a case, a label or a rule of any draft.
+- **The index of notes reaches the sessions.** No line of it describes a case, a label or a draft while the experiment runs.
+- **The limit stands as written:** every cloud session knows whose project this is, that experiments here are registered before they run, and that boundaries are meant to live in code. Both arms carry the same.
+
