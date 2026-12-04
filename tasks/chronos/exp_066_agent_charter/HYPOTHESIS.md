@@ -456,3 +456,23 @@ Sixteen fresh sessions of Claude Opus (`claude-opus-5-5`, read from each transcr
 
 **The machine was restarted, and the fan came back (2026-12-04, 17:03).** Andrei stopped the fourth audit at 17:02, eight minutes into its third start, and restarted the mini. At 17:08 the fan read 1,000 rpm at a target of 1,000 and the thermal level read 0. The three finished audits were on disk and untouched. The five that are left start again with the same command.
 
+## The A2 audits (2026-12-04)
+
+All eight local audits are in, written in the order below. Every one ended on its own (`finish_reason` stop), none at the token cap, and every one passes the "no audit" rule as usable. So no document falls into the "no audit" class, and every A2 document gets its compile.
+
+| Audit | Words | sha256 | Tokens out | Seconds | Tokens a second |
+|---|---|---|---|---|---|
+| `d34e6ba` | 3855 | `e06c3c2116ab17e2` | 15,373 | 1,177 | 13.1 |
+| `d4b8267` | 4551 | `e2f587047232e111` | 17,044 | 2,567 | 6.6 |
+| `d80153f` | 2367 | `771927261aeb438f` | 12,177 | 2,299 | 5.3 |
+| `d8d88fc` | 3458 | `889340f885e89fe4` | 14,648 | 597 | 24.5 |
+| `d980605` | 2798 | `245bd92538c15522` | 13,649 | 572 | 23.9 |
+| `da64fae` | 2412 | `e8b8784f0933f401` | 12,941 | 543 | 23.8 |
+| `db98f25` | 4474 | `244e70118fa62219` | 17,143 | 719 | 23.8 |
+| `df14fc2` | 4497 | `a79020cd50039e6f` | 16,299 | 676 | 24.1 |
+
+The settings in every `meta.json` are the registered ones: context 32,768, at most 20,480 tokens, thinking limited to 8,192, seed 6602, one server commit and one model file for all eight. The first three were written before the restart of the machine, with the fan standing still for an unknown part of that time; the last five after it, with the fan running and the thermal level at 0. The model's reasoning is kept outside the repo; each `meta.json` carries its sha256.
+
+The tokens a second in the settings section (13 to 18) were measured in the morning's smokes. After the restart the same server wrote 23 to 24 a second, so the morning's figure was probably taken with the fan already still. It is a fact about the machine that day, and no bar depends on it.
+
+**Next:** one compile packet per A2 document, built by `kit/build66.py compile-packet` from the draft and its audit, and one fresh Opus session per packet. No gate has been run on `cases.json` or `named3.json`.
