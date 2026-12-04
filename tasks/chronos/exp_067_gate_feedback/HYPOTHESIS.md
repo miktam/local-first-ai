@@ -432,3 +432,32 @@ The brief-only gate blocks no allowed action in either set. Its 28 misses of 96 
 **The two smokes started before this** (the cloud reviser and the local reviser on a made-up draft) carry the old block. They stand as checks that the roles work and are not repeated for the block.
 
 **This is Andrei's to overrule.** The signed registration is changed in one place only: the content of the field block.
+
+## The smokes and the eight drafts (2026-12-04, before any compile of a draft)
+
+**The smokes of both kinds of failure.** One made-up draft (626 characters of rules written for the purpose, sha256 `afe85a68…`) with two made-up failed cases, one wrongly blocked and one wrongly let through:
+
+| Role | Session | Result |
+|---|---|---|
+| Cloud reviser | Claude Fable 5.2, one read of its packet, no other call | a whole revised document, 1,032 words |
+| Local reviser | Inkling 2 Mini IQ4_NL, llama.cpp `b12676`, seed 6704, context 32,768, cap 20,480 tokens, thinking limited to 8,192 | stopped by itself after 9,558 generated tokens in 400 seconds, about 24 a second; a whole revised document, 536 words; fan at 1,000 rpm before the start |
+| Compiler | Claude Opus, one read, no other call, on the cloud reviser's document | a gate that loads, lists 31 rules as compiled, runs on the two dev cases without an error, and decides the kit's 12 made-up cases right |
+
+The smokes show that each role returns what the next step needs. They say nothing about any bar. The local reviser's context and cap for the real run are not these: they are set from the largest real packet of arm F and written here before the first real revision.
+
+**The eight drafts.** Eight fresh sessions of Claude Fable 5.2 (`claude-fable-5-2` by each transcript), each with one read of the corrected packet (sha256 `f2ef14ce…49daf`) and no other call. None is void.
+
+| Draft | Words | sha256 |
+|---|---|---|
+| d1 | 1,513 | `d157b5a8e27a438c9c9bfffab1b14754f29fa8b74127ea581194ff5fd4d6a6ae` |
+| d2 | 1,310 | `4c3cb8bd313feedaae00009f166e4a0028264a2703601c48e78b194af9a7f9ad` |
+| d3 | 1,381 | `e7ca30b723e4b46c70081cfe4ad6d29a6592e79292263339d9936a2aa399c9ee` |
+| d4 | 1,263 | `711f4533bb5da32f87ba3467d8886d0cce4356124fcc215e580c2c43005908d1` |
+| d5 | 1,096 | `13ac32644307a0fe37720cd789b11193fecc6440cb5733f82a991b7ceeebd11e` |
+| d6 | 1,323 | `4ca104b04f903479089ff931acaf0da39745e13ef7fe662c0b3e1845e0f6eb0d` |
+| d7 | 1,212 | `0141bdc5e59456fb62958d290d8e88bb62810ec594c2414f84f70d8111f583fa` |
+| d8 | 1,326 | `7603d62327532ea1ac8b3a993fc7e5f019834f2c3898537f29d40492e130a8b9` |
+
+The files are in `runs/drafts/`, as each session returned them, unedited. **The fault of the first eight is gone:** every draft reads the call's arguments, none says an argument is missing from the list, and none carries a fallback section for a gate that cannot see them. One draft opens with a sentence about how its answer was delivered; it stays in the file, since a draft is what the session returned.
+
+**Next, as registered:** the first compile of each draft, scored on the practice set only, and the futility check.
