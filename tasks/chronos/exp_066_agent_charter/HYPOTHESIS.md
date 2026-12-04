@@ -431,3 +431,21 @@ Sixteen fresh sessions of Claude Opus (`claude-opus-5-5`, read from each transcr
 **What has been run.** Each of the sixteen gates was run on the two dev cases with `--no-labels`, to see that it loads; every one of them returned a decision on both. No gate has been run on `cases.json` or `named3.json`. The compiles for the A2 documents, and for A3 if Andrei runs it, come next; the scoring starts after the last of them is harvested and hashed.
 
 **Added to the kit before any score:** `kit/build66.py rules`, which counts each compile's rules by status (compiled, vague, no field) for H4. It reads `rules.tsv` only.
+
+## The local audits ran slow, and the script's waiting limit was raised (2026-12-04, 16:35, three of eight audits in)
+
+**The registered time did not hold.** The section on A2's settings says an audit takes at most 26 minutes. The first took 20 minutes; the second took 43 and the third 38.
+
+| Audit | Tokens out | Seconds | Tokens a second |
+|---|---|---|---|
+| `d34e6ba` | 15,373 | 1,177 | 13.1 |
+| `d4b8267` | 17,044 | 2,567 | 6.6 |
+| `d80153f` | 12,177 | 2,299 | 5.3 |
+
+**The machine is clamped, and the sensors do not show heat.** At 16:32 `notifyutil -g com.apple.system.thermalpressurelevel` read 4, the highest level; it read 0 before the smokes and 1 after them. Two `powermetrics` samples showed the GPU held at 338 to 796 MHz and about 1.0 W. The hottest of the machine's temperature sensors read 57.7 °C. Ollama had no model loaded, and the two idle servers of the older experiment were the only other model processes. The fourth audit was writing about 5 tokens a second.
+
+**What it changes.** No bar in this experiment is a time. The audits are written by the same model file with the same seed and the same limits, whatever the speed, so the three audits already in stand and are not re-run.
+
+**What it puts at risk.** `kit/audit66.py` waited at most one hour for an answer. At 5 tokens a second, an audit that uses its whole 20,480 tokens takes 68 minutes, so a long audit would have been cut off by the script and lost. None was: the longest so far took 43 minutes.
+
+**The change.** The wait is now four hours (`timeout=14400`). It changes nothing the model is sent and no setting of the server. It was made while the fourth audit was running, so the running process still has the old limit; the new one applies from the next start of the script. If a request hits the old limit before that, the script stops, the audit in progress is lost, and the same command resumes with the audits that are left.

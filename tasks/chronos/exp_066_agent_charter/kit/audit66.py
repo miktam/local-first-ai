@@ -99,7 +99,7 @@ def main() -> int:
         for p in todo:
             body = {"messages": [{"role": "user", "content": p.read_text(encoding="utf-8")}],
                     "seed": SEED, "max_tokens": a.max_tokens}
-            d, secs = post(body, timeout=3600)
+            d, secs = post(body, timeout=14400)
             ch = d["choices"][0]
             m = ch["message"]
             content = m.get("content") or ""
