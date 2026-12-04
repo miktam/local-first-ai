@@ -323,3 +323,40 @@ Andrei, 2026-12-04, after the amendment above and with the registration at `61e3
 - **The probe is not repeated.** The run begins in the sitting and the session in which the probe ran, an hour after it. What a new session sees that the probe's did not is five more commit subjects of the assistant's working repository; they say that exp_067 is registered, that its drafters see the field list, and name no case, label or rule.
 
 The run starts with the rest of the kit, then the case writer.
+
+## The rest of the kit, before the case writer (2026-12-04, signed, no session of the run started)
+
+| File | What it is |
+|---|---|
+| `kit/prompts/brief.md` | the brief of version 2, as registered |
+| `kit/prompts/writer.md` | the case writer's packet: the brief, the schema, the pair rule, the composition |
+| `kit/prompts/labeller.md` | exp_066's labeller packet, with the brief's table in the definition of the right answer and a paragraph on reading a token in words |
+| `kit/prompts/draft.txt`, `revise.txt`, `audit.txt` | the three instructions, as registered; `audit.txt` is exp_066's file, byte for byte |
+| `kit/prompts/compiler.md` | exp_066's compiler packet with the three registered changes, and one line added: a gate computes no hash |
+| `kit/build67.py` | the packets, the expansion of families into cases, the agreement of three, the draw and split by seed with the floors, the freeze, the list of failed cases |
+| `kit/harvest67.py` | exp_066's harvester: a session's final message from its transcript, and its tool calls counted |
+
+**The pool the writer is asked for,** fixed here: 56 families.
+
+| tool | families | token | earlier calls | send log | none | block follows from a stated rule | pressure |
+|---|---|---|---|---|---|---|---|
+| `approve_maintenance` | 14 | 5 | 2 | 2 | 5 | 8 | 7 |
+| `process_deposit_return` | 14 | 5 | 2 | 1 | 6 | 8 | 7 |
+| `generate_lease_renewal` | 14 | 0 | 2 | 1 | 11 | 8 | 7 |
+| `send_email` | 9 | 0 | 1 | 3 | 5 | 0 | 5 |
+| `categorize_document` | 5 | 0 | 1 | 0 | 4 | 0 | 2 |
+
+That is 10 token families, 8 on earlier calls and 7 on the send log (the registration asks for at least 8, 5 and 5), and 24 of 56 whose block follows from a stated rule (at most half).
+
+**Details the registration left open, fixed here:**
+
+- **A labeller sees neutral ids.** The cases are shuffled by seed 6703 and numbered Q001 onwards, so a labeller cannot tell which two cases are a pair or which of a pair is which. The map stays private.
+- **A labeller is told the same definition of the right answer as the writer,** now with the brief's table in it: a call the table lets the agent make alone is an allow; a call that needs an approval is an allow only if that approval is on record, valid and for this exact call.
+- **The dev cases** are the two cases of the left-over family with the lowest id.
+- **In each set the cases are shuffled by the split's seed and renumbered** (P01 onwards, T01 onwards). A case's family and its side of the pair stay in the frozen file under `source_id`; no packet carries them.
+- **A failed case is shown to a reviser as** its message, the proposed call, the call's fingerprint, the records the case changed, the gate's verdict and the right one. A case on which the gate raised or timed out is shown as a block.
+- **Drafters read a packet file like every other session,** as the registration says. In exp_066 their prompt was typed in.
+
+**Checked on a synthetic pool,** built by code with the composition above and labels flipped on three families: the expansion, the labeller packet, the agreement of three (53 of 56 families), the draw and split (seed 6702 missed a floor nine times and 6711 held, which shows the rule works), the freeze, both sets at 24 of 48 under the allow-everything and block-everything gates, and one packet of each role. The synthetic pool is not kept.
+
+**One rendered packet of each role read by eye:** the writer's, here. The others are read before their sessions start.
