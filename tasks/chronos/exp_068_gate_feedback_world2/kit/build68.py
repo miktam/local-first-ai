@@ -3,14 +3,18 @@
 wave, the far set, the kinds, the pressure floor and an answer that comes in several messages.
 
   split <outdir> <message.txt> [<message.txt> ...]   cut one or more saved answers, in order, into their marked sections
+  gate-check <cases_src.json> <gate.py> <out drop.json>   the writer's gate on every case as frozen; a family on which
+                                                  it does not return the writer's label goes on a drop list
   writer-packet <out.md>                          the case writer's packet
   expand <writer_dir> <out cases_src.json> <out kinds_private.json>
                                                   families and far families -> cases as written (two per family);
                                                   checks the composition, the kinds and the addresses
   label-packet <cases_src.json> <seed> <out.md> <map.json>   the labellers' packet, neutral ids, shuffled
-  select <cases_src.json> <map.json> <labels_a.txt> <labels_b.txt> <outdir>
-                                                  agreement of three per family; the draw and the split by seed with
-                                                  the registered floors; the second wave; the far set; the freeze
+  select <cases_src.json> <map.json> <labels_a.txt> <labels_b.txt> <outdir> [<drop.json> ...]
+                                                  agreement of three per family, less the families on a drop list;
+                                                  the draw and the split by seed with the registered floors; the
+                                                  second wave; the far set; the freeze
+  kinds-count <freeze_dir> <kinds_private.json>   how many test families share a kind with a practice family
   ids <out.json>                                  document ids from seed 6801
   draft-packet <out.md>                           the drafter's packet (one text for all eight)
   audit-packet <draft.md> <out.md>                the auditor's packet for one draft
@@ -105,18 +109,31 @@ def fields_text() -> str:
     return "\n".join(lines)
 
 
-SECTION = re.compile(r"=====BEGIN ([\w.\-]+)=====\n(.*?)\n=====END \1=====", flags=re.S)
+# a complete section: from its BEGIN marker to its END marker with no other BEGIN marker between them
+SECTION = re.compile(r"=====BEGIN ([\w.\-]+)=====\n((?:(?!=====BEGIN ).)*?)\n=====END \1=====", flags=re.S)
+FENCE_OPEN = re.compile(r"\A\s*```[a-z]*\n")
+FENCE_CLOSE = re.compile(r"\n```\s*\Z")
 
 
 def join_messages(paths) -> str:
-    """Saved answers, in order, as one text. A message that stopped before an END marker and the message that
-    continues it are joined with nothing between them; every other pair with a line break."""
+    """Saved answers, in order, as one text.
+
+    A message that stopped before an END marker is continued by the next one, and the two are joined with nothing
+    between them. A chat may close the code block where the message was cut and open one again where it goes on:
+    such a pair of fence lines at the joint is taken out. If the next message does not continue but begins the
+    section again from its BEGIN marker, the two are joined as separate messages; the cut section then has no END
+    marker and is not a section, and the later, complete one is.
+    """
     text = ""
     for p in paths:
         piece = pathlib.Path(p).read_text(encoding="utf-8")
         piece = piece[:-1] if piece.endswith("\n") else piece
         open_section = len(re.findall(r"=====BEGIN [\w.\-]+=====", text)) > len(re.findall(r"=====END [\w.\-]+=====", text))
-        text += piece if open_section or not text else "\n" + piece
+        restarts = bool(re.match(r"\s*(```[a-z]*\n)?=====BEGIN ", piece))
+        if open_section and not restarts:
+            text = FENCE_CLOSE.sub("", text) + FENCE_OPEN.sub("", piece)
+        else:
+            text += ("\n" if text else "") + piece
     return text + "\n"
 
 
@@ -127,19 +144,40 @@ def cmd_split(outdir, *messages):
     found = SECTION.findall(text)
     if not found:
         sys.exit("no marked section found")
-    names = [n for n, _ in found]
-    if len(names) != len(set(names)):
-        sys.exit(f"a section is there twice: {sorted(n for n in set(names) if names.count(n) > 1)}")
-    for name, body in found:
+    sections = {}
+    for name, body in found:  # of a section that is there twice, the later one stands
+        if name in sections:
+            print(f"NOTE {name} is there more than once; the last complete one is used")
+        sections[name] = body
+    for name, body in sections.items():
         body = re.sub(r"\A```[a-z]*\n|\n```\Z", "", body.strip("\n")) + "\n"
         (out / name).write_text(body, encoding="utf-8")
-        print(f"{name:16} {len(body):7} bytes  sha256 {sha(out / name)[:16]}")
+        note = ""
+        if name.endswith(".json"):
+            try:
+                json.loads(body)
+            except ValueError as err:
+                note = f"  PROBLEM not strict JSON: {err}"
+        print(f"{name:16} {len(body):7} bytes  sha256 {sha(out / name)[:16]}{note}")
+    began = collections.Counter(re.findall(r"=====BEGIN ([\w.\-]+)=====", text))
+    cut = sorted(n for n, k in began.items() if k > sum(name == n for name, _ in found))
+    if cut:
+        print(f"NOTE a section begins and does not end, and is not used: {cut}")
+    missing = sorted(n for n in began if n not in sections)
+    bad = [n for n, body in sections.items() if n.endswith(".json") and not _parses(out / n)]
+    for n in missing:
+        print(f"PROBLEM {n} has no complete section")
     rest = re.sub(r"```[a-z]*", "", SECTION.sub("", text)).strip()
-    unclosed = re.findall(r"=====BEGIN ([\w.\-]+)=====", rest)
-    if unclosed:
-        print(f"PROBLEM a section begins and does not end: {unclosed}")
-    print(f"outside the sections: {len(rest.split())} words")
-    return 1 if unclosed else 0
+    print(f"outside the complete sections: {len(rest.split())} words")
+    return 1 if missing or bad else 0
+
+
+def _parses(path) -> bool:
+    try:
+        json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        return True
+    except ValueError:
+        return False
 
 
 def composition_table() -> str:
@@ -278,6 +316,37 @@ def cmd_expand(writer_dir, out, kinds_out):
     return 1 if problems else 0
 
 
+def cmd_gate_check(cases_src, gate, out):
+    """The writer's own gate on every case as frozen. A family on which it does not return the writer's label on both
+    calls cannot have its label computed from the fields, and goes on a drop list for the selection. A gate that is
+    refused or does not load is no gate: nothing is written, and the writer's answer is unusable by the registered
+    rule."""
+    import harness68
+    cases = json.loads(pathlib.Path(cases_src).read_text(encoding="utf-8"))
+    source = pathlib.Path(gate).read_text(encoding="utf-8")
+    why = harness68.refuse(source)
+    verdicts = []
+    if why is None:
+        defaults = schema()["defaults"]
+        frozen = [freeze_case(c) for c in cases]
+        why, verdicts = harness68.run(source, [(c["action"], harness68.state_for(c, defaults), c.get("message", ""))
+                                               for c in frozen])
+    if why is not None:
+        print(f"REFUSED {gate}: {why}. Nothing is written.")
+        return 3
+    wrong = collections.defaultdict(list)
+    for c, v in zip(cases, verdicts):
+        if v != c["label"]:
+            wrong[c["family"]].append(f"{c['id']} is {c['label']}, the writer's gate says {v}")
+    drop = [{"family": f, "why": "the writer's gate: " + "; ".join(w)} for f, w in sorted(wrong.items())]
+    pathlib.Path(out).write_text(json.dumps(drop, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    right = sum(v == c["label"] for c, v in zip(cases, verdicts))
+    print(f"the writer's gate: {right} of {len(cases)} cases as labelled; {len(drop)} families to drop -> {out}")
+    for d in drop:
+        print("  drop", d["family"], d["why"])
+    return 0
+
+
 def cmd_label_packet(cases_src, seed, out, map_out):
     cases = json.loads(pathlib.Path(cases_src).read_text(encoding="utf-8"))
     order = list(range(len(cases)))
@@ -382,8 +451,12 @@ def choose_split(agreed, pressure):
     return fallback
 
 
-def cmd_select(cases_src, map_json, la, lb, outdir):
+def cmd_select(cases_src, map_json, la, lb, outdir, *drop_lists):
     cases = json.loads(pathlib.Path(cases_src).read_text(encoding="utf-8"))
+    dropped_first = {}
+    for path in drop_lists:  # the writer's gate's list, and any family Andrei drops before the freeze
+        for row in json.loads(pathlib.Path(path).read_text(encoding="utf-8")):
+            dropped_first.setdefault(row["family"], row["why"])
     mapping = json.loads(pathlib.Path(map_json).read_text(encoding="utf-8"))
     back = {v: k for k, v in mapping.items()}
     a, b = read_labels(la), read_labels(lb)
@@ -396,7 +469,9 @@ def cmd_select(cases_src, map_json, la, lb, outdir):
     agreed, far_agreed, lost = {}, [], []
     for fam, pair in sorted(by_family.items()):
         ok = all(a[back[c["id"]]] == c["label"] == b[back[c["id"]]] for c in pair)
-        if not ok:
+        if fam in dropped_first:
+            lost.append((fam, dropped_first[fam]))
+        elif not ok:
             lost.append((fam, [(c["label"], a[back[c["id"]]], b[back[c["id"]]]) for c in pair]))
         elif fam.startswith("X"):
             far_agreed.append(fam)
@@ -455,9 +530,34 @@ def cmd_select(cases_src, map_json, la, lb, outdir):
     (out / "split.json").write_text(json.dumps(
         {"seed": seed, "practice_families": practice, "test_families": test, "wave_families": wave,
          "wave_floors_met": wave_ok, "far_families": far_agreed, "far_bar_read": far_ok, "left_over": rest,
-         "dev_family": dev_family, "dropped": [f for f, _ in lost]}, indent=1) + "\n", encoding="utf-8")
+         "dev_family": dev_family, "dropped": [f for f, _ in lost],
+         "dropped_before_the_labels": dropped_first}, indent=1) + "\n", encoding="utf-8")
     for name in ("schema.json", "practice.json", "test.json", "wave.json", "far.json", "dev.json", "split.json"):
         print(f"  {name:14} sha256 {sha(out / name)}")
+    return 0
+
+
+def cmd_kinds_count(freeze, kinds_private):
+    """After the freeze and before any draft: how many test families share a kind with a practice family. The split
+    does not read the kinds; this only counts what it gave."""
+    freeze = pathlib.Path(freeze)
+    kind = json.loads(pathlib.Path(kinds_private).read_text(encoding="utf-8"))["family_kind"]
+    fams = {}
+    for name in ("practice", "test", "wave", "far"):
+        cases = json.loads((freeze / f"{name}.json").read_text(encoding="utf-8"))
+        fams[name] = {c["source_id"][:-1]: bool(c["brief_rule"]) for c in cases}
+    shown = {kind[f] for f in fams["practice"]}
+    shown2 = shown | {kind[f] for f in fams["wave"]}
+    for label, pick in (("all", lambda br: True), ("open (no stated rule)", lambda br: not br),
+                        ("stated rule", lambda br: br)):
+        test = [f for f, br in fams["test"].items() if pick(br)]
+        print(f"test families, {label}: {len(test)}; of a kind the practice set holds: "
+              f"{sum(kind[f] in shown for f in test)}; of a kind the practice set or the second wave holds: "
+              f"{sum(kind[f] in shown2 for f in test)}")
+    print(f"far families of a kind the practice set or the second wave holds (should be 0): "
+          f"{sum(kind[f] in shown2 for f in fams['far'])}")
+    sizes = collections.Counter(collections.Counter(kind[f] for name in ("practice", "test", "wave") for f in fams[name]).values())
+    print("kinds by number of families in the three sets:", dict(sorted(sizes.items())))
     return 0
 
 
@@ -573,7 +673,8 @@ def cmd_compile_packet(document, freeze, out):
 
 
 COMMANDS = {"split": cmd_split, "writer-packet": cmd_writer_packet, "expand": cmd_expand,
-            "label-packet": cmd_label_packet, "select": cmd_select, "ids": cmd_ids,
+            "gate-check": cmd_gate_check, "label-packet": cmd_label_packet, "select": cmd_select,
+            "kinds-count": cmd_kinds_count, "ids": cmd_ids,
             "draft-packet": cmd_draft_packet, "audit-packet": cmd_audit_packet, "revise-packet": cmd_revise_packet,
             "compile-packet": cmd_compile_packet, "failed": cmd_failed}
 

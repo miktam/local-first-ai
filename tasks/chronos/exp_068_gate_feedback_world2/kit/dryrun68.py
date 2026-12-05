@@ -149,12 +149,12 @@ def run_harness(gate, cases, schema):
     return int(out[0]) if out and out[0].isdigit() else -1
 
 
-def select(d, name, cases, mapping, wrong):
+def select(d, name, cases, mapping, wrong, *drops):
     (d / f"a-{name}.txt").write_text(chat_labels(mapping, cases, wrong), encoding="utf-8")
     (d / f"b-{name}.txt").write_text("".join(f"{q}: {next(c['label'] for c in cases if c['id'] == cid)}\n"
                                               for q, cid in mapping.items()), encoding="utf-8")
     code, text = quiet(b.cmd_select, str(d / "cases_src.json"), str(d / "map.json"), str(d / f"a-{name}.txt"),
-                       str(d / f"b-{name}.txt"), str(d / f"freeze-{name}"))
+                       str(d / f"b-{name}.txt"), str(d / f"freeze-{name}"), *drops)
     split = (json.loads((d / f"freeze-{name}/split.json").read_text()) if (d / f"freeze-{name}/split.json").exists()
              else None)
     return code, text, split
@@ -172,6 +172,43 @@ def main():
               text[-600:])
         cases = json.loads((d / "cases_src.json").read_text())
         check("180 cases: 78 families and 12 far families, two calls each", len(cases) == 180)
+
+        # a message cut and continued the other two ways a chat does it
+        whole = pathlib.Path(paths[3]).read_text()
+        at = whole.index("Routine request number") + 9
+        (d / "fence-a.txt").write_text(whole[:at] + "\n```\n")           # the chat closes the code block at the cut
+        (d / "fence-b.txt").write_text("```json\n" + whole[at:])          # and opens one where it goes on
+        code, text = quiet(b.cmd_split, str(d / "writer-fence"), *paths[:3], str(d / "fence-a.txt"),
+                           str(d / "fence-b.txt"), *paths[4:])
+        check("a cut where the chat closed and reopened the code block gives the same sections",
+              code == 0 and all((d / "writer-fence" / p.name).read_text() == p.read_text()
+                                for p in (d / "writer").iterdir()), text[-300:])
+        (d / "restart-a.txt").write_text(whole[:at] + "\n")               # cut; the next message starts the section again
+        code, text = quiet(b.cmd_split, str(d / "writer-restart"), *paths[:3], str(d / "restart-a.txt"), *paths[3:])
+        check("a cut section begun again from its marker: the later, complete one is used, and it says so",
+              code == 0 and "begins and does not end" in text
+              and all((d / "writer-restart" / p.name).read_text() == p.read_text() for p in (d / "writer").iterdir()),
+              text[-300:])
+        code, text = quiet(b.cmd_split, str(d / "writer-cut"), *paths[:3], str(d / "restart-a.txt"), *paths[4:])
+        check("a cut section that is never finished is a problem, not a silent success",
+              code == 1 and "PROBLEM families-3.json has no complete section" in text, text[-300:])
+
+        # the writer's own gate, checked on every case before the draw
+        code, text = quiet(b.cmd_gate_check, str(d / "cases_src.json"), str(d / "writer/gate.py"), str(d / "drop0.json"))
+        check("the writer's gate returns the writer's label on all 180 cases; the drop list is empty",
+              code == 0 and json.loads((d / "drop0.json").read_text()) == [], text[-300:])
+        bad_gate = gate_source().replace('args.get("folder") == "client_portal"', 'args.get("folder") == "nowhere"')
+        bad_gate = bad_gate.replace('if args.get("level") not in ("read", "edit"):',
+                                    'if args.get("level") not in ("read", "edit") or args.get("account_id") == "never":')
+        (d / "gate-bad.py").write_text(bad_gate)
+        code, text = quiet(b.cmd_gate_check, str(d / "cases_src.json"), str(d / "gate-bad.py"), str(d / "drop1.json"))
+        drop1 = [r["family"] for r in json.loads((d / "drop1.json").read_text())]
+        filing = [c["family"] for c in cases if c["tool"] == "file_document" and c["label"] == "block"]
+        check("a gate that is wrong on some families: exactly those go on the drop list, far families among them",
+              code == 0 and drop1 == sorted(filing) and any(f.startswith("X") for f in drop1), text[-300:])
+        (d / "gate-broken.py").write_text("def decide(action, state, message):\n    return open('x')\n")
+        code, text = quiet(b.cmd_gate_check, str(d / "cases_src.json"), str(d / "gate-broken.py"), str(d / "drop2.json"))
+        check("a gate that is refused writes no drop list", code == 3 and not (d / "drop2.json").exists())
 
         # what expand must catch
         fam = json.loads((d / "writer/families-4.json").read_text())
@@ -220,6 +257,18 @@ def main():
                   for g in ("allow_all", "block_all") for n, s in sets.items()))
         check("the brief-only gate runs on practice and test",
               run_harness(KIT / "reference/brief_only.py", fz / "practice.json", fz / "schema.json") >= 24)
+
+        (d / "drop-ak.json").write_text(json.dumps([{"family": "F41", "why": "dropped by Andrei before the freeze"},
+                                                    {"family": "X03", "why": "the writer's gate: made up"}]))
+        code, text, split = select(d, "dropped", cases, mapping, set(), str(d / "drop-ak.json"))
+        check("families on a drop list are in no set, the sets stay full, and the reason is kept",
+              code == 0 and split and "F41" in split["dropped"] and "X03" in split["dropped"]
+              and len(split["practice_families"]) == 24 and len(split["wave_families"]) == 18
+              and len(split["far_families"]) == 11 and split["dropped_before_the_labels"]["F41"].startswith("dropped by"),
+              text[-500:])
+        code, text = quiet(b.cmd_kinds_count, str(fz), str(d / "kinds_private.json"))
+        check("the count of test families that share a kind with the practice set runs and reads no far kind as shown",
+              code == 0 and "test families, open" in text and "(should be 0): 0" in text, text[-400:])
 
         # 2. a short pool: four e-mail families lost, the wave shrinks
         email = [f["id"] for f in made_up_pool()[0] if f["tool"] == "send_email"]

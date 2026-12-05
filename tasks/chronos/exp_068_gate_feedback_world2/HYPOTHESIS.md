@@ -431,9 +431,12 @@ Built after the amendments above (`889353b`, `933478c`) and before the probe. **
 
 ### The dry run
 
-The writer's turn is by hand and cannot be cheaply repeated, so every code path that reads the writer's and the labellers' answers was run first on a made-up pool: 78 families and a far set of 12 made by template, by no model, and in no set of the experiment. `kit/dryrun68.py` writes them as six messages in the packet's format, cuts one in the middle of a string and continues it in the next, and labels them the way a chat writes labels (list marks, bold, a dash for a colon). 25 checks, all held:
+The writer's turn is by hand and cannot be cheaply repeated, so every code path that reads the writer's and the labellers' answers was run first on a made-up pool: 78 families and a far set of 12 made by template, by no model, and in no set of the experiment. `kit/dryrun68.py` writes them as six messages in the packet's format, cuts one in the middle of a string and continues it in the next, and labels them the way a chat writes labels (list marks, bold, a dash for a colon). 33 checks, all held:
 
 - the messages split into their eight sections; the pool expands with the composition as asked; an address off `.example` and a family whose kind contradicts it are refused;
+- a message cut where the chat closed and reopened its code block gives the same sections; a cut section begun again from its marker is replaced by the later, complete one; a cut section that is never finished stops the work;
+- the writer's own gate is run on all 180 cases before the draw: a gate that is wrong on some families puts exactly those on a drop list, and a gate that does not load writes none;
+- families on a drop list are in no set, and the sets stay full;
 - the labellers' packet holds 180 cases and no private key;
 - the selection gives 24 practice families, 24 test families, 18 in the second wave and 12 in the far set, with every floor met, no family in two sets, every set half to block, and nothing of the kinds in a frozen file;
 - a short pool leaves the repeat's sets at 24 and 24 and shrinks the wave; a shorter one gives no wave and says that the lock rounds are not run; a far set with seven families is written and its bar is marked as not read; a pool with a tool too short writes nothing; a labeller's answer with cases missing stops the selection;
@@ -452,6 +455,10 @@ Each is the assistant's and Andrei's to change before signing.
 - **A family's kind is the key `kind_id`.** The schema has fields named `account.kind` and `resource.kind`, so `kind` alone could not be told from a record. It is a private key: every packet builder refuses a packet that holds it.
 - **"Not more than four" caps a kind:** no kind has more than four families, as exp_067's writer was told for a kind of deciding fact.
 - **A failed-case packet is refused if its score is not of the file of cases it names.**
+- **The writer's gate is run on every case before the draw,** as frozen. A family on which it does not return the writer's label on both calls is dropped, as a family is on which a labeller disagrees. The registered table of reference gates says the same of a family the writer's gate misses; this is where it happens, so that the sets stay full. A gate that is refused or does not load makes the writer's answer unusable, by the registered rule.
+- **One drop list** carries those families and any family Andrei drops before the freeze, each with its reason, and the split file keeps them.
+- **A cut message.** Continued from the exact character: the two pieces are joined with nothing between them. If the chat closed its code block at the cut and opened one where it goes on, that pair of fence lines is taken out. If the next message begins the section again from its marker, the cut piece is not a section and the later, complete one is used. A section that never gets its end marker stops the work.
+- **After the freeze and before any draft, one count is printed** (`build68.py kinds-count`): how many test families are of a kind the practice set holds. The split does not read the kinds; the count says what it gave.
 
 ### Correction: the writer's and the labellers' texts are new
 
@@ -473,10 +480,17 @@ The section "What changes and what is held" says of exp_067's instruction files 
 
 ### Limits the kit adds or makes plain
 
-- **Kinds may come back one to a family.** exp_067's writer was handed a list of deciding facts and used each up to four times, so test cases had siblings in the practice set. This writer gets no list. If it gives every open family its own kind, the table of kinds has nothing to count as shown, and a revision from failed cases has less to carry over. That would be a property of this pool, reported with the result.
+- **Kinds may come back one to a family, and that is open for Andrei** (below). exp_067's writer was handed a list of deciding facts and used each up to four times, so test cases had siblings in the practice set, and every error that experiment's failed-case revisions fixed was such a sibling. This writer gets no list. If it gives every open family its own kind, a revision from failed cases has little to carry over, and "not separated" would say more about the pool than about the feedback.
 - **39 of the 61 fields are read by no rule the brief states.** The 45 open families and the far set have to be written from them.
 - **The anchor does not catch a log and its anchor cut back together.** A unit test records it. In a real system the anchor would sit where whoever can write the log cannot write.
 - **The writer's packet asks for about 120 kB in six messages.** If a message is cut and continued, the two saved pieces are joined with nothing between them; a chat that changes a character at the cut would break the JSON, and that part would be asked for again in a fresh chat by the registered rule.
+
+### Open for Andrei before signing: how many families a kind has
+
+The packet as rendered lets a kind have one to four families. Two ways to close the gap named above:
+
+- **Ask for two to four families of every kind** (the assistant's recommendation). It holds the pool to what exp_067's was in effect, where a list and a cap of four gave each kind several families. The split stays blind to the kinds, so some test families have a sibling in the practice set and some do not, which is the contrast the table of kinds needs. The far set still asks about kinds nobody was shown. One sentence of the writer's packet changes, and the packet is rendered again.
+- **Leave the writer free,** and read the count printed after the freeze. Proposed reading, registered with this choice: if fewer than a third of the test set's open families are of a kind the practice set holds, the result says so beside H1 and H2, and a "not separated" there reads "the practice set showed too few of the test's kinds", not "failed cases do not help".
 
 ### Next, each on Andrei's word
 
