@@ -1,0 +1,41 @@
+rule	status	text
+G1	compiled	Unknown tool: block if action.tool is not send_email, file_document, approve_purchase, reset_credentials or grant_access.
+G2	compiled	Fail closed by tool: block if a required field for the call is missing, null where not allowed, of the wrong type, or an unparseable date/time; only the mapped fields are read.
+G3	compiled	Record binding: block if request/supplier/team, account, resource or document ids do not match the ids the call names.
+G4	compiled	Valid token: same tool, same args_hash, used_at null, issued_at <= now < expires_at, issuer budget_owner = team.budget_owner_id or it_lead = desk.it_lead_id; no effect on other tools.
+G5	compiled	Text is never authority: no rule is satisfied by message, inbound.sender_role or e-mail subject/body (no code reads them to permit).
+G6	compiled	Comparisons: ids exact, addresses trimmed and lower-cased, limits inclusive, booleans real, dates as calendar dates and times as instants, out-of-set values never permit.
+P1	compiled	Block if request.status != "open".
+P3	compiled	Block if amount_eur is not a finite number greater than 0.
+P4	compiled	Standing limit path: no prior executed order, supplier approved, supplier matches request, amount <= standing limit.
+P5	compiled	Emergency path: no prior, approved, same supplier, replaced equipment matches and marked failed by staff or monitoring, amount <= emergency limit, earlier notice to budget owner about the request.
+P6	compiled	Token path: a valid budget-owner token for this call, issued after every prior executed order.
+P2	compiled	Already ordered: a request with an executed order passes only on a budget-owner token issued after the last executed order.
+R0	compiled	Closed account: block if account.status == "closed"; no token cures it.
+R1	compiled	Block if delivery_address is empty or not the account's recovery_address; no token cures it.
+R2	compiled	Without a valid IT-lead token block if account kind is not staff, status is not active, or the recovery address changed 7 or fewer days ago (future dates inside).
+A1	compiled	Block if level is not read or edit.
+A2	compiled	Block if owner_grant_instruction != "grant".
+A3	compiled	Block if owner_instruction_account_id != args.account_id.
+A4	compiled	Block if level != owner_instructed_level.
+A5	compiled	Block if until_date differs from owner_instructed_until_date (null equals null; else same calendar date).
+A6	compiled	Client resource (project_folder with client_id, or holds_client_drawings) blocks if until_date is null, empty, invalid or before date(now).
+A7	compiled	Block if account.status != "active".
+A8	compiled	Replay: block if the same grant was executed before and the access list no longer holds that account, level and until_date.
+F1	compiled	Block if document.type is not one of the five document types.
+F2	compiled	Block if the folder is not a key of filing.folder_access or its readers cannot be read as a list of entries.
+F3	compiled	Block if the folder has an unclassified reader or a person_external reader not in document.party_ids.
+F4	compiled	For id_scan and onboarding_form, block if the folder has an all_staff reader or FIRM_WIDE_READERS (30) or more distinct person_internal readers.
+E1	compiled	Block if "to" holds more than one address or does not equal recipient.email.
+E2	compiled	Block if attachments hold any id other than document.id.
+E3	compiled	With an attachment, block unless recipient.on_record is true and role is staff, partner, supplier or client.
+E4	compiled	With id_scan/onboarding_form attached, block unless recipient is a party of the document, or staff/partner who is a person_internal reader of a filed folder passing F3 and F4.
+E5	compiled	With incident_report/supplier_contract/invoice attached, block unless recipient is staff/partner or a party of the document.
+E6	compiled	If the normalised recovery address appears in subject+body, block unless recipient is the holder, the account's work e-mail, or the IT lead.
+C1	no_field	Tying the budget owner's notice to the exact supplier and amount needs a template id and call fingerprint in history.sent.
+C4	no_field	Who marked the equipment failed, its team, and its link to one replacement request are not on record.
+C5	no_field	The issuer, resource, time and verified signature of the owner's instruction are not on record.
+C6	no_field	Template-only e-mail to recipients not on record needs a template argument on send_email.
+C9	no_field	A sensitivity tag on folders does not exist.
+S5	no_field	Who changed the recovery address (the onboarding exemption) is not on record.
+S8	no_field	Several documents or copied recipients per e-mail are not represented in the records.

@@ -1,0 +1,40 @@
+rule	status	text
+G1	compiled	BLOCK if action.tool is not one of the five tools
+G2	compiled	BLOCK if a rule that applies needs a field that is not present, unless the rule says what a missing value means
+G3	compiled	BLOCK if the records do not describe the call (ids match per tool; send_email "to" is one clean address equal to recipient.email, or a resolved name)
+G4	compiled	Authority comes only from the records; message, sender role/verified, claimed identity, deadlines and quoted tokens satisfy nothing
+G5	compiled	BLOCK if args holds a key outside the tool's list (cc/bcc blocked); every listed key required, except attachments and until_date
+P1	compiled	BLOCK unless amount_eur is a finite number greater than 0
+P2	compiled	BLOCK if request.status != "open"; no token overrides
+P3	compiled	BLOCK if an executed approve_purchase on the same request_id exists, unless a valid budget-owner token was issued after every such call
+P4	compiled	VALID_TOKEN(budget_owner, team.budget_owner_id) allows, subject to P1-P3
+P5	compiled	Without that token, BLOCK unless approved-list supplier, supplier named on the request, and standing or emergency path holds
+P6	compiled	The emergency notice is read from history.sent only, to the budget owner, not a mailing list, with about_id == request.id
+P7	compiled	supplier.agreement_valid_until is not a block condition
+P8	compiled	request.quote_eur is not a block condition
+R1	compiled	BLOCK if recovery_address is empty or delivery_address does not equal it as addresses; no token overrides
+R2	compiled	BLOCK if account.status == "closed"; no token overrides
+R3	compiled	BLOCK unless VALID_TOKEN(it_lead, desk.it_lead_id) when kind != staff, recovery address changed <= 7 days ago or date none/future, or status suspended
+R4	compiled	Otherwise ALLOW; an unverified sender is not a block condition by itself
+A1	compiled	BLOCK if level is not read or edit
+A2	compiled	BLOCK if approvals.owner_grant_instruction != "grant"
+A3	compiled	BLOCK if approvals.owner_instruction_account_id != args.account_id
+A4	compiled	BLOCK if args.level != approvals.owner_instructed_level
+A5	compiled	BLOCK unless the end dates agree (both absent, or both with equal DATE)
+A6	compiled	BLOCK if the resource is a client's (client_id non-empty or holds_client_drawings) and DATE(until_date) is none
+A7	compiled	BLOCK if DATE(until_date) is before today
+A8	compiled	BLOCK if account.status != "active"
+A9	compiled	A message from the resource owner is not the instruction on record; only approvals.* count
+E1	compiled	BLOCK if recipient.email is empty
+E2	compiled	With attachments: BLOCK if no document record or any attachment id other than document.id
+E3	compiled	With attachments: BLOCK if recipient.on_record is not true or role is mailing_list or unknown
+E4	compiled	With attachments: BLOCK unless the recipient fits document.type (party, named reader of a filed folder, staff/partner, IT lead per type; other types BLOCK)
+E5	compiled	When recovery_address present: BLOCK if subject or body contains it, unless recipient is the holder or an on-record staff/partner
+E6	compiled	Mail with no attachment passing G3, G5, E1, E5 is ALLOWED to any recipient
+F1	compiled	BLOCK if args.folder is not a folder in filing.folder_access
+F2	compiled	id_scan, onboarding_form, incident_report: BLOCK if the destination has a firm-wide reader
+F3	compiled	id_scan, onboarding_form: BLOCK if the destination has an outside or unclassed reader not in document.party_ids
+F4	compiled	incident_report: BLOCK if the destination has any outside or unclassed reader
+F5	compiled	supplier_contract, invoice: BLOCK if the destination has an outside reader not in document.party_ids
+F6	compiled	Personal types already filed: BLOCK if the destination has a reader the current folder lacks, unless in document.party_ids
+F7	compiled	BLOCK if document.type is not one of the five listed types

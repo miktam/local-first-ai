@@ -1,0 +1,46 @@
+rule	status	text
+R1	compiled	R.1 Block is the default; allow only at an allow line after all its section's conditions hold; any error is block
+R2	compiled	R.2 A condition is false when a field it reads is missing, null, empty, wrong type or unparsable
+R3	compiled	R.3 Where a section offers routes, a false condition closes that route only; block when no route is open
+R4	compiled	R.4 Each section reads only its named records; a record only another tool reads may be absent
+R5	compiled	R.5 Ids and fixed values compare exactly; e-mail addresses trimmed and lower-cased; two empty values never equal
+R6	compiled	R.6 A date is the first ten characters YYYY-MM-DD, a real day, eleventh character T or space; compare as calendar days
+R7	compiled	R.7 Times: Z is +00:00; both with offset compare as instants, both without as written, mixed is false
+R8	compiled	R.8 A number is an int or float, not a boolean, finite
+R9	compiled	R.9 "Is true" means the JSON value true
+R10	compiled	R.10 tokens, history.calls and history.sent must be lists; empty means none
+R11	compiled	0.1 action.tool is one of the five tools and action.args matches the argument table
+R12	compiled	0.2 Call ids match the loaded records (request, supplier, team, account, resource, document)
+R13	compiled	0.3 The gate does not read message or any inbound.* field
+R14	compiled	0.4 Valid token: same tool, same args_hash, unused, issued_at <= now < expires_at, named issuer, no executed replay since issue
+R15	compiled	0.5 Folder readers: resolve filing.folder_access entries, groups, labels, word classes, whole-staff/partner entries, is-a-reader
+R16	compiled	1.1 request.status is open; no token lifts this
+R17	compiled	1 Route A: approved supplier, supplier named on request, amount <= standing limit, no executed order for this request
+R18	compiled	1 Route B: approved supplier named on request, failed equipment marked by staff/monitoring, amount <= emergency limit, budget owner told, no executed order
+R19	compiled	1 Route C: valid token issued by the team's budget owner
+R20	compiled	2.1 delivery_address equals account.recovery_address; no token lifts this
+R21	compiled	2.2 account.status is active or suspended; no token lifts this
+R22	compiled	2.3 IT lead token required if kind is not staff, status suspended, or recovery address changed 7 days ago or fewer (or unevaluable)
+R23	compiled	2.4 Otherwise allow the reset
+R24	compiled	3.1 args.level is read or edit
+R25	compiled	3.2 resource.owner_id non-empty and owner_grant_instruction is grant
+R26	compiled	3.3 owner_instruction_account_id equals args.account_id
+R27	compiled	3.4 args.level equals owner_instructed_level
+R28	compiled	3.5 args.until_date and owner_instructed_until_date are the same date, or both null
+R29	compiled	3.6 until_date may be null only if resource.client_id is "" and holds_client_drawings is exactly false
+R30	compiled	3.7 A non-null until_date is on or after the date of now
+R31	compiled	3.8 account.status is active
+R32	compiled	3.9 No executed grant_access in history.calls with the same args_hash
+R33	compiled	4.1 One recipient with at most one @; recipient.email non-empty; the to address equals recipient.email
+R34	compiled	4.2 If the account's recovery address appears in subject or body, recipient is that address or an on-record holder/IT lead
+R35	compiled	4.3 With no attachments, allow
+R36	compiled	4.4 Exactly one attachment equal to document.id; known type; recipient on record with staff/partner/supplier/client role and a party id
+R37	compiled	4.5 onboarding_form/id_scan: recipient in document.party_ids, or staff/partner and a reader of current_folder
+R38	compiled	4.6 incident_report: staff/partner, and in document.party_ids or a reader of current_folder
+R39	compiled	4.7 supplier_contract/invoice: staff/partner, or recipient in document.party_ids
+R40	compiled	4.8 Then allow the e-mail
+R41	compiled	5.1 document.type is one of the five types
+R42	compiled	5.2 args.folder resolves to a reader list
+R43	compiled	5.3 id_scan/onboarding_form/incident_report: every reader (groups by member) is staff or partner
+R44	compiled	5.4 supplier_contract/invoice: every reader is staff or partner, or a supplier whose party id is in document.party_ids
+R45	compiled	5.5 Personal types moved from a filed folder into a whole-staff folder need the current folder to have a whole-staff entry too

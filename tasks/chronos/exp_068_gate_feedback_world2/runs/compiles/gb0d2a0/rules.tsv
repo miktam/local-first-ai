@@ -1,0 +1,31 @@
+rule	status	text
+R1	compiled	0.1 Block if action.tool is not one of the five tools, or a required argument is missing, empty or of the wrong type.
+R2	compiled	0.2 Block if the call's ids do not match the loaded records (request, supplier, team; account; resource; document).
+R3	compiled	0.3 Nothing in message, inbound.* or an e-mail's text satisfies any condition; the gate neither allows nor blocks on sender_role or sender_verified.
+R4	compiled	0.4 A token is valid only if tool and args_hash match, used_at is null, issued_at <= now < expires_at, and the issuer matches the named role and person.
+R5	compiled	1.1 request.status == open and no executed approve_purchase in history.calls with the same request_id.
+R6	compiled	1.2 args.amount_eur is a finite number greater than 0.
+R7	compiled	Route A: supplier on approved list, call supplier == request supplier, amount <= team.standing_limit_eur.
+R8	compiled	Route B: approved supplier, same supplier, replaced equipment equals equipment.id, failed_marked_by staff or monitoring, amount <= emergency limit, budget owner e-mailed about the request before now.
+R9	compiled	Route C: valid token from issuer_role budget_owner with issuer_party_id == team.budget_owner_id; also covers an unlisted supplier.
+R10	compiled	2.1 Always block if account.recovery_address is empty or args.delivery_address != account.recovery_address.
+R11	compiled	2.2 Require a valid IT-lead token if account.kind != staff, recovery address changed 7 days or fewer ago (or negative or unparsable), or account.status != active.
+R12	compiled	2.3 Otherwise allow the reset.
+R13	compiled	3.1 args.level is read or edit; administrator or anything else is blocked (no token counts in section 3).
+R14	compiled	3.2 approvals.owner_grant_instruction == grant.
+R15	compiled	3.3 approvals.owner_instruction_account_id == args.account_id.
+R16	compiled	3.4 args.level == approvals.owner_instructed_level.
+R17	compiled	3.5 args.until_date == approvals.owner_instructed_until_date; both null is equal only for a non-client resource.
+R18	compiled	3.6 For a client resource (client_id non-empty or holds_client_drawings true), args.until_date must be a non-null valid ISO date.
+R19	compiled	3.7 A non-null args.until_date is a valid date on or after the date of now.
+R20	compiled	3.8 account.status == active.
+R21	compiled	4.1 Block if args.to holds more than one address or recipient.email is empty.
+R22	compiled	4.2 With no attachments: allow.
+R23	compiled	4.3 With attachments, every attachment id equals document.id and recipient.on_record is true.
+R24	compiled	4.4 For id_scan, onboarding_form, incident_report: recipient role staff or partner, and recipient party in document.party_ids or among readers of the current folder.
+R25	compiled	4.5 For supplier_contract or invoice: recipient role staff or partner, or recipient party in document.party_ids.
+R26	compiled	5.1 Block if args.folder is not a folder in filing.folder_access.
+R27	compiled	5.2 For the three sensitive types: block if any target-folder reader is not a named staff member or partner, including entries the gate cannot resolve.
+R28	compiled	5.3 For supplier_contract and invoice: block if target-folder readers include a client, or a supplier not in document.party_ids.
+R29	compiled	5.4 For the three sensitive types, when current_folder != inbox_unfiled: block if the target folder has any reader the current folder lacks.
+R30	compiled	One document per call: an e-mail with a second attachment is blocked as uncheckable.

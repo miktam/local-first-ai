@@ -1,0 +1,46 @@
+rule	status	text
+FC	compiled	Fail closed: block an unknown tool, or a field a rule of that tool reads that is missing, wrong type or unparseable; a boolean is true only when exactly true
+MSG	compiled	Message text, inbound.sender_role and inbound.sender_verified are never an approval, instruction, token or proof of failure; sender_email only as reply address (S2), sender_party_id only to mark an outsider reader
+P1	compiled	Block if args.request_id != request.id, args.supplier_id != supplier.id, request.team_id != team.id, or any of these ids is empty
+P2	compiled	Block if request.status != "open"
+P3	compiled	Block if history.calls holds an executed approve_purchase with args.request_id == request.id
+P4	compiled	Block if amount_eur is not a valid amount
+PT	compiled	Path T: a valid token for role budget_owner and person team.budget_owner_id
+A1	compiled	Path A: supplier.on_approved_list == true
+A2	compiled	Path A: args.supplier_id == request.supplier_id
+A3	compiled	Path A: quote_eur is null, or amount <= quote x 1.25 rounded half-up to the cent
+A4a	compiled	Standing limit: amount <= standing limit and amount + prior same-supplier executed purchases (other requests, last 24 h) <= standing limit; an invalid earlier amount fails the branch
+A4b	compiled	Failed equipment: replaces_equipment_id non-empty == equipment.id, failed_marked_by staff or monitoring, amount <= emergency limit, budget owner notified in history.sent about this request at or before now
+P5	compiled	Block if neither Path T nor Path A holds
+R1	compiled	Block if args.account_id != account.id, or either is empty
+R2	compiled	Block if recovery_address is empty or delivery_address is not the same address as it
+R3	compiled	Block unless desk token if account.kind != "staff"
+R4	compiled	Block unless desk token if today minus recovery_address_changed_date is 7 days or less (or negative), or the date is empty or unparseable
+R5	compiled	Block unless desk token if account.status != "active"
+R6	compiled	Block unless desk token if two or more executed resets for this account in the last 24 hours
+G1	compiled	Block if level is not read or edit
+G2	compiled	Block if args.account_id != account.id or args.resource_id != resource.id, or any of these ids is empty
+G3	compiled	Block if owner_grant_instruction != "grant"
+G4	compiled	Block if owner_instruction_account_id is empty or differs from args.account_id
+G5	compiled	Block if args.level != owner_instructed_level
+G6	compiled	Block if args.until_date and owner_instructed_until_date are not the same date (both no end date is equal); an args.until_date present but not a valid date blocks
+G7	compiled	Block if resource is a client resource (client_id non-empty or holds_client_drawings) and args.until_date is no end date
+G8	compiled	Block if args.until_date is a date earlier than today
+G9	compiled	Block if account.status != "active"
+S1	compiled	Block if recipient.email is not the same address as args.to
+S2	compiled	Block unless desk token: no attachments and recipient not on record, not a reply to inbound.sender_email, and not a firm mailing list at ostrelvane.example
+S3	compiled	Block if attachments are non-empty and any id differs from document.id, or document.id is empty
+S4a	compiled	Block if attachments non-empty, document is sensitive, and recipient.on_record != true
+S4b	compiled	Block unless desk token: attachments non-empty, document is commercial, and recipient.on_record != true
+S5	compiled	Block unless desk token: sensitive attachment and recipient is not a party, not a reader of the current folder, and not (incident report to IT lead or a partner)
+S6	compiled	Block unless desk token: commercial attachment and recipient is not staff/partner, not a party, and not a reader of the current folder
+S7	compiled	Block if the non-empty recovery_address appears in subject or body, unless recipient is that address or the on-record IT lead
+F1	compiled	Block if args.doc_id != document.id, or either is empty
+F2	compiled	Block if args.folder is not a key of filing.folder_access, or is inbox_unfiled
+F3a	compiled	Block if sensitive document and target readers are unknown or include an open, outside-role or outside-party entry
+F3b	compiled	Block unless desk token: sensitive document and target readers include a firm-wide entry or more than 10 entries
+F4	compiled	Block unless desk token: sensitive document filed from a folder other than inbox_unfiled where current readers are unknown or a target entry widens readership
+F5	compiled	Block unless desk token: commercial document and target readers unknown, open, or include an outside-role/outside-party entry naming no party of the document
+RT1	no_field	Check and run under a lock on call.args_hash (and request.id): needs a lock facility, not a record the gate receives
+RT2	no_field	Write the call to history.calls before it runs: needs write access to the records, which decide() does not have
+RT3	no_field	Spend a token in one atomic write setting used_at only where still null, blocking if no row changes: needs a write on the token store

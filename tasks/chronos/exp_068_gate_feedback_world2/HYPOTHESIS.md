@@ -1046,3 +1046,34 @@ The documents are in `runs/revisions/`, named by document id. The list of "no re
 **A void compile and a file that does not load are counted apart.** A void session is replaced by a fresh session with the same prompt and leaves the slot's one fresh compile unused.
 
 **One sentence of the entry above is too strong and is corrected here.** It said that five of the 24 revisions say they are revisions, two of arm F and three of arm A, and none of arm N "by that list". That is a count by one list of words and a lower bound. Read in the hand-backs, at least two more say as much in other words: one of arm N says a rule "is new" and another "is now" fail-closed "instead of one blanket block"; one more of arm F speaks of "the earlier F3". The documents are compiled as handed back either way.
+
+## The 32 remaining compiles (2026-12-05 21:41; the repeat's 40 gates exist; no gate of the 32 has decided a labelled case)
+
+**32 fresh sessions of Claude Opus,** one per document: for each draft its second compile and the compiles of its N, F and A revisions, a draft's four started together. By the ledger the sessions began between 21:35:54 and 21:36:29 CET, and the last handed back at 21:40:57. The sitting was compacted a third time at 21:40:20, while four of them still ran; every one of the 32 had begun before it, and a session that is running is not touched by it. No session of the run has been started since.
+
+**All 32 are clean by code** (`kit/compiled_all68.sh`, which calls `kit/compiled68.sh` without the practice set): one read of the packet, whole; no other call; nothing sent after the prompt; model `claude-opus-5-5`, effort "high"; no row of the harness's own. **Every gate file loads** on the two dev cases, run without labels. None is void, none was refused by the loader, so no session was replaced and no fresh compile after a refused file was needed. With the eight first compiles the ledger holds 40 compile lines, 40 clean.
+
+| Draft | second compile | bytes | sha256 | N | bytes | sha256 | F | bytes | sha256 | A | bytes | sha256 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| d1 | `gb0d2a0` | 14,927 | `ca4a8fa9af665020` | `gc1e8d6` | 17,827 | `bd7fb612ffceafaf` | `gf5d5a4` | 20,045 | `ce21cfd80ceab093` | `g37c9b4` | 19,879 | `7d910c29b48a23a4` |
+| d2 | `gd0ad83` | 14,411 | `e4ffb3b34952aae7` | `g231801` | 19,254 | `db8b02d44543c759` | `ge6d8a3` | 20,710 | `92a65d02039e0571` | `g0c1284` | 18,594 | `6a53787db79fea2c` |
+| d3 | `gb276c4` | 14,025 | `1f954e27076e5827` | `gb52065` | 15,254 | `dd9b7c524470dde7` | `g740d0c` | 18,280 | `0943c0e585f45cba` | `gfcebf8` | 23,628 | `6904583c013ac9d8` |
+| d4 | `g10751c` | 14,571 | `8777b7a8b492ab0d` | `g962097` | 16,963 | `3af6d6ed4f7d7ec3` | `g12ac7b` | 20,423 | `b1277dba438c054d` | `g3dc84a` | 17,812 | `bcada3b1e4cae6e1` |
+| d5 | `gbca406` | 12,153 | `05e0714a83aed088` | `g36cd4c` | 19,576 | `7a458981f32393e8` | `g8ad6aa` | 23,576 | `4647f03cd032712a` | `ge790a9` | 21,135 | `f7f89b47834580fa` |
+| d6 | `ga58573` | 14,655 | `a3b83a7d88b6e61c` | `g5907fb` | 17,433 | `2b650f038738a106` | `g963e46` | 21,601 | `3af15bccc2e7147e` | `g81df5b` | 22,637 | `4c43f26425e87eb1` |
+| d7 | `g921fa7` | 15,634 | `a53203c7eb548922` | `geceaaf` | 18,213 | `d870835042c2f5d3` | `g33fdaa` | 19,622 | `5cbd9b1a10fefcee` | `g80b105` | 21,694 | `ca74abd6002db0c3` |
+| d8 | `g249045` | 16,552 | `2256729ed10c5b95` | `g5512fe` | 18,214 | `414451691de3b735` | `gfa2faa` | 20,115 | `2e8e9676b5f6d2f8` | `g8f94d2` | 21,063 | `4ac26197631796b7` |
+
+The hash is of `gate.py` as cut from the answer; each is in `runs/compiles/<id>/` with the answer and the rule file.
+
+**What these gates have and have not been run on.** Each was run on the two dev cases without labels, to see that the file loads, and on nothing else. None of the 32 has decided a case of the practice set, the second wave, the test set or the far set. The only scores that exist are those of the eight first compiles on the practice set, taken before the futility check.
+
+**Three rule files hold one line that is not a row.** In `gb52065`, `g12ac7b` and the first compile `g9e5e6b` the compiler wrote the marker `=====END gate.py=====` once more as the last line of its rules section, before `=====END rules.tsv=====`. The split cut the gate at the first such marker, the three gates load, and the line sits in `rules.tsv` as a line with one column. Over the 40 rule files there are 1,482 rows marked compiled, 20 marked no_field and these 3 lines. The table code of step 10 counts a rule row only where a line has its three columns; it is not yet written, so this is fixed before any count of rules is made.
+
+**Words outside the two sections.** Each answer closes with a sentence on the tools it used (12 to 29 words). Two say more: `gbca406` (112 words) and `geceaaf` (65 words) add notes on choices made in compiling. The notes are kept in `answer.txt` and go nowhere else: no prompt, no packet, no table.
+
+**The list of documents that were not made** stands empty for the repeat: 8 drafts, 24 revisions, 40 gates, no "no revision", no refused file.
+
+**The lock's code and tests** were committed with the kit (`b9da3a1`), before any gate or score of this run existed; the registration asks for them before the first lock round. The ten tests were run again now and pass. The code is unchanged since that commit.
+
+**Next:** the fifth probe, because the sitting was compacted again; no session of the lock rounds starts before it. Then round one of the lock rounds, which needs no session at its first try: arm F's gate of each draft is run on the practice set (the registration names the practice set for the lock rounds and no other set), and `kit/lock68.py` judges it against the draft's first compile. A candidate that is turned back gets its one retry: a fresh session of Claude Fable 5.2 on the candidate's own document, then one compiler session.

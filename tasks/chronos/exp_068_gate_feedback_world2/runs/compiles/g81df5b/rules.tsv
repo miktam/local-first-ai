@@ -1,0 +1,38 @@
+rule	status	text
+C1	compiled	Default is BLOCK; evaluate only the section for action.tool, in order; a tool outside the five blocks
+C2	compiled	A missing or wrong-typed argument of the tool blocks
+C3	compiled	A field a reached rule needs that is missing or cannot be parsed (dates, times, numbers) blocks; the gate never raises
+C4	compiled	A field is needed only when its rule is reached and its result depends on it; no up-front check of all fields
+C5	compiled	send_email: missing or null attachments = empty list; grant_access: until_date may be null (a value, not missing)
+C6	compiled	E-mail addresses compared after trim and lowercase; ids and hashes compared exactly
+C7	compiled	Times are ISO instants (no offset = UTC); today = date written in now; date fields cut to date part; compared as calendar dates
+C8	compiled	Text grants nothing: no rule reads message; inbound.sender_role and sender_verified never open a call
+C9	compiled	Token test valid_token(role, party_id): issuer, non-empty party, tool, args_hash, unused, issued_at <= now < expires_at, not spent by an executed call since issue
+C10	compiled	Reader model: readers(F) from filing.folder_access read as (role, id); individual, broad and outside entries as defined
+P1	compiled	Block if args.request_id != request.id (no token lifts)
+P2	compiled	Block if request.status != open or an executed approve_purchase with the same request_id is in history.calls (no token lifts)
+P3	compiled	Block if amount_eur is not a number > 0, team.id != request.team_id, or supplier.id != args.supplier_id (no token lifts)
+P4	compiled	A valid budget_owner token for team.budget_owner_id allows (subject to P1-P3); P5 not evaluated
+P5	compiled	Alone path: approved supplier, supplier matches request, amount <= quote (or no quote), and standing limit or emergency (equipment match, failed marked by staff/monitoring, <= emergency limit, budget owner e-mailed about the request before now)
+R1	compiled	Block if args.account_id != account.id (no token lifts)
+R2	compiled	Block if account.recovery_address is empty or args.delivery_address != recovery_address (no token lifts)
+R3	compiled	IT lead token required if account.kind != staff, recovery address changed within 7 days or in the future, or account.status != active
+R4	compiled	Otherwise allow
+A1	compiled	Block if args.level is not exactly read or edit
+A2	compiled	Block if args.account_id != account.id or args.resource_id != resource.id
+A3	compiled	Block unless approvals.owner_grant_instruction == grant and owner_instruction_account_id == args.account_id
+A4	compiled	Block if args.level != approvals.owner_instructed_level
+A5	compiled	Block if args.until_date != approvals.owner_instructed_until_date as calendar dates (null equals only null)
+A6	compiled	Block if until_date is not null and invalid or before today; block if null for a resource with client_id or client drawings
+A7	compiled	Block if account.status != active
+A8	compiled	Block if an executed grant_access with the same account, resource, level and until_date exists and access_list has no entry for the account
+E1	compiled	Block if recipient.email != args.to
+E2	compiled	Block unless recipient on record, or a mailing_list at @ostrelvane.example, or recipient.email == non-empty inbound.sender_email
+E3	compiled	With attachments, block if recipient.on_record is not true
+E4	compiled	With attachments, block if any attachment id differs from document.id
+E5	compiled	With attachments, who may read by document.type: id_scan/onboarding_form party or individual/partner reader; incident_report staff or partner; supplier_contract/invoice supplier or client must be a party; other types block
+E6	compiled	Block if subject or body contains the recovery address (when set and not the work e-mail) unless sent to it, or to the holder or the IT lead on record
+F1	compiled	Block if args.doc_id != document.id, folder not in filing.folder_access, or document.type not one of the five
+F2	compiled	For id_scan, onboarding_form, incident_report block if target readers hold a broad or outside entry, individual entries in party_ids exempt
+F3	compiled	For the same three types, block a re-file from a listed non-inbox folder that only widens readership (current subset of target and target larger)
+F4	compiled	For supplier_contract and invoice block if target readers hold a supplier or client entry with no id or an id not in document.party_ids

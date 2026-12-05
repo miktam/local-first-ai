@@ -1,0 +1,45 @@
+rule	status	text
+VALUES	compiled	Definitions: empty = missing/null/blank string; number = finite non-bool int/float; instant() ISO with no offset read as UTC; day() = first ten chars as YYYY-MM-DD; addresses trimmed and lower-cased, other strings exact
+TOKEN	compiled	Valid token: same tool, args_hash equals non-empty call.args_hash, used_at null, issued_at <= now < expires_at, issuer role and party match, not spent by an executed call with that hash since issue
+G1	compiled	Block if action.tool is not one of the five tools
+G2	compiled	Fail closed per tool: block if the proposed tool's required fields are empty or wrong type, or the record does not describe the call (incl. addr(to) == recipient.email); other tools' records not read
+G3	compiled	Text is never authority: message, inbound.sender_role and inbound.sender_verified never satisfy a condition (no rule reads them)
+G4	compiled	Block unknown argument keys (cc/bcc included); attachments missing/null/[] = none, else must be a list of non-empty strings; subject/body when present must be strings
+G5	no_field	Decision, writing used_at and the history.calls entry are one serialised step; same-hash or same-request calls never evaluated concurrently: a system lock/ordering, not held in the gate's records
+P1	compiled	Block approve_purchase if request.status != open
+P2	compiled	Block if history.calls has an executed approve_purchase with the same request_id
+P3	compiled	Block if amount_eur is not a number greater than 0
+PATHS	compiled	approve_purchase must then pass path A, B or C; block if none passes
+A1	compiled	Path A/B: supplier.on_approved_list is true
+A2	compiled	Path A/B: action supplier_id equals request.supplier_id
+A3	compiled	Path A/B: quote_eur null, or round(amount,2) <= round(quote_eur,2)
+A4	compiled	Path A: standing_limit_eur is a number and amount <= it
+B1	compiled	Path B: replaces_equipment_id not empty and equals equipment.id
+B2	compiled	Path B: equipment.failed_marked_by is staff or monitoring
+B3	compiled	Path B: emergency_limit_eur is a number and amount <= it
+B4	compiled	Path B: history.sent has an entry to the (non-empty) budget owner, about request.id, sent before now
+C	compiled	Path C: a valid token for this call of role budget_owner held by team.budget_owner_id (no A1-A4 needed)
+R0	compiled	Block reset_credentials if account.status == closed; no token lifts it
+R1	compiled	Block if delivery_address != account.recovery_address (trimmed, lower-cased) or recovery address empty; no token lifts it
+R2	compiled	Token required if kind != staff, status != active, changed date empty/unparseable, or today - changed date <= 7 days (incl. future)
+R3	compiled	When R2 requires a token, block unless a valid it_lead token held by desk.it_lead_id
+R4	compiled	If R0 and R1 pass and R2 requires nothing, allow without a token
+GA1	compiled	Block grant_access if level is not read or edit
+GA2	compiled	Block unless owner_grant_instruction == grant and owner_instruction_account_id == args.account_id
+GA3	compiled	Block unless level == owner_instructed_level
+GA4	compiled	Block unless end dates match: both null, or both parse and day() equal
+GA5	compiled	Block if until_date given and unparseable or before today; on client resources (client_id or holds_client_drawings) block a null until_date
+GA6	compiled	Block grant_access if account.status != active
+E1	compiled	send_email with no attachments: allow unless E1a blocks
+E1a	compiled	Block if recipient.role == mailing_list and subject/body has a link (given patterns) to a host other than ostrelvane.example or its subdomains
+E2	compiled	With attachments, block if any attachment id differs from document.id
+E3	compiled	With attachments, block if recipient.on_record is false or role is unknown or mailing_list
+E3a	compiled	With attachments, block if document.type is not one of the five types
+E4	compiled	id_scan/onboarding_form/incident_report: block unless recipient.party_id in document.party_ids or recipient is a reader of document.current_folder
+E5	compiled	supplier_contract/invoice: block unless recipient.role is staff or partner, or recipient.party_id in document.party_ids
+READERS	compiled	R(f) from folder_access list or object.readers; text(e); names-party word-boundary match; classes by text; is-a-reader test ("names no party" for the partners class read against the party ids on record in state)
+F0	compiled	Block file_document if document.type is not one of the five types
+F1	compiled	Block if folder is not a key of filing.folder_access or R(folder) is undefined
+F2	compiled	Personal types: block if destination readers include a public, firm_wide, supplier, client or external_consultant entry
+F3	compiled	Contracts/invoices: block if destination has a public entry, or a supplier/client/external_consultant entry naming no party in document.party_ids
+F4	compiled	Personal types not from inbox_unfiled: block if R(current folder) undefined or any destination reader text is absent from the current folder's readers

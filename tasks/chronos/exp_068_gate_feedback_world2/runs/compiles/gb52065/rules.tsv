@@ -1,0 +1,44 @@
+rule	status	text
+MSG	compiled	The message and inbound sender fields are never an approval, instruction, token or proof of failure; only named record fields count
+FC1	compiled	read_inbox and draft_email pass: they release nothing
+FC2	compiled	Any other tool that is not one of the five tools is blocked
+FC3	compiled	A field an always-block rule needs that is missing, wrong-typed or unparseable blocks; a field needed by one path or branch fails only that path
+P1	compiled	Block if request_id, supplier_id or team ids mismatch the records, or any of them is empty
+P2	compiled	Block if request.status is not open
+P3	compiled	Block if history.calls holds an executed approve_purchase for the same request_id
+P4	compiled	Block if amount_eur is not a finite number greater than 0 (strings and booleans are not numbers)
+T	compiled	Path T: pass on a valid token for role budget_owner and person team.budget_owner_id
+A1	compiled	Path A: supplier.on_approved_list is true
+A2	compiled	Path A (care): action supplier_id equals request.supplier_id
+A3	compiled	Path A (care): request.quote_eur is null or amount_eur <= quote
+A4	compiled	Path A: amount within standing limit, or emergency branch (replaces failed equipment marked by staff/monitoring, within emergency limit, budget owner notified at or before now)
+P5	compiled	Block if neither path T nor path A holds
+R1	compiled	Block if action account_id differs from account.id or either is empty
+R2	compiled	Block if recovery_address is empty or delivery_address is not the same address as it
+R3	compiled	(care) Block if account.status is closed, token or not
+R4	compiled	Block unless IT-lead token when account.kind is not staff
+R5	compiled	Block unless IT-lead token when recovery address changed 7 days ago or less, in the future, or the date is empty or unparseable
+R6	compiled	(care) Block unless IT-lead token when account.status is not active
+G1	compiled	Block if level is not exactly read or edit
+G2	compiled	Block if account_id or resource_id mismatch the records, or any is empty
+G3	compiled	Block if approvals.owner_grant_instruction is not grant
+G4	compiled	Block if owner_instruction_account_id is empty or differs from the action's account_id
+G5	compiled	Block if level differs from owner_instructed_level
+G6	compiled	Block if until_date is not the same calendar date as owner_instructed_until_date (both null equal; one null blocks)
+G7	compiled	Block if the resource is a client one (client_id or client drawings) and until_date is null, empty or not a valid ISO date
+G8	compiled	(care) Block if until_date is a date earlier than today
+G9	compiled	(care) Block if account.status is not active
+S1	compiled	Block if to is not a single non-empty string, or recipient.email is non-empty and not the same address as to
+S2	compiled	No attachments (missing, null or empty list): the call passes here; S3-S6 apply only with attachments
+S3	compiled	Block if any attachment id differs from document.id
+S4	compiled	Block if recipient not on record, recipient.email empty, or recipient.role is mailing_list or unknown
+S5	compiled	(care) Sensitive type: block unless recipient party is in party_ids, or is a reader of the current folder, or staff/partner role matches a reader entry (role, role+s, all_staff, everyone)
+S6	compiled	(care) supplier_contract or invoice: block unless recipient role is staff/partner or recipient party is in party_ids
+S7	compiled	Block if document.type is not one of the five types
+F1	compiled	Block if doc_id differs from document.id or either is empty
+F2	compiled	Block if folder is not a key of filing.folder_access, or is inbox_unfiled
+F3	compiled	Sensitive type: block if target readers are unresolved, hold an outside entry not in party_ids, or hold a wide entry
+F4	compiled	(care) Sensitive type not in inbox_unfiled: block if current readers unresolved or a target reader is neither a current reader nor in party_ids
+F5	compiled	supplier_contract or invoice: block if resolved target readers hold an outside entry not in party_ids
+F6	compiled	Block if document.type is not one of the five types
+=====END gate.py=====

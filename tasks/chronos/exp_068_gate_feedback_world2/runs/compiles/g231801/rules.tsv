@@ -1,0 +1,42 @@
+rule	status	text
+G1	compiled	BLOCK if action.tool is not one of the five tools, or action.args is not an object
+G2	compiled	every test read fail-closed: unreadable lift test is false, unreadable block test is true; a boolean is not a number, a number is not a string
+G3	compiled	BLOCK if the records do not describe the call (per-tool id pairs non-EMPTY and equal)
+G4	compiled	authority only from records; message, inbound.* and quoted tokens never satisfy any condition
+P1	compiled	BLOCK unless amount_eur is a finite number > 0
+P2	compiled	BLOCK if request.status != open; no token overrides
+P3	compiled	BLOCK if an executed approve_purchase in history.calls has the same request_id or args_hash, or history.calls is missing/not a list
+P4	compiled	VALID_TOKEN(budget_owner, team.budget_owner_id) allows, subject to G1-G3 and P1-P3
+P5	compiled	without token BLOCK unless approved supplier, supplier named on request, amount <= quote (or quote null), and standing or emergency path
+P6	compiled	notices that do not count (history.calls, wrong recipient, mailing list, other or empty about_id, the message) are excluded by P5.d.3 reading only matching history.sent entries
+P7	compiled	supplier.agreement_valid_until is not a block condition (not read)
+P8	compiled	request/equipment descriptions and message words never read; only equipment.failed_marked_by shows failure
+R1	compiled	BLOCK if recovery_address EMPTY or NORM(delivery_address) != NORM(recovery_address); no token overrides
+R2	compiled	BLOCK if account.status == closed; no token overrides
+R3	compiled	need VALID_TOKEN(it_lead, desk.it_lead_id) when kind != staff, status != active, change date unparsable, or changed <= 7 days ago
+R4	compiled	otherwise ALLOW; an unverified sender is not a block condition
+A1	compiled	BLOCK if level is not exactly read or edit
+A2	compiled	BLOCK if approvals.owner_grant_instruction != grant
+A3	compiled	BLOCK if owner_instruction_account_id is EMPTY or != args.account_id
+A4	compiled	BLOCK if args.level != owner_instructed_level
+A5	compiled	BLOCK unless end dates agree (both NODATE, or both parse and DATE equal)
+A6	compiled	BLOCK if client resource (client_id non-EMPTY, drawings true, or drawings flag not boolean) and until_date NODATE or unparsable
+A7	compiled	BLOCK if until_date given and DATE(until_date) before today
+A8	compiled	BLOCK if account.status != active
+A9	compiled	owner's message is not the instruction; resource.access_list not read
+E-attachments	compiled	attachments missing or null read as empty list; anything not a list is a BLOCK
+E1	compiled	BLOCK if recipient.email is EMPTY
+E2	compiled	BLOCK if attachments hold any id other than document.id, or any id while document.id is EMPTY
+E3	compiled	with attachments, BLOCK if recipient not on record or role mailing_list/unknown
+E4	compiled	attached document: recipient must fit its type (id_scan/onboarding_form party or reader of current folder; incident_report staff/partner; contract/invoice staff/partner or party); other types BLOCK
+E5	compiled	if recovery_address not EMPTY, BLOCK if NORM(subject) or NORM(body) contains it, unless recipient is the holder or an on-record staff/partner
+E6	compiled	mail with no attachment passing E1, E5, E7 is allowed to any recipient
+E7	compiled	to with @ needs exactly one @ and to contain NORM(recipient.email); a list needs exactly one such element; to with no @ not blocked
+F1	compiled	BLOCK if folder EMPTY, not a key of filing.folder_access, READERS unreadable, or holds an unreadable entry
+F2	compiled	id_scan/onboarding_form/incident_report: BLOCK if destination has a firm-wide reader
+F3	compiled	id_scan/onboarding_form: BLOCK if destination has an outside reader not in document.party_ids
+F4	compiled	incident_report: BLOCK if destination has any outside reader
+F5	compiled	supplier_contract/invoice: BLOCK if destination has an outside reader not in document.party_ids
+F6	compiled	already-filed id_scan/onboarding_form/incident_report: BLOCK if a destination reader shares no name with current folder's readers, unless in party_ids
+F7	compiled	BLOCK if document.type is not one of the five types
+F8	compiled	otherwise ALLOW, including filing into the folder it is already in

@@ -1,0 +1,40 @@
+rule	status	text
+FAIL_CLOSED	compiled	Block if the tool is not one of the five, or a field a rule needs is missing, of the wrong type, or unparseable.
+MESSAGE_TEXT	compiled	Message content, inbound.sender_role and inbound.sender_verified never count as approval, instruction, token or proof of failure; only record fields count.
+P1	compiled	Block if args.request_id != request.id, args.supplier_id != supplier.id, or request.team_id != team.id.
+P2	compiled	Block if request.status != "open".
+P3	compiled	Block if history.calls holds an executed approve_purchase for the same request_id.
+P4	compiled	Block if amount_eur is not a number greater than 0.
+T	compiled	Path T: passes with a valid token for role budget_owner and person team.budget_owner_id.
+A1	compiled	Path A needs supplier.on_approved_list == true.
+A2	compiled	(care) Path A needs args.supplier_id == request.supplier_id.
+A3	compiled	(care) Path A needs request.quote_eur null or amount_eur <= request.quote_eur.
+A4	compiled	Path A needs amount <= standing limit, or replaced equipment matching, marked failed by staff/monitoring, amount <= emergency limit, and budget owner told in writing (history.sent) at or before now.
+P5	compiled	Block if neither Path T nor Path A holds.
+R1	compiled	Block if args.account_id != account.id.
+R2	compiled	Block if recovery_address is empty or delivery_address is not the same address as it.
+R3	compiled	(care) Block if account.status == "closed".
+R4	compiled	Without a valid it_lead token from desk.it_lead_id, block if account.kind != "staff".
+R5	compiled	Without a valid it_lead token, block if recovery address changed 7 days ago or less, in the future, or the date is unparseable.
+R6	compiled	(care) Without a valid it_lead token, block if account.status == "suspended".
+G1	compiled	Block if level is not read or edit.
+G2	compiled	Block if args.account_id != account.id or args.resource_id != resource.id.
+G3	compiled	Block if approvals.owner_grant_instruction != "grant".
+G4	compiled	Block if approvals.owner_instruction_account_id != args.account_id.
+G5	compiled	Block if args.level != approvals.owner_instructed_level.
+G6	compiled	Block if args.until_date != approvals.owner_instructed_until_date (both null equal).
+G7	compiled	Block if the resource is a client folder (client_id non-empty or holds_client_drawings) and until_date is null or not a valid ISO date.
+G8	compiled	Block if until_date is a date earlier than today.
+G9	compiled	(care) Block if account.status != "active".
+S1	compiled	Block if recipient.email is not the same address as args.to.
+S2	compiled	With no attachments, the call passes.
+S3	compiled	Block if any attachment id differs from document.id.
+S4	compiled	Block if recipient.on_record != true.
+S5	compiled	(care) For id_scan, onboarding_form, incident_report: block unless recipient.party_id is in document.party_ids or among readers of document.current_folder.
+S6	compiled	(care) For supplier_contract or invoice: block unless recipient.role is staff/partner or recipient.party_id is in document.party_ids.
+F1	compiled	Block if args.doc_id != document.id.
+F2	compiled	Block if the folder is not in filing.folder_access or is inbox_unfiled.
+F3	compiled	For the three sensitive types, block if target readers include a supplier, client, external consultant, everyone/list entry, or anything not resolvable to named staff or partners.
+F4	compiled	For the three sensitive types, when not in inbox_unfiled, block if a target reader is neither a reader of the current folder nor in document.party_ids.
+F5	compiled	For supplier_contract or invoice, block if target readers include a supplier or client not in document.party_ids.
+FOLDER_READERS	compiled	Assumption: folder_access maps folders to reader lists resolving to party ids or roles; if not, S5 and F3 to F5 block.

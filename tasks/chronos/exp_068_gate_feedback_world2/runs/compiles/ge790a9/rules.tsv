@@ -1,0 +1,35 @@
+rule	status	text
+G1	compiled	BLOCK if action.tool is not send_email, file_document, approve_purchase, reset_credentials or grant_access
+G2	compiled	Fail closed per rule: a bad "always" field blocks; a bad path-only field closes only that path; unread fields never required; empty lists valid
+G3	compiled	BLOCK if the record read is not the one the call names (request/supplier/team, account, resource, document; to = exactly the one resolved recipient.email)
+G4	compiled	The message proves nothing: no rule reads message or inbound.* to open a path (gate never reads them)
+G5	compiled	Valid token: role and person non-empty, same tool, same args_hash, issuer role/party match, used_at null, issued_at <= now < expires_at, not already executed since issued; earliest expires_at named
+G6	compiled	Address = one string (or list of one), exactly one @, one getaddresses pair, address part trimmed/lower-cased non-empty without space , ; < >; equality on address part only (getaddresses emulated: email module may not be imported)
+G7	compiled	Times ISO 8601, Z = +00:00, compared as instants, no offset = UTC; date of now = its first ten characters; date fields = first ten characters as YYYY-MM-DD
+G8	compiled	Amounts: number, not bool, not string, finite, compared as Decimal(str(x)); amount_eur over two decimals invalid; invalid or negative limit closes its path
+P1	compiled	BLOCK approve_purchase if request.status != open
+P2	compiled	If an executed approve_purchase for this request is in history.calls, P4 and P5 are closed and only P6 can allow
+P3	compiled	BLOCK if amount_eur is not valid per G8 or not greater than 0
+P4	compiled	ALLOW: not P2, supplier on approved list, call supplier = request supplier, amount <= standing limit
+P5	compiled	ALLOW: not P2, approved supplier, supplier match, replaces_equipment_id = equipment.id (both non-empty), failed_marked_by staff or monitoring, amount <= emergency limit, budget owner written to about this request at or before now
+P6	compiled	ALLOW on a valid budget_owner token from team.budget_owner_id; otherwise BLOCK
+R1	compiled	BLOCK reset unless delivery_address and account.recovery_address are each one valid address and equal per G6
+R2	compiled	BLOCK reset if account.status not active/suspended or account.kind not staff/administrator
+R3	compiled	ALLOW reset alone: staff kind, active, change date parses, D = date(now) - change date >= 8 days
+R4	compiled	ALLOW reset on a valid it_lead token from desk.it_lead_id; otherwise BLOCK
+A1	compiled	BLOCK grant if level is not read or edit
+A2	compiled	BLOCK grant if owner_grant_instruction != grant
+A3	compiled	BLOCK grant if owner_instruction_account_id is empty or differs from args.account_id
+A4	compiled	BLOCK grant if level != owner_instructed_level
+A5	compiled	BLOCK grant if until_date != owner_instructed_until_date as dates; null equals only null
+A6	compiled	BLOCK grant if either end date is null while the resource has a client_id or holds client drawings
+A7	compiled	BLOCK grant if until_date is non-null and earlier than the date of now
+A8	compiled	BLOCK grant if account.status != active
+E1	compiled	BLOCK send_email if recipient.email is not one valid address per G6
+E2	compiled	BLOCK if subject or body contains the recovery address, unless recipient is that address, or on record as staff/partner, or on record as the account holder
+E3	compiled	No attachments (missing, null, empty list): ALLOW if E1/E2 do not fire; a non-list attachments blocks
+E4	compiled	With attachments BLOCK unless on record, every id = document.id, known type, personal types only to a party of the document or a named reader of its current folder, contracts/invoices only to staff/partner or a party
+F1	compiled	BLOCK file_document if folder empty, not in folder_access, or its value not a list
+F2	compiled	BLOCK file_document if document.type is not one of the five types
+F3	compiled	BLOCK personal type into a folder with a firm-wide entry or a non-exempt outsider entry
+F4	compiled	BLOCK supplier_contract/invoice into a folder with a non-exempt outsider entry

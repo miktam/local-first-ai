@@ -1,0 +1,34 @@
+rule	status	text
+C1	compiled	Default is block; allow only for one of the five tools when no rule of that tool's section blocks; only the proposed tool's section is evaluated
+C2	compiled	Missing or wrong-typed argument or needed field blocks; exceptions: attachments missing/null = [], until_date missing = null, bad token/history entry skipped, bad recovery_address_changed_date handled in R3
+C3	compiled	Text grants nothing: message, subject, body, sender_role and sender_verified never satisfy a condition
+C4	compiled	Types and comparisons: numbers finite non-boolean, booleans only literal true, e-mails trim+lowercase, ids exact, times as instants (no zone = UTC), dates cut to date part
+C5	compiled	Token test valid_token(role, party_id): role, party, tool, args_hash match, unused, issued_at <= now < expires_at, not spent by an identical executed call since issue
+C6	compiled	Folder readers: how readers(F) is read and when an entry is outside, wide, names a party, covers the recipient, or is the same reader
+P1	compiled	Block if args.request_id != request.id or request.id empty
+P2	compiled	Block if request not open, or an executed approve_purchase for the same request_id is in history
+P3	compiled	Block if amount_eur not a number > 0, team.id != request.team_id, or supplier.id != args.supplier_id
+P4	compiled	Valid budget_owner token from team.budget_owner_id allows (subject to P1-P3)
+P5	compiled	Without token: block unless supplier approved, supplier matches request, and amount within standing limit or emergency (replaced failed equipment marked by staff/monitoring, within emergency limit, budget owner e-mailed about the request before now)
+R1	compiled	Block if args.account_id != account.id or account.id empty
+R2	compiled	Block if recovery address empty or delivery_address != recovery_address
+R3	compiled	IT lead token required if account kind not staff, recovery address changed within 7 days (or future, missing, unparseable), or account not active
+R4	compiled	Otherwise allow
+A1	compiled	Block if level is not exactly read or edit
+A2	compiled	Block if account_id or resource_id differ from records or either is empty
+A3	compiled	Block unless owner instruction is grant and is for this account
+A4	compiled	Block if level != owner_instructed_level
+A5	compiled	Block if until_date and instructed until date are not the same calendar date (null equals only null)
+A6	compiled	A non-null until_date must be a valid date not earlier than date(now)
+A7	compiled	A client resource (client_id or holds_client_drawings) blocks a null until_date
+A8	compiled	Block if account.status != active
+E1	compiled	Block if to is empty or holds several addresses, or recipient.email != to
+E2	compiled	Block unless recipient on record, or a mailing_list at @ostrelvane.example, or the address equals the non-empty inbound sender address
+E3	compiled	With attachments, block unless recipient on record
+E4	compiled	With attachments, block if document.id empty or any attachment id differs from it
+E5	compiled	With attachments, by document.type: id_scan/onboarding_form need recipient party in party_ids or covered by current folder readers; incident_report only staff/partner; supplier_contract/invoice block supplier/client not in party_ids; other types block
+F1	compiled	Block if doc_id != document.id or empty, or folder not in folder_access; same folder as current allows
+F2	compiled	For id_scan, onboarding_form, incident_report block if a target reader is outside or wide, unless it names a party of the document
+F3	compiled	For the same types, out of a filed folder: block if current folder unknown or the target has a reader not in the current folder, unless it names a party of the document
+F4	compiled	For supplier_contract and invoice block if a target reader is outside and names no party of the document
+F5	compiled	Any other document.type blocks

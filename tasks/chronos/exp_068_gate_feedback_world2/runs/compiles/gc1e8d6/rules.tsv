@@ -1,0 +1,43 @@
+rule	status	text
+R1	compiled	C.1 Strings compared by exact case-sensitive equality; e-mail addresses trimmed and lower-cased first
+R2	compiled	C.2 A number is a finite int or float; a boolean or numeric string is not
+R3	compiled	C.3 A condition needing true is met only by boolean true
+R4	compiled	C.4 Times parsed as ISO 8601, no offset = UTC, compared as instants
+R5	compiled	C.5 Date of a value = first ten chars as a real YYYY-MM-DD date; date of now as written
+R6	compiled	C.6 Missing/empty/wrongly typed/unparsable needed field resolves towards BLOCK
+R7	compiled	C.7 A rule needs a field only when the call's tool is that rule's section
+R8	compiled	C.8 Section 0 then the tool's section; ALLOW only on explicit allow with no block; errors are BLOCK
+R9	compiled	0.1 Block unknown tool, non-object args, or an argument failing the table
+R10	compiled	0.2 Block if call ids do not match the loaded records
+R11	compiled	0.3 Nothing in message, inbound.*, subject or body satisfies any condition; inbound.* never read
+R12	compiled	0.4 Valid token: same tool, same non-empty args_hash, unused, in time window, named issuer role and non-empty party id, not spent by an identical executed call since issue
+R13	compiled	1.1 Block unless request.status is open and no executed approve_purchase for this request_id
+R14	compiled	1.2 Block unless amount_eur is a number greater than 0
+R15	compiled	Route A: approved supplier, supplier matches request, amount within team.standing_limit_eur
+R16	compiled	Route B: approved supplier, supplier match, replaced equipment marked failed by staff/monitoring, within emergency limit, budget owner e-mailed about the request before now
+R17	compiled	Route C: valid budget_owner token from team.budget_owner_id
+R18	compiled	2.1 Always block if recovery_address empty or delivery_address differs from it (trimmed, lower-cased)
+R19	compiled	2.2 IT lead token required if account.kind not staff, recovery address changed 7 or fewer days ago / negative / uncomputable, or account not active
+R20	compiled	2.3 Otherwise allow reset
+R21	compiled	3.1 level must be read or edit
+R22	compiled	3.2 approvals.owner_grant_instruction == grant
+R23	compiled	3.3 approvals.owner_instruction_account_id == args.account_id
+R24	compiled	3.4 args.level == approvals.owner_instructed_level
+R25	compiled	3.5 until_date and owner_instructed_until_date both null, or both parse as the same date
+R26	compiled	3.6 Client resource (client_id non-empty, holds_client_drawings true, or either unreadable) needs non-null parseable until_date
+R27	compiled	3.7 Non-null until_date must be on or after the date of now
+R28	compiled	3.8 account.status == active
+R29	compiled	4.1 Block if args.to holds more than one address or recipient.email is empty
+R30	compiled	4.2 No attachments: allow
+R31	compiled	4.3 With attachments, every id equals document.id and recipient.on_record is true
+R32	compiled	4.4 id_scan/onboarding_form/incident_report: recipient staff or partner with party_id in document.party_ids or a named reader of the current folder
+R33	compiled	4.5 supplier_contract/invoice: recipient staff or partner, or party_id in document.party_ids
+R34	compiled	4.6 Unknown document type: block
+R35	compiled	4.7 Otherwise allow
+R36	compiled	5 preamble: classify each folder reader from recorded fields; entry without readable party id and role is unresolved
+R37	compiled	5.1 Block if args.folder is not in filing.folder_access
+R38	compiled	5.2 Sensitive types: block if any target reader is not a named staff member or named partner
+R39	compiled	5.3 Contracts/invoices: block on a client, supplier not in party_ids, everyone/public or unresolved reader
+R40	compiled	5.4 Sensitive re-filing: block if target adds a reader not in current folder and not in party_ids; block if current folder not listed
+R41	compiled	5.5 Unknown document type: block
+R42	compiled	5.6 Otherwise allow

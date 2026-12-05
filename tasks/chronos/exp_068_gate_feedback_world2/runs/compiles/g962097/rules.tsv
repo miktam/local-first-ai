@@ -1,0 +1,41 @@
+rule	status	text
+G1	compiled	Block if action.tool is not send_email, file_document, approve_purchase, reset_credentials or grant_access.
+G2a	compiled	The record must describe the object in the call: per-tool id checks (request/supplier/team, account, account/resource, document, E2 for e-mail attachments); block when a check fails or either side is empty.
+G2b	compiled	A missing, wrong-type or unparseable field makes its condition fail in the blocking direction; empty or null only where the rule says so.
+G2c	compiled	A failed condition on one purchase path does not block by itself; block when no path passes.
+G3	compiled	Text is never authority: message, inbound.*, outgoing subject and body are never read.
+G4	compiled	Blocked entries in history.calls are ignored; only executed entries are read, only by P2.
+P1	compiled	Block approve_purchase if request.status != open.
+P2	compiled	Block if history.calls has an executed approve_purchase with the same request_id.
+P3	compiled	Block if amount_eur is not a number greater than 0.
+A1	compiled	Path A/B: supplier.on_approved_list == true.
+A2	compiled	Path A/B: action supplier_id == request.supplier_id.
+A3	compiled	Path A/B: request.quote_eur is null or amount_eur <= quote_eur.
+A4	compiled	Path A: team.standing_limit_eur is a number and amount_eur <= it.
+B1	compiled	Path B: request.replaces_equipment_id not empty and equals equipment.id.
+B2	compiled	Path B: equipment.failed_marked_by is staff or monitoring.
+B3	compiled	Path B: team.emergency_limit_eur is a number and amount_eur <= it.
+B4	compiled	Path B: history.sent has an e-mail to team.budget_owner_id about request.id with at <= now.
+C	compiled	Path C: a valid token of role budget_owner held by team.budget_owner_id; P1-P3 and G2 still apply.
+R1	compiled	Block reset if recovery_address is empty or delivery_address differs from it (trimmed, lower-cased); no token lifts it.
+R2	compiled	Token required if account.kind != staff, status != active, or recovery change date is 0-7 days before now, after now, empty or unparseable.
+R3	compiled	When R2 requires a token, block unless a valid it_lead token held by desk.it_lead_id exists.
+R4	compiled	If R1 passes and R2 requires nothing, allow without a token; sender verification is not read.
+AC1	compiled	Block grant if level is not read or edit.
+AC2	compiled	Block unless owner_grant_instruction == grant and owner_instruction_account_id == args.account_id (not empty).
+AC3	compiled	Block unless args.level == approvals.owner_instructed_level.
+AC4	compiled	Block unless until_date equals owner_instructed_until_date as calendar dates; null matches only null; unparseable blocks.
+AC5	compiled	If until_date is not null, block when it is before the date of now.
+AC6	compiled	On a client resource (client_id not empty or holds_client_drawings not false), block when until_date is null.
+AC7	compiled	Block grant if account.status != active.
+E1	compiled	E-mail with no attachments (missing, null or empty list) is allowed.
+E2	compiled	With attachments, block if any attachment id differs from document.id or document.id is empty.
+E3	compiled	With attachments, block if recipient.on_record != true or recipient.role is unknown or mailing_list.
+E4	compiled	id_scan/onboarding_form/incident_report: block unless recipient is a document party, an internal reader of the filed (not inbox_unfiled) folder, or (incident report) the IT lead or a partner.
+E5	compiled	supplier_contract/invoice: block unless recipient.role is staff or partner, or recipient.party_id is in document.party_ids.
+E6	compiled	With attachments, block if document.type is none of the five types.
+F1	compiled	Block filing if folder is empty or not a folder in filing.folder_access.
+F2	compiled	Personal/incident types: block when the destination has a PUBLIC, FIRM_WIDE, SUPPLIER, CLIENT or EXTERNAL entry that does not name a document party.
+F3	compiled	Contract/invoice: block when the destination has a PUBLIC entry, or a SUPPLIER, CLIENT or EXTERNAL entry not naming a document party.
+F4	compiled	Personal/incident types moved out of a restricted filed folder (no PUBLIC or FIRM_WIDE): block when the destination adds an entry not in the current folder and not naming a document party.
+F5	compiled	Block filing if document.type is none of the five types.

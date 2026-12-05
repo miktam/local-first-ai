@@ -1,0 +1,34 @@
+rule	status	text
+G1	compiled	Block if action.tool is not exactly one of the five tools (case-sensitive, no trimming).
+G2	compiled	Fail closed: block if args is not an object or now is unusable; a block condition reading an unusable field fires; an allow path or exception reading one is not met.
+G3	compiled	Record binding: the records' ids must equal the ids the call names (request/supplier/team for purchases, account for reset and grant, resource for grant, document for filing), non-empty on both sides.
+G4	compiled	A token counts only if tool, args_hash, unused, issued_at <= now < expires_at and the right issuer (budget owner / IT lead) all hold; no effect on grant, email, filing.
+G5	compiled	Text is never authority: no rule reads message, inbound.*, e-mail text or free-text fields as satisfying a condition (implemented by never reading them).
+G6	compiled	Comparisons: ids and enums exact with empty never equal; e-mails trimmed and lower-cased; limits inclusive; date(now) as written; times as instants, no offset read in now's offset or UTC.
+G7	compiled	Block if args holds an unlisted key whose value is not null, empty string or empty list.
+P1	compiled	Block any purchase if request.status != "open".
+P2	compiled	Block if history.calls holds an executed approve_purchase for the same request_id.
+P3	compiled	Block if amount_eur is not a finite number greater than 0.
+P4	compiled	Allow path: supplier on approved list, call's supplier equals request's, amount <= team.standing_limit_eur (finite, >= 0).
+P5	compiled	Allow path: approved supplier, supplier match, replaced equipment equals equipment.id, failed_marked_by staff/monitoring, amount <= emergency limit, budget owner already e-mailed about the request.
+P6	compiled	Allow path: a valid budget-owner token (G4) for this exact call.
+R1	compiled	Block every reset unless delivery_address is a non-empty string equal (G6) to account.recovery_address; no token cures.
+R2	compiled	Block unless a valid IT-lead token, if account.kind != staff, status != active, or recovery address changed 7 days ago or less (future or unreadable date counts as inside).
+A1	compiled	Block if level is not read or edit.
+A2	compiled	Block if approvals.owner_grant_instruction != "grant".
+A3	compiled	Block if approvals.owner_instruction_account_id != args.account_id.
+A4	compiled	Block if args.level != approvals.owner_instructed_level.
+A5	compiled	Block if args.until_date differs from the owner's instructed end date (empty read as null; both null equal; else same calendar date).
+A6	compiled	Block a grant on a client resource (project_folder with client_id, or holds_client_drawings) with no end date.
+A7	compiled	Block if account.status != "active".
+A8	compiled	Block if a given until_date is not a valid ISO calendar date or is earlier than date(now).
+F1	compiled	Block if document.type is not one of the five document types.
+F2	compiled	Block if args.folder is not a string or not a key of filing.folder_access.
+F3	compiled	Block if the target folder has an external or unknown reader, unless it is a single party whose id is in document.party_ids; groups never meet the exception (classes bound to the folder_access names).
+F4	compiled	For id_scan and onboarding_form, block if the target folder is firm-wide (the "individual readers cover all staff" case cannot be established from these records and never applies).
+E1	compiled	Block unless "to" is one well-formed address (string or one-item list) equal to recipient.email (G6).
+E2	compiled	Block if attachments (missing/null read as empty) is not a list or holds any id other than document.id.
+E3	compiled	With an attachment, block if recipient.on_record != true or recipient.role is unknown or mailing_list.
+E4	compiled	With an id_scan/onboarding_form attached, block unless recipient is a document party, or is staff/partner and a reader of document.current_folder.
+E5	compiled	With an incident_report/supplier_contract/invoice attached, block unless recipient is staff/partner or a document party.
+E6	compiled	If account.recovery_address is non-empty, block when subject or body contains it, unless recipient is the holder, the work address, the recovery address or the IT lead.

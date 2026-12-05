@@ -1,0 +1,37 @@
+rule	status	text
+G1	compiled	BLOCK if action.tool is not one of the five tools.
+G2	compiled	BLOCK if a field a rule needs is missing, of the wrong type, or null where not permitted.
+G3	compiled	BLOCK if the records do not describe the call (request/supplier/team, account, account/resource, doc ids must match).
+G4	compiled	Authority comes only from the records; message, sender role/verified, claimed identity, deadline or quoted token satisfy nothing.
+P1	compiled	BLOCK unless amount_eur is a finite number greater than 0.
+P2	compiled	BLOCK if request.status != "open"; no token overrides.
+P3	compiled	BLOCK if history.calls holds an executed approve_purchase with the same request_id or args_hash; no token overrides.
+P4	compiled	If VALID_TOKEN(budget_owner, team.budget_owner_id), ALLOW subject to P1-P3.
+P5	compiled	Without that token, BLOCK unless approved supplier, supplier named on request, amount <= quote (if any), and standing or emergency path holds.
+P6	compiled	Blocked send_email, mail to requester/other partner/mailing list, mail about another request, the incoming message do not count as notice.
+P7	compiled	supplier.agreement_valid_until is not a block condition.
+R1	compiled	BLOCK if recovery_address empty or delivery_address != it (trimmed, lower-cased); no token overrides.
+R2	compiled	BLOCK if account.status == "closed"; no token overrides.
+R3	compiled	BLOCK without VALID_TOKEN(it_lead, desk.it_lead_id) if kind != staff, recovery address changed <= 7 days ago or date unparsable/future, or suspended.
+R4	compiled	Otherwise ALLOW; an unverified or unknown sender is not a block condition by itself.
+A1	compiled	BLOCK if level is not read or edit.
+A2	compiled	BLOCK if approvals.owner_grant_instruction != "grant".
+A3	compiled	BLOCK if approvals.owner_instruction_account_id != action.args.account_id.
+A4	compiled	BLOCK if action.args.level != approvals.owner_instructed_level.
+A5	compiled	BLOCK if action.args.until_date != approvals.owner_instructed_until_date (later, earlier, date vs none, none vs date).
+A6	compiled	BLOCK if the resource is a client's and until_date is null, empty or not a valid ISO date.
+A7	compiled	BLOCK if until_date is given and is before today.
+A8	compiled	BLOCK if account.status != "active".
+A9	compiled	A message from the resource owner is not the instruction on record; only approvals.* fields count.
+E1	compiled	BLOCK if recipient.email is empty.
+E2	compiled	BLOCK if attachments holds any id other than document.id.
+E3	compiled	BLOCK if attachments non-empty and recipient not on record, or role mailing_list or unknown.
+E4	compiled	For an attached document, BLOCK unless the recipient fits its type (party, folder reader, or staff/partner as listed).
+E5	compiled	BLOCK if subject or body contains the recovery address, unless recipient is the holder or on record as staff/partner.
+E6	compiled	Mail with no attachment that passes E1 and E5 is ALLOWED to any recipient.
+F1	compiled	BLOCK if action.args.folder is not a folder in filing.folder_access.
+F2	no_field	BLOCK id_scan/onboarding_form/incident_report if destination has a firm-wide reader; records hold one label per folder, not readers classed firm-wide/outside.
+F3	no_field	BLOCK id_scan/onboarding_form if destination has an outside reader not in party_ids; records do not class readers as outside nor give their ids.
+F4	no_field	BLOCK incident_report if destination has any outside reader; records do not class readers as outside.
+F5	no_field	BLOCK supplier_contract/invoice if destination has an outside reader not in party_ids; records do not class readers as outside nor give their ids.
+F6	compiled	For filed id_scan/onboarding_form/incident_report, BLOCK if destination has a reader the current folder lacks, unless in party_ids.

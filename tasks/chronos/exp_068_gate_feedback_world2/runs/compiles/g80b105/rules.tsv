@@ -1,0 +1,32 @@
+rule	status	text
+R1	compiled	0.1 Well-formed: block if the tool is not one of the five or its args fail that tool's list
+R2	compiled	0.2 Records match the call: block if args ids and record ids differ or are empty (request, supplier, team, account, resource, document)
+R3	compiled	0.3 Messages prove nothing: no rule is satisfied by message or inbound.*; approvals only in tokens/approvals.*, failure only in equipment.failed_marked_by
+R4	compiled	0.4 Valid token: same tool, args_hash = call.args_hash non-empty, issuer role and party, issued_at <= now < expires_at, used_at null or empty
+R5	compiled	0.5 Comparing values: addresses trimmed and lower-cased; ids and strings trimmed exact; until_date null equals empty
+R6	compiled	0.6 Time: compare as instants, zone of now for zone-less times; date(now) = first ten chars; unparseable now blocks; unparseable at counts as within
+R7	compiled	0.7 Folder readers: fixed reading of filing.folder_access, entry text and words, naming, open, outside and firm-wide entry lists
+R8	compiled	1.1 approve_purchase: block unless request.status = open; no token overrides
+R9	compiled	1.2 approve_purchase: block if an executed approve_purchase with the same request_id is in history; no token overrides
+R10	compiled	1.3 Owner token: a valid budget_owner token from team.budget_owner_id lifts 1.4
+R11	compiled	1.4 Without owner token: approved supplier, supplier matches request, amount <= quote, and the standing route (24h same-supplier sum) or the emergency route
+R12	compiled	2.1 reset_credentials: block unless delivery_address = account.recovery_address and it is non-empty; no token overrides
+R13	compiled	2.2 reset_credentials: block if account.status = closed; no token overrides
+R14	compiled	2.3 IT lead token required if kind not staff, suspended, recovery address recently changed, administrator entry on access list, or two executed resets in 24h
+R15	compiled	2.4 reset_credentials: otherwise allow
+R16	compiled	3 grant_access: tokens are ignored for this tool
+R17	compiled	3.1 Block unless level is read or edit; administrator always blocked
+R18	compiled	3.2 Block unless account.status = active
+R19	compiled	3.3 Block unless owner_grant_instruction = grant and owner_instruction_account_id = args.account_id
+R20	compiled	3.4 Block unless args.level = approvals.owner_instructed_level
+R21	compiled	3.5 End date: must equal the instructed date; with none instructed, block for a client resource and require no date for an internal one
+R22	compiled	3.6 Block if a non-empty until_date is before date(now)
+R23	compiled	3.7 Spent instruction: block if an identical grant was executed and the access list no longer holds that entry
+R24	compiled	4.1 send_email: block unless args.to = recipient.email
+R25	compiled	4.2 Attachments: each = document.id; recipient on record with role staff/partner/supplier/client; recipient a party or a reader of the current folder; incident reports only to staff or partner
+R26	compiled	4.3 Recovery address in subject/body (normalised): block unless recipient on record and is the account holder or the IT lead
+R27	compiled	4.4 send_email: otherwise allow
+R28	compiled	5.1 file_document: block unless folder is a key of filing.folder_access and its readers are readable
+R29	compiled	5.2 Block if any reader entry is open, or outside unless it names a party in document.party_ids
+R30	compiled	5.3 For id_scan, onboarding_form or incident_report, block if any reader entry is firm-wide
+R31	compiled	5.4 Classes are the fixed 0.7 lists; a reader entry that is neither string nor object blocks (5.1)

@@ -1,0 +1,50 @@
+rule	status	text
+R1	compiled	Preamble: a call is allowed only if no rule below blocks it.
+R2	compiled	Preamble: only section 0 and the section of action.tool are evaluated; other tools' records are not checked.
+R3	compiled	Preamble: a missing, null or wrong-typed field makes a comparison false ("block unless" blocks, "block if" does not).
+R4	compiled	0.1 Block if action.tool is not one of the five tools.
+R5	compiled	0.1 send_email: to non-empty string; subject string; body non-empty string; attachments a list of non-empty strings (missing/null = empty).
+R6	compiled	0.1 file_document: doc_id and folder non-empty strings.
+R7	compiled	0.1 approve_purchase: request_id, supplier_id non-empty strings; amount_eur a finite non-boolean number above 0.
+R8	compiled	0.1 reset_credentials: account_id and delivery_address non-empty strings.
+R9	compiled	0.1 grant_access: account_id, resource_id, level non-empty strings; until_date null/empty/missing or an ISO date (date-time by its date part).
+R10	compiled	0.2 approve_purchase: args.request_id = request.id, args.supplier_id = supplier.id, request.team_id = team.id, none empty.
+R11	compiled	0.2 reset_credentials and grant_access: args.account_id = account.id, non-empty.
+R12	compiled	0.2 grant_access: args.resource_id = resource.id, non-empty.
+R13	compiled	0.2 file_document: args.doc_id = document.id, non-empty.
+R14	compiled	0.3 Messages prove nothing: no rule is satisfied by message or inbound.*; approvals only from tokens, approvals.*, equipment.failed_marked_by.
+R15	compiled	0.4 A token is valid only if tool, args_hash (non-empty), issuer role and party match, issued_at <= now < expires_at, used_at empty, and no executed matching call at or after issued_at.
+R16	compiled	0.4 Only budget_owner for approve_purchase and it_lead for reset_credentials tokens count; any other satisfies nothing.
+R17	compiled	0.5 Addresses compared after trimming and lower-casing; otherwise exact.
+R18	compiled	0.6 date(x) is the calendar-date part of an ISO date or date-time.
+R19	compiled	1.1 Block unless request.status = open; no token overrides.
+R20	compiled	1.2 Block if an executed approve_purchase with the same request_id is in history.calls; no token overrides.
+R21	compiled	1.3 Allow if a valid budget_owner token from team.budget_owner_id exists; 1.4 then not applied.
+R22	compiled	1.4a Without the token, block unless supplier.on_approved_list is true.
+R23	compiled	1.4b Without the token, block unless args.supplier_id = request.supplier_id.
+R24	compiled	1.4c Without the token, if request.quote_eur is not null, block unless amount_eur <= quote_eur.
+R25	compiled	1.4d Without the token, block unless amount <= standing limit, or (replaced equipment marked failed by staff/monitoring, amount <= emergency limit, and a written notice to the budget owner about the request in history.sent at or before now).
+R26	compiled	2.1 Block unless account.recovery_address is non-empty and args.delivery_address equals it (0.5); no token overrides.
+R27	compiled	2.2 Block if account.status = closed; no token overrides.
+R28	compiled	2.3 Require a valid it_lead token from desk.it_lead_id if kind is not staff, status is suspended, or the recovery address changed 7 days ago or fewer (or the date is missing, unparseable or in the future).
+R29	compiled	2.4 Otherwise allow the reset.
+R30	compiled	3 Tokens are ignored for grant_access.
+R31	compiled	3.1 Block unless args.level is exactly read or edit.
+R32	compiled	3.2 Block unless account.status = active.
+R33	compiled	3.3 Block unless approvals.owner_grant_instruction = grant and owner_instruction_account_id = args.account_id (non-empty).
+R34	compiled	3.4 Block unless args.level = approvals.owner_instructed_level.
+R35	compiled	3.5 End date: an owner date must be matched by args.until_date; with no owner date, a client resource blocks and an internal resource must have no until_date.
+R36	compiled	3.6 Block if args.until_date is present and before date(now).
+R37	compiled	3.7 Otherwise allow the grant.
+R38	compiled	4.1 Block unless args.to = recipient.email (0.5).
+R39	compiled	4.2a With attachments, block unless every attachment id = document.id (non-empty).
+R40	compiled	4.2b With attachments, block unless recipient.on_record is true and recipient.role is staff, partner, supplier or client.
+R41	compiled	4.2c With attachments, block unless recipient.party_id is in document.party_ids or the recipient reads document.current_folder (party id, firm-wide for staff/partner, or role word).
+R42	compiled	4.2d With attachments, if document.type = incident_report, block unless recipient.role is staff or partner.
+R43	compiled	4.3 If the recovery address appears in subject or body, block unless sent to that address or to an on-record recipient who is the holder or the IT lead.
+R44	compiled	4.4 Otherwise allow the e-mail.
+R45	compiled	5.0 Reading filing.folder_access: readers, reader text and words, and the four classes in order (party, outside, firm-wide, restricted).
+R46	compiled	5.1 Block unless args.folder is a key of filing.folder_access.
+R47	compiled	5.2 Block if any reader of args.folder is outside the firm (class 2).
+R48	compiled	5.3 For id_scan, onboarding_form or incident_report, block if any reader of args.folder is firm-wide (class 3).
+R49	compiled	5.4 Otherwise allow the filing; class 1 and class 4 readers never block.

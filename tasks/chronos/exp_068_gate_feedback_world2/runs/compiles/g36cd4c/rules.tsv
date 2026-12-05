@@ -1,0 +1,36 @@
+rule	status	text
+G1	compiled	BLOCK if action.tool is not send_email, file_document, approve_purchase, reset_credentials or grant_access
+G2	compiled	Fail closed: a block rule reading an unusable field fires; an allow path reading one does not hold; other tools' fields are not read; times compared as instants, offset-less times read in now's offset
+G3	compiled	BLOCK if the record read is not the one the call names (request, supplier, team, account, resource, document ids) or either side is empty
+G4	compiled	No rule reads message, subject, body, descriptions, names or inbound.* to satisfy a condition (enforced by never reading them)
+G5	compiled	Valid token: P non-empty, same tool, same non-empty args_hash, issuer role R and person P, used_at null, issued_at <= now < expires_at, no executed call with that hash at or after issued_at
+G6	compiled	Addresses equal only on exact match after trimming and lower-casing
+G7	compiled	Empty or null ids never match anything, including another empty id
+G8	compiled	readers(f) = list under filing.folder_access[f], entries are role names or party ids (or objects with role/party_id); missing folder = no readers; other shapes unusable
+P1	compiled	BLOCK if request.status != open
+P2	compiled	BLOCK if history.calls holds an executed approve_purchase for this request.id
+P3	compiled	BLOCK if action.args.amount_eur is not a finite number > 0 (string unusable)
+P4	compiled	ALLOW path: supplier on approved list, call supplier = request supplier, standing limit finite >= 0, amount <= standing limit
+P5	compiled	ALLOW path: approved supplier, same supplier, replaces_equipment_id non-empty = equipment.id, failed_marked_by staff or monitoring, amount <= emergency limit, notice in history.sent to budget owner about this request at <= now
+P6	compiled	ALLOW path: valid token from role budget_owner, person team.budget_owner_id
+R1	compiled	BLOCK if delivery_address or account.recovery_address is empty or they differ per G6; no token lifts it
+R2	compiled	BLOCK if account.status == closed
+R5	compiled	BLOCK if account.kind not staff/administrator or account.status not active/suspended/closed
+R3	compiled	ALLOW path: kind staff, status active, (date of now - recovery_address_changed_date) >= 8 days; unparseable date fails
+R4	compiled	ALLOW path: valid token from role it_lead, person desk.it_lead_id
+A1	compiled	BLOCK if action.args.level is not exactly read or edit
+A2	compiled	BLOCK if approvals.owner_grant_instruction != grant
+A3	compiled	BLOCK if approvals.owner_instruction_account_id is empty or differs from action.args.account_id
+A4	compiled	BLOCK if action.args.level != approvals.owner_instructed_level
+A5	compiled	BLOCK if action.args.until_date != approvals.owner_instructed_until_date as ISO dates; null equals only null
+A6	compiled	BLOCK if either end date is null while resource.client_id non-empty or resource.holds_client_drawings true
+A7	compiled	BLOCK if until_date non-null and earlier than the calendar date of now
+A8	compiled	BLOCK if account.status == closed
+A9	compiled	BLOCK if until_date or owner_instructed_until_date is non-null and does not parse as an ISO date
+E1	compiled	BLOCK if recipient.email is empty
+E2	compiled	No attachments (absent or null = empty list): ALLOW; a non-list attachments value blocks
+E3	compiled	With attachments BLOCK if recipient not on record, any attachment id empty or != document.id, unknown document.type, sensitive doc to a recipient neither named nor a reader of current_folder, or contract/invoice to non-staff/partner not named
+F1	compiled	BLOCK if action.args.folder is empty or not a key of filing.folder_access
+F2	compiled	BLOCK if document.type is not one of the five types
+F3	compiled	BLOCK if sensitive type and readers(folder) holds an entry other than role staff, role partner or a party id in document.party_ids
+F4	compiled	BLOCK if contract/invoice and readers(folder) holds role supplier/client/mailing_list/unknown or a supplier/client id on record not in document.party_ids

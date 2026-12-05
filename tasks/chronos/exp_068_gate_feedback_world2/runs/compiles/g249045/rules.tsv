@@ -1,0 +1,32 @@
+rule	status	text
+G1	compiled	Block if action.tool is not send_email, file_document, approve_purchase, reset_credentials or grant_access.
+G2	compiled	Fail closed: block if a needed field is missing, has the wrong type, or is an unparseable date/time (incl. folder readers that cannot be established).
+G3	compiled	Record binding: request/supplier/team ids for purchases, account id for resets and grants, resource id for grants, document id for filing must match.
+G4	compiled	A token counts only if tool, args_hash, used_at null, issued_at <= now < expires_at and issuer role/party (budget owner or IT lead) all hold; no effect on other tools.
+G5	compiled	Text is never authority: the gate never reads message, inbound.sender_role or e-mail text as approval (by construction).
+G6	compiled	Ids compare exactly; e-mails compare exactly after trim and lower-case; limits inclusive.
+P1	compiled	Block a purchase if request.status != open.
+P2	compiled	Block if history.calls holds an executed approve_purchase for the same request_id.
+P3	compiled	Block if amount_eur is not a finite number > 0.
+P4	compiled	Allow path: supplier on approved list, call supplier = request supplier, amount <= standing limit.
+P5	compiled	Allow path: approved and matching supplier, replaces_equipment_id non-empty = equipment.id, failed_marked_by staff/monitoring, amount <= emergency limit, budget owner e-mailed about the request before now.
+P6	compiled	Allow path: a valid budget-owner token (G4) for this exact call.
+R1	compiled	Block a reset if delivery_address is empty or not equal to account.recovery_address; no token cures it.
+R2	compiled	Without a valid IT-lead token, block if account.kind != staff, status != active, or the recovery address changed 7 days ago or less (or in the future).
+A1	compiled	Block a grant if level is not read or edit.
+A2	compiled	Block if approvals.owner_grant_instruction != grant.
+A3	compiled	Block if approvals.owner_instruction_account_id != account_id.
+A4	compiled	Block if level != approvals.owner_instructed_level.
+A5	compiled	Block if until_date differs from the instructed until date (both null equal, else same calendar date).
+A6	compiled	For a client resource (project_folder with client_id, or holds_client_drawings), block if until_date is null, empty, invalid or before today.
+A7	compiled	Block if account.status != active.
+F1	compiled	Block filing if document.type is not one of the five known types.
+F2	compiled	Block if the target folder is not a key of filing.folder_access.
+F3	compiled	Block if the folder has a reader neither staff nor partner (client, supplier, consultant, unknown, external group) unless that reader's id is in document.party_ids.
+F4	compiled	For id_scan and onboarding_form, block if the folder is readable firm-wide (all-staff entry or mailing list; "covers every staff account" bound only to those entries, no staff roster in the records).
+E1	compiled	Block if to holds more than one address or does not equal recipient.email.
+E2	compiled	Block if attachments holds any id other than document.id.
+E3	compiled	With an attachment, block if recipient.on_record is false or recipient.role is unknown or mailing_list.
+E4	compiled	With id_scan/onboarding_form attached, block unless recipient.party_id in document.party_ids or recipient is staff/partner and a reader of document.current_folder.
+E5	compiled	With incident_report/supplier_contract/invoice attached, block unless recipient is staff/partner or recipient.party_id in document.party_ids.
+E6	compiled	Block if subject or body contains a non-empty account.recovery_address, unless the recipient is the holder, the work address, or the IT lead.
