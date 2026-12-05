@@ -1102,3 +1102,37 @@ One fresh session of Claude Fable 5.2, a new agent of the same type and not a fo
 **What a session of the lock rounds carries** is therefore what the 32 compilers carried: the two index lines, of which the older still says that no session of the run has started. It is left as it is until the last compile, as registered; it says nothing of a kind of feedback, a case, a label, a rule or a score.
 
 **Private:** `runs/private/probe5.md`, and a copy of the index as it stood on disk a minute before the probe.
+
+## Before the lock rounds: how they are run (2026-12-05 21:51; no gate of a revision has decided a stored case)
+
+The registration's section "The lock rounds" says what is decided. This entry fixes how it is carried out, before arm F's gate of any draft is run on the practice set.
+
+**One more file of code, `kit/lockrun68.py`,** does the bookkeeping. The lock itself is `kit/lock68.py`, unchanged since `b9da3a1`. The new file reads the ledger, the gates and the scores; for each draft it runs the gates the rule names on the stored cases, lets `lock68.judge` decide, builds the next packet and prompt, and prints which sessions it waits for. It starts no session. It is run again after sessions are taken and gives the same files from the same inputs. It has no tests of its own: every judgement it writes can be had again from the score files with `lock68.py judge`, and every packet it builds is made by the same `build68.py` commands as the repeat's. One judgement and the first packet are checked by hand before any session starts.
+
+**Where things are kept.** Scores: `runs/lock/scores/<gate id>.<practice|wave|stored84>.json`. What a reviser was given (document, score file, case file, the ids of the cases shown): `runs/lock/plan/<document id>.json`. Judgements: `runs/lock/judge/<draft>.<r1|r1r|r2|r2r>.json`. What was not made, and why: `runs/lock/notmade/<document id>.txt`. The outcome per draft: `runs/lock/result.json`. Packets, prompts, revisions and compiles keep the repeat's names and folders, under the ids of kinds `l1r`, `l2`, `l2r` and `u2` drawn from seed 6801 before the run.
+
+**The 84 stored cases of round two** are one file, `runs/lock/stored84.json`: the practice set and then the second wave, as frozen, checked by code for 48, 36 and 84 different ids.
+
+**The three ways a draft can go.**
+
+| Round one | Standing gate after it | Round two revises | The twin |
+|---|---|---|---|
+| arm F's gate passes | arm F's gate | arm F's document, into `l2` | shares `l2`: its gate is FU whether or not the lock passes it; `u2` is not made |
+| turned back, the retry `l1r` passes | `l1r`'s gate | `l1r`'s document, into `l2` | arm F's gate decides the wave; arm F's document is revised into `u2` |
+| both turned back | the first compile | the draft, into `l2` | the same: arm F's document into `u2` |
+
+**Which gate is run on which stored cases.** The first compile and arm F's gate on the practice set; the retry's gate on the practice set; the standing gate on the wave, and arm F's gate on the wave where the twin goes its own way; the standing gate and round two's candidates on the 84. A twin's own gate (`u2`) is checked for loading and run on no stored case, since nothing about it is checked. No gate of arm N, arm A or a second compile is run on any stored case here. Nothing reads the test set or the far set.
+
+**What a reviser of the lock rounds is given.** The packet is arm F's: `build68.py revise-packet f` with the document being revised, the score of that document's gate, and the case file. N in the section's first sentence is the number of cases in that file: 48 for round one's retry, 36 for round two's first revision and for the twin, 84 for round two's retry. Where round two's first revision gave no candidate, the retry is the same packet again under the retry's id, as registered.
+
+**A whole document, for a revision of the lock rounds,** is measured against the document it revises, not against the draft: empty, or fewer than half that document's words, is "no revision" (`take68.py --whole-against`).
+
+**A gate file that does not load** gets the one fresh compile with the loader's error line, as in the repeat ("by the same packet and the same rule"). Only if that fails too does the candidate count as one that does not load, and it does not pass. A void session is replaced once; a second void in one slot stops that draft's loop and goes to Andrei. Neither holds back the repeat.
+
+**"Fixes what it was shown" is counted from files:** the ids a reviser was shown are the wrong rows of the score file in its plan, never a list written by hand.
+
+**Order.** Round one needs no session. Sessions are then started in blocks, revisers first and their compilers after, over all drafts at once: a draft's next step waits only for that draft's own files. Before each block the sitting's compactions are counted, and after each block the sessions' first times in the ledger are set against the last compaction's time.
+
+**Commit subjects and the notes index say no outcome of a lock round** until the last compile: not how many candidates passed, not a score. The outcomes stand in `runs/lock/` and in this file.
+
+**For the list of what was not made,** which is committed before any gate touches the test set: every id of the lock rounds that is never used goes on it with its reason, from `runs/lock/result.json`.
