@@ -604,3 +604,22 @@ Run as the section "How the probe is run" sets out, in a new sitting of the assi
 **Private:** the answer whole is in `runs/private/probe.md`, with a dated copy of the index lines and the commit subjects as they stood on disk ten seconds before the probe's session started. Neither is in this repository.
 
 Unsigned. Andrei's go signs the bars; the writer's turn comes after it.
+
+## Signed (2026-12-05 10:06)
+
+Andrei, 2026-12-05 at 10:06, after the probe's table and with the registration at `adc2e18`: "go". It answered the assistant's message that named as next "your go, which signs the bars, then the writer's turn by your hand". **The registration is signed at that hash. The bars stand as written above;** no threshold moved between the registration and the signing.
+
+**Signed as they stand,** because he changed none of them: the choices marked above as the assistant's and his to change before signing. They are the second wave's 4, 4, 4, 4 and 2 by tool; the writer's answer in six parts; Claude Fable 5.2 as the fallback for labeller A; the retry's wording; "not below" in round two; everything under "Decided while building"; and the sentence of the writer's packet that asks for about half of the kinds to have three or four families.
+
+**Not pushed at the signing.** His word signed and did not say push. The public state is `a478399`; the probe's table (`adc2e18`) and this section are commits on the assistant's disk until he says so, and their commit times order them.
+
+**Checked again at the signing, in the sitting of the probe, by code:**
+
+- the 25 unit tests of the world and the gateway, the cut log among them, and the 10 of the lock: all pass;
+- the dry run on the made-up pool: 42 checks, all held;
+- the harness against exp_067: its 46 gates case by case on the test set and on the practice set, 0 differences;
+- the writer's packet rendered again: the same bytes, sha256 `f2c722ae855fbf10…`.
+
+**Read by eye:** the writer's packet, whole, by the assistant in this sitting. It names no open situation, and every address in it is on `.example`.
+
+**Next:** the case writer's turn, by Andrei's hand. No session of the run has started: no case, no draft and no label exists. The probe covers this sitting; labeller B and every later session are started from it, or the probe is repeated first.
