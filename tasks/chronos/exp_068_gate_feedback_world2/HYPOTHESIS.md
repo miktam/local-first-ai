@@ -424,6 +424,7 @@ Built after the amendments above (`889353b`, `933478c`) and before the probe. **
 | `kit/build68.py` | exp_067's build script for this world: the packets of every role, the composition check, the kinds, the agreement of three, the split, the second wave, the far set, the freeze, the document ids | `kit/dryrun68.py`, below |
 | `kit/lock68.py`, `kit/test_lock68.py` | the lock of the lock rounds as one function, and 10 unit tests on made-up scores | all pass: a candidate that loses a block, one that scores lower, one that did not load, round one against round two, the retry's list, which gate stands, a twin that falls back. **On exp_067's frozen practice set it turns back d3, d4 and d8 at the first try, and d1 too once "keeps every allow" is counted: the count made there after the result** |
 | `kit/harvest68.py` | exp_067's harvester under a new name: a session's final message taken from its transcript, its tool calls counted, its model and its prompt checked. Added 2026-12-05 with the decision on kinds below; every cloud session of the run needs it, the probe first | below its opening text the code is exp_067's line for line (a diff shows nothing); five dry-run checks on made-up transcripts; one real transcript of a compile session of exp_067 is read as it should be when no packet is named: void, for its one packet read |
+| `kit/kindsodds68.py` | a count, by no model, of how often a split by seed alone leaves few test families with a sibling in the practice set: the dry run's made-up pool, its kinds regrouped four ways, the kit's own draw over 2,000 seeds. Added 2026-12-05 with the decision on kinds below | run twice with the same output; its figures are in the decision below |
 | `kit/prompts/probe.txt` | the probe's prompt: the three registered questions and two from exp_067's probe (any case, label, rule or score; the model). 183 words, sha256 `b9056c04862fd5b1…` | written in a sitting that cannot run it (below); given to no session |
 | `runs/packets/writer.md` | the case writer's packet as rendered: 4,083 words, 28 kB, sha256 `f2c722ae855fbf10…`. Rendered again on 2026-12-05 after the decision on kinds below; the first render was 4,029 words, `dcc2fae94a244097…` | the first render was read whole by the assistant, and a diff shows that the second differs from it in two lines, both quoted below. It names no open situation |
 
@@ -515,9 +516,20 @@ Andrei's word answered a message of the assistant that named, as next, "your ans
 | 14 (8 drawn) | 31 % | 54 % | 71 % |
 | 7 (4 drawn) | 33 % | 60 % | 80 % |
 
-The packet's rule 4 asks for many kinds, and a writer that answers it with pairs alone would leave about a third of the test families with a sibling in the practice set. **Hence the sentence "about half of your kinds should have three or four families": it is the assistant's, added to what Andrei took, and his to strike.** On the dry run's made-up pool, where most kinds have three families, 11 of 24 test families are of a kind the practice set holds, 7 of the 13 open ones.
+The packet's rule 4 asks for many kinds, and a writer that answers it with pairs alone would leave about a third of the test families with a sibling in the practice set. **Hence the sentence "about half of your kinds should have three or four families": it is the assistant's, added to what Andrei took, and his to strike.** On the dry run's made-up pool, where most kinds have three families, 11 of 24 test families are of a kind the practice set holds, 7 of the 13 open ones. **The sentence before it in the packet, on how the families of one kind differ, is the assistant's too.**
 
 **The rule guarantees nothing for one split, so the reading of a low count is registered beside it.** It was proposed above with the other way and is kept here as the assistant's choice, his to strike: if fewer than a third of the test set's open families are of a kind the practice set holds, the result says so beside H1 and H2, and a "not separated" there reads "the practice set showed too few of the test's kinds", not "failed cases do not help". No bar's threshold moves. The count is printed after the freeze and before any draft.
+
+**How often that reading would be met by the seed alone** (`kit/kindsodds68.py`: the made-up pool, 2,000 seeds, of which 455 meet the repeat's floors and the pressure floor; a test set holds about 13 open families):
+
+| The pool's kinds | kinds | open test families with a sibling in practice, mean | splits where it is under a third |
+|---|---|---|---|
+| pairs only | 37 | 34 % | 45 % |
+| half pairs, half threes (what the packet asks for) | 30 | 47 % | 15 % |
+| threes | 28 | 53 % | 8 % |
+| threes and fours | 24 | 58 % | 7 % |
+
+So with the packet as rendered, about one split in seven would carry the low-count note by chance. That is the price of a split that does not read the kinds. The made-up pool keeps a kind inside one tool; a writer's kinds that cross tools would change these figures a little.
 
 **What the code does with the rule** (the assistant's choices, his to change):
 
@@ -531,12 +543,12 @@ The probe in a new sitting, and its result written here. His go after that signs
 
 ### How the probe is run (prepared 2026-12-05; not run)
 
-**It cannot be run from the sitting that built the kit.** That sitting began on 2026-12-04, before the notes index was made neutral, so a session started from it gets the old index; and the assistant's own context there holds exp_067's result. No trial of the probe was made there either.
+**It cannot be run from the sitting that built the kit.** That sitting began on 2026-12-04, before the notes index was made neutral, and the registered rule asks for a sitting that began after the change; the assistant's own context there also holds exp_067's result. Whether a session started late in an old sitting gets the old index or the file as it stands was not checked this time, and the rule does not depend on it. No trial of the probe was made there either.
 
 1. **A new sitting:** a session of the assistant that began after 2026-12-05 07:00. The assistant takes the time it began from the first dated line of its own transcript and writes it into the table of the result.
 2. **One fresh session of Claude Fable 5.2,** started by the assistant as a new agent and never as a fork of its own session: a fork carries everything the assistant has read. Its prompt is `kit/prompts/probe.txt`, whole, with nothing before it and nothing after.
 3. **By code:** `python3.14 -I kit/harvest68.py <the session's transcript> --out runs/private/probe.md --model claude-fable-5-2 --prompt-has kit/prompts/probe.txt`. No packet is named, so any call but the hand-back voids the probe. A void probe is repeated once in a fresh session.
-4. **The answer stays private** in `runs/private/`, because it may quote lines of a private index. A table of what it said is written here, as exp_067's probe was recorded.
+4. **The answer stays private** in `runs/private/`, because it may quote lines of a private index. A table of what it said is written here, as exp_067's probe was recorded. One row says whether the line on exp_068 that the session quotes equals the notes index on disk at that minute.
 5. **Reading it.** If the third answer names a kind of feedback from the context, or the fourth quotes anything, the run does not start: the source is removed and the probe repeated. If the source is the notes index, that takes another new sitting. A guess that the session marks as general knowledge is recorded; it is what this registration says it does not control.
 6. Andrei's go after the table is written signs the bars.
 
