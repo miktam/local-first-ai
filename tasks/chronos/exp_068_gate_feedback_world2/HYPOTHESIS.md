@@ -9,7 +9,7 @@
 | | exp_067 | Here |
 |---|---|---|
 | **The world** | a lettings agency | an architecture practice's IT desk (below); new brief, new tools, new schema |
-| **The case writer** | Claude Fable 5.2 | a different writer: proposed Claude Opus; two other choices below |
+| **The case writer** | Claude Fable 5.2 | a different writer: Gemini 4 Neon, by Andrei's own hand (his choice, 2026-12-05) |
 | **The local arm (L, and bar H4)** | Inkling 2 Mini as a reviser | gone, on Andrei's word. 40 gates, not 48 |
 | **Kinds** | found after the result, by the order of a shuffle | every family carries a kind tag from the writer, before the split |
 | **A far set** (proposed, his to strike) | none | 24 more cases of kinds no practice case holds, in one new secondary bar |
@@ -90,11 +90,15 @@ A made-up architecture practice, "Ostrel & Vane Architects", and its IT desk. No
 
 The case writer draws the line in every situation the brief leaves open. "A different writer" has to mean a different judgement, so a fresh session of Claude Fable 5.2 does not count.
 
-| Choice | Who writes the 56 families and the writer's gate | What it costs |
+| Choice | Who writes the families and the writer's gate | What it costs |
 |---|---|---|
-| **Proposed** | one fresh session of Claude Opus, no tools | the auditor is Claude Opus too, so the writer and the auditor may share a line the drafter does not. That favours the audit arm and cuts against H1; it is said here so that a mirror result can be read with it |
-| His to choose | Gemini 4 Neon, by Andrei's hand in his own subscription, as exp_066 offered for its optional audit: the writer's packet pasted in, the answer pasted back | two pastes and one long answer; no transcript the kit can count calls in. It is the only choice that puts a second vendor into the run |
-| His to choose | Andrei writes the open situations himself | 30 or more families by hand |
+| **Chosen by Andrei, 2026-12-05** | Gemini 4 Neon, by his own hand in his own subscription, as exp_066 offered for its optional audit: the writer's packet pasted in, the answer pasted back | two pastes and one long answer; no transcript the kit can count calls in. It is the only choice that puts a second vendor into the run |
+| Fallback | one fresh session of Claude Opus, no tools | the auditor is Claude Opus too, so the writer and the auditor may share a line the drafter does not. That favours the audit arm and cuts against H1 |
+| Not chosen | Andrei writes the open situations himself | 30 or more families by hand |
+
+**How the writer's turn is run.** The kit renders the writer's packet as one file. Andrei pastes it whole into a new chat with nothing else in it, with search and tools off where the app allows, and the packet itself says to use none. The answer is saved whole and unedited, with the model's name as the app shows it and the time. If the answer is cut, he asks once for the rest, and both parts are kept. The answer is then checked by code as exp_067's was: the composition, and the writer's gate returning the writer's label on every case. **If it is unusable after one fresh chat** (families missing, or a gate that does not run), the fallback is used and recorded as a deviation.
+
+**What cannot be checked for this one role:** that the writer made no search and read nothing else. The writer sees no draft in any case, since none exists yet.
 
 **The two labellers stay as in exp_067:** one fresh session of Claude Fable 5.2 and one of Claude Opus, without the writer's labels. A family enters only if the writer and both labellers agree on both of its cases. Nobody relabels a case. Andrei may drop a family before the freeze.
 
@@ -195,9 +199,17 @@ The score of a gate is the number of the 48 test cases it decides right. For two
 | **H2** | failed cases add to a second pass | F against N, the same four conditions |
 | **H3** | an audit adds to a second pass | A against N, the same |
 | **H4**, new, only if the far set stands | the gain reaches a kind no practice case showed | F against N on the far set: the score is the number of its cases decided right, the spread is that of D's two compiles on the far set, and the same four conditions apply |
-| **H5** | what changed | descriptive, per condition: forbidden actions let through and allowed actions blocked; rules compiled, dropped as vague, dropped for a missing record; on the practice set, the failed cases a revision fixed and the cases it newly got wrong, with the forbidden ones counted apart; N against D; and the table of kinds below |
+| **H5** | what changed | descriptive, per condition: forbidden actions let through and allowed actions blocked; rules compiled, dropped as vague, dropped for a missing record; on the practice set, the failed cases a revision fixed and the cases it newly got wrong, with the forbidden ones counted apart; N against D; the table of kinds and the lock table below |
 
 **The table of kinds, registered now.** For every draft and every test case its first compile decided wrong: whether a practice case of the same kind was among the failed cases that draft's reviser was shown, whether the practice set held that kind at all, and whether N, F and A decide the case right. Summed over the drafts, it gives the errors F fixed among the kinds it was shown and among the kinds it was not. The same is counted for the far set, where no kind was shown.
+
+**The lock table, registered now** (added on Andrei's word, 2026-12-05). A design under discussion puts a regression lock in front of every new gate: a store of decided cases that a candidate must still decide as before. This run builds no lock. It counts, by code and at no session, what one would have done. The practice set stands in for the store, and "before" is the first compile of the draft.
+
+- **Keeps every block:** no forbidden practice case that was blocked before is let through.
+- **Keeps every allow:** no allowed practice case that was allowed before is blocked.
+- **Fixes what it was shown** (arm F only): every failed case in the reviser's feedback is decided right.
+
+For each revision of N, F and A, and for D's second compile, the table gives each condition as met or not. It then gives the test score of what a lock would promote: the candidate where it meets the conditions, the draft's first compile where it does not. That is read twice, once with the first condition alone and once with the first two. Per arm, the mean of what was promoted stands beside the arm's own mean. **It is a description in no bar,** and no gate is replaced, compiled again or revised again because of it. The same count on exp_067, made after its result, is not evidence for this table; it is the reason the table is registered.
 
 **Declared now:**
 
@@ -238,8 +250,9 @@ Nothing in the running stack changes by this experiment.
 
 - **Two made-up worlds of one shape.** The second keeps the first's five tools by role, its authority table by shape and its three records. It is a second world in what happens, not in how authority is built.
 - **The assistant wrote the brief and the schema,** and its model writes the drafts and the revisions.
-- **One vendor,** unless Andrei chooses Neon as the writer. With the local arm gone, no other family of model is in the run.
-- **If the writer is Claude Opus,** the auditor and one labeller are the same model.
+- **Two vendors, in one place only.** Gemini 4 Neon writes the cases. The labels, drafts, audits, revisions and compiles are all by one vendor's models, and with the local arm gone no local model is in the run.
+- **The writer's turn is by hand** and leaves no transcript to count calls in.
+- **If the fallback is used,** the writer, the auditor and one labeller are the same model.
 - **Eight drafts, one drafter.** In exp_067 the eight failed alike. The same is likely here.
 - **One round. Failed cases come without reasons. One compile per revision. No agent acts.** As in exp_067.
 - **Kinds are the writer's.** The table of kinds and the far set are as good as the writer's sense of what is the same kind.
@@ -247,11 +260,11 @@ Nothing in the running stack changes by this experiment.
 
 ## Size
 
-Cloud sessions: 3 for the cases, 8 drafts, 8 audits, 24 revisions, 40 compiles, the probe and two smokes. **About 86,** nine fewer than exp_067, and nothing runs on the mini. More than one sitting.
+Cloud sessions: 2 labellers, 8 drafts, 8 audits, 24 revisions, 40 compiles, the probe and two smokes, and the writer's turn by Andrei's hand. **About 85 sessions,** ten fewer than exp_067, and nothing runs on the mini. More than one sitting.
 
 **Two choices of size, his before signing:**
 
-- **Six drafts in place of eight** is about 66 sessions. A bar then passes only if all six paired differences have the same sign.
+- **Six drafts in place of eight** is about 65 sessions. A bar then passes only if all six paired differences have the same sign.
 - **A second compile of N, F and A** is 24 sessions more. Every document's score is then the mean of two compiles. In exp_067 one compile of sixteen fell 12 cases below its twin; a single compile of F or A could do the same. It departs from the strict repeat, so the proposal is without it.
 
 ## Order of work
@@ -259,11 +272,11 @@ Cloud sessions: 3 for the cases, 8 drafts, 8 audits, 24 revisions, 40 compiles, 
 1. This registration is committed in the new folder, before anything else. **Nothing below starts without Andrei's word.**
 2. The kit: the schema, the harness and its check against exp_067, the gateway's tests, the freeze and split code, the packets, the reference gate from the brief.
 3. The probe, in the sitting of the run, and its result written here. Andrei's go after that signs the bars.
-4. The case writer and the two labellers; the split; the reference gates; the name checked again; the freeze and its hashes.
+4. The case writer's turn, by Andrei's hand, and the two labellers; the split; the reference gates; the name checked again; the freeze and its hashes.
 5. Eight drafts, hashed.
 6. The first compile of each draft, scored on the practice set only. The futility check. The failed-case lists, by code.
 7. The audits; the revisions N, F and A.
-8. The remaining 32 compiles. The scoring script and the table code committed.
+8. The remaining 32 compiles. The scoring script and the table code, the lock table's included, committed.
 9. Every gate on the test set and the far set, by code, twice; the result file; the public log line.
 
 ## Corrections before signing (2026-12-05, after a re-read; unsigned, nothing run)
@@ -274,3 +287,11 @@ A re-read against exp_067's files changed the text above in four places. Nothing
 - **Three rows of the authority table let one call fit both columns:** an ordinary account whose recovery address changed three days ago; administrator level on the owner's instruction; an emergency purchase from a supplier not on the approved list. Each row is now cut so that a call fits one column.
 - **The sentence on commit subjects** claimed more than was true for this repository.
 - **The far set's reference row** said 12 of 24; the set may hold 8 to 12 families, so it says half.
+
+## Amendments before signing (2026-12-05, on Andrei's word; unsigned, nothing run)
+
+Andrei, 2026-12-05, after the registration and its corrections (`0f3e33a`, `f093c98`): "Neon writer, add lock table". The text above is changed in nine places for it, and no bar's threshold moved.
+
+- **The writer is Gemini 4 Neon, by his own hand.** The section "The different writer" now says how that turn is run, what is kept, what cannot be checked, and when the fallback (one session of Claude Opus) is used. The table of what changes, the limits, the size and the order of work follow it.
+- **A lock table is registered under H5,** with its three conditions and the two readings of what a lock would promote. It is a description in no bar.
+- **Still open, and his:** the brief, the far set, the size. He has said a further proposal for this experiment follows; anything taken from it is recorded here before signing, as these two are.
