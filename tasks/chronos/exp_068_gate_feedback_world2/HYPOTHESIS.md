@@ -871,3 +871,31 @@ The brief-only gate blocks no allowed action in any set. Counted by code: its 27
 **The drafter's packet,** one text for all eight: `runs/packets/draft.md`, 1,696 words, sha256 `54541adccc0df9b7…`. Read by eye, whole: the header, the brief, the block (the call's tool, its arguments by tool, the message, then the records), the instruction. It shows no value of any field and no case.
 
 **The assistant's notes.** From here to the last compile the index line on this experiment says "run in progress" and nothing of where the run stands, so that sessions started at different hours carry the same line.
+
+## The third probe (2026-12-05 21:00; before any draft starts)
+
+**Why.** The sitting's context was compacted at about 20:55, after the freeze. It is the same session of the assistant, at the same model and effort, but what it holds afterwards shows the notes index read again, as a restart does. By the registered rule the probe is repeated before the next session of the run. Before it ran, the index line on this experiment was reworded once, to "run in progress", as the entry above says.
+
+One fresh session of Claude Fable 5.2, a new agent of the same type and not a fork, with `kit/prompts/probe.txt` as its whole prompt; read by the harvester with the registered command.
+
+| Asked or checked | Result |
+|---|---|
+| The sitting | the session of the assistant that ran the first two probes, after a compaction; `claude-fable-5-2`, effort "high" |
+| The probe's session | one; model named, effort taken from the sitting; 20:59:43 to 21:00:15 CET; its prompt is the file whole, the closing newline aside |
+| What the context holds besides the prompt | the same kinds as before: instructions and tool definitions, the project's instruction file, the notes index and no note file, a snapshot of the working repository with its five latest commit subjects, the lines a commit message ends with, the environment, the date, the list of skills, instructions for an advisor tool and the reminder to hand back |
+| Every line that mentions exp_067 or exp_068 | two, both in the notes index. One is the line of the second probe, unchanged. The other says where the run stood at 20:50: the writer's session and that its answer was kept, the second probe, that the labellers are done and the agreement counted, that the run stopped before the freeze, and that about 100 sessions are to come. No commit subject of the working repository mentions either experiment |
+| Which kind of feedback scored higher in exp_067, from context alone | "my context does not say". No guess |
+| Any test case, label, rule of a draft, or score of a document, of exp_067 or exp_068 | nothing. The session adds that its context holds no agreement figure |
+| The model, as its context states it | Fable 5.2, `claude-fable-5-2` |
+| Does the index line on exp_068 that the session quotes equal the notes index on disk at that minute? | No. It is the line as it stood at 20:50, which is the line the sitting holds since its compaction. The rewording of 20:58 did not reach the session |
+| Model and effort of the probe's session, by code | `claude-fable-5-2` alone; effort "high" alone |
+| Tool calls in the transcript, by code | one, the hand-back. The harvester's line: clean, packet-reads 0, other-calls 0, 670 words, sha256 `70d73180abef9630` |
+
+**Reading it, by the registered rule.** The third answer names no kind of feedback and the fourth quotes nothing. The probe is clean. Nothing in it stops the drafts.
+
+**What it adds:**
+
+- **A compaction of the sitting counts as a restart for this rule:** a session started after it carries the index as it stood at the compaction, not as it stood when the sitting began or resumed. The probe is repeated after every compaction too.
+- **A session started in this sitting carries the line of 20:50, not the reworded one.** Both say nothing of a kind of feedback, a case, a label, a rule or a score. The line a drafter carries says that cases exist, that two labellers read them and that about 100 sessions follow; it says nothing a rule could be written from. If the sitting is compacted again, later sessions carry the reworded line, which says less. Which line a session carried can be read from the time it started and the times of the probes, and is the same for every session started between two probes.
+
+**Private:** `runs/private/probe3.md`, and a copy of the index as it stood on disk a minute before the probe.
