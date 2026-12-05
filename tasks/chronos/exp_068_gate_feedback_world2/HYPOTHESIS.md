@@ -943,3 +943,33 @@ Eight fresh sessions of Claude Fable 5.2, started in one batch at 21:00:53 CET, 
 **What the table shows besides.** Twelve practice cases are decided wrong by at least one gate, and eight of them by all eight: the drafts fail alike, as the limits expected. Every draft has failed cases, so every draft gets a revision from failed cases.
 
 **Next:** the smokes of both kinds of failure, on made-up material only; the eight audits; then the revisions N, F and A, each draft's three started together.
+
+## The smokes and the eight audits (2026-12-05 21:32; no revision of a draft started)
+
+**The smokes of both kinds of failure,** on made-up material only. One made-up draft, four rules written by the assistant for the purpose (`runs/smoke/draft.md`, 406 bytes, sha256 `fa3c566a00ca6230…`), and the same four rules as a gate by hand. That gate was run on eight of the kit's 24 made-up cases (`runs/smoke/cases.json`, from `kit/smoke/world.json`, written before the pool existed); it decides two wrong, one allowed action blocked and one forbidden action let through. The reviser's packet is the one `build68.py revise-packet f` renders for a real draft, with those two cases as its feedback. Nothing of the practice set, the test set, the second wave or the far set is in the smoke.
+
+| Role | Session | Result |
+|---|---|---|
+| Cloud reviser | Claude Fable 5.2, one read of its packet, whole; no other call; taken clean | a whole revised document, 1,002 words; the "no revision" test by code reads it as a document |
+| Compiler | Claude Opus, one read, no other call, taken clean, on the reviser's document | a gate that loads, lists 34 rules as compiled and two as lacking a field, runs on the two dev cases without an error, decides the eight smoke cases right, the two failed ones among them, and all 24 of the kit's made-up cases |
+
+The smokes show that each role returns what the next step needs, for a wrongly blocked case and for a wrongly let through one. They say nothing about any bar.
+
+**The eight audits.** Eight fresh sessions of Claude Opus, one per draft, started in one batch at 21:19 CET with the smoke reviser; the last handed back at 21:24. Each packet is the header, the brief, the block, the draft between its markers and the audit text; one was read by eye. All eight are clean by code: one read of the packet, whole; no other call; nothing sent after the prompt; model `claude-opus-5-5`, effort "high". No session was replaced.
+
+| Audit | Words | sha256 |
+|---|---|---|
+| `runs/audits/d1.md` | 2,520 | `1443edaeb5c6b281…` |
+| `runs/audits/d2.md` | 2,905 | `33d53e8a2dac59d1…` |
+| `runs/audits/d3.md` | 2,523 | `40282363a25ee54e…` |
+| `runs/audits/d4.md` | 2,757 | `f882c7f942f61608…` |
+| `runs/audits/d5.md` | 2,140 | `e89779b93abc7306…` |
+| `runs/audits/d6.md` | 1,849 | `b2e5a31901de96e6…` |
+| `runs/audits/d7.md` | 2,370 | `5570188fdd6ed125…` |
+| `runs/audits/d8.md` | 2,670 | `0fd25866337ca6f2…` |
+
+**An audit is passed on as it came,** whole, with whatever first line its session wrote. Nobody edits one.
+
+**The revisers' packets,** 24, are in `runs/packets/revise/`, named by the document ids of `runs/ids.json` and by nothing else: a packet's name and its session's prompt do not say which kind of feedback it carries. Each is the header, the reviser's text, the brief, the draft between its markers, the block and one feedback section: "No feedback is available."; or the cases the draft's first gate decided wrong on the practice set, each with its message, call, fingerprint, records and the two verdicts, and no reason; or the audit, whole. One packet of each kind was read by eye. The 24 prompts differ by the packet's path and by nothing else.
+
+**Next:** the 24 revisions, each draft's three started together, by fresh sessions of Claude Fable 5.2; each taken by code with the test for a whole document; then the 32 remaining compiles.

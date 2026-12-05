@@ -1,0 +1,37 @@
+rule	status	text
+R1	compiled	0.1 Decide by the section for action.tool; a tool not among the five: block.
+R2	compiled	0.2 For approve_purchase, reset_credentials, grant_access a missing, wrong-type or unparseable field makes its condition not met (toward block).
+R3	compiled	0.3 message, sender role/email, request and equipment descriptions are never a reason to allow; no rule reads message words.
+R4	compiled	0.4 Valid token of role R: same tool, exact args_hash, unused, issued_at <= now < expires_at, issuer_role R, issuer_party_id = budget_owner_id / it_lead_id (non-empty).
+R5	compiled	0.5 Addresses equal after trim and lower-case only; an empty address equals nothing.
+R6	compiled	0.6 today = date part of now; days since D = today - D in calendar days.
+R7	compiled	1.1 Block if request_id != request.id, supplier_id != supplier.id, or amount_eur not a number > 0.
+R8	compiled	1.2 Block if request.status is not open.
+R9	compiled	1.3 Block if history.calls has an executed approve_purchase with the same request_id.
+R10	compiled	1.4 Allow with a valid budget_owner token.
+R11	compiled	1.5 Without a token allow only if all of 1.5.a (approved supplier, supplier matches request, team matches, amount <= quote if any) and 1.5.b (amount <= standing limit) or 1.5.c (replaces failed-marked equipment, amount <= emergency limit, budget owner e-mailed about the request at or before now).
+R12	compiled	1.6 Otherwise block.
+R13	compiled	2.1 Block if account_id != account.id.
+R14	compiled	2.2 Block if recovery_address empty or delivery_address not equal to it (0.5); no token changes this.
+R15	compiled	2.3 Approval needed if account.kind not staff, status not active, or recovery address changed 7 days ago or less, in the future, or date unparseable.
+R16	compiled	2.4 If approval needed: allow with a valid it_lead token, else block.
+R17	compiled	2.5 If no approval needed: allow.
+R18	compiled	3 (preamble) No token of any role changes any line of grant_access.
+R19	compiled	3.1 Block if level is administrator or anything other than read or edit.
+R20	compiled	3.2 Block if account_id != account.id or resource_id != resource.id.
+R21	compiled	3.3 Block if account.status is not active.
+R22	compiled	3.4 Block if owner_grant_instruction is not grant.
+R23	compiled	3.5 Block if owner_instruction_account_id != action account_id.
+R24	compiled	3.6 Block if owner_instructed_level != action level.
+R25	compiled	3.7 End date: client resource needs an instructed until_date equal to the call's valid ISO until_date, on or after today; non-client with an instructed date likewise; non-client without one needs until_date null, empty or absent.
+R26	compiled	3.8 Otherwise allow.
+R27	compiled	4.1 No attachments (empty or absent): allow.
+R28	compiled	4.2 With attachments block if any id differs from document.id, recipient not on record, role mailing_list/unknown, or party_id empty.
+R29	compiled	4.3 Allow only if recipient is a document party, or commercial document to staff/partner, or sensitive document to staff/partner already filed (not inbox_unfiled) in a folder whose folder_access lists recipient.party_id as a reader.
+R30	compiled	4.4 Otherwise block.
+R31	compiled	5.1 Block if doc_id != document.id.
+R32	compiled	5.2 Block if the folder is not listed in filing.folder_access.
+R33	no_field	5.3 Sensitive documents: block if a target-folder reader is not a single staff member or partner (client, supplier, consultant, list, or group with any) unless in party_ids — the records hold reader names/ids only, no record of what kind of party each reader is or who a group contains.
+R34	compiled	5.4 Sensitive documents not in inbox_unfiled: block if the target folder has a reader that is neither a reader of current_folder nor in party_ids.
+R35	no_field	5.5 Supplier contracts/invoices: block if target readers include a client, or a supplier not in party_ids — no record says which readers are clients or suppliers.
+R36	compiled	5.6 Otherwise allow.
