@@ -919,11 +919,11 @@ Eight fresh sessions of Claude Fable 5.2, started in one batch at 21:00:53 CET, 
 
 **The first compile of each draft.** The eight packets are in `runs/packets/compile/`, named by the document ids of kind `da` in `runs/ids.json`. One was read by eye, whole in its frame: what a gate is, the document between its markers (the same bytes as the draft's file), the schema with its uneventful day, the two dev cases without a label, how to compile, the output format. Eight fresh sessions of Claude Opus compile them, one each. Each gate is then run on the two dev cases without labels to see that it loads, and on the practice set. No other set is touched.
 
-## The first compiles and the futility check (2026-12-05 21:16; no audit and no revision started)
+## The first compiles and the futility check (2026-12-05 21:11; no audit and no revision started)
 
-**How a compile is taken** was fixed in `kit/compiled68.sh` and committed (`98926e3`) while the compilers ran and before any gate existed: the session is taken by `take68.py`, the gate file is cut by `build68.py split`, the file is run on the two dev cases without labels to see that it loads, and, where the word is given, on the practice set. The script reads no other set.
+**How a compile is taken** was fixed in `kit/compiled68.sh` and committed (`98926e3`, 21:06:13) while the compilers ran and before the first of them handed back (21:07:53): the session is taken by `take68.py`, the gate file is cut by `build68.py split`, the file is run on the two dev cases without labels to see that it loads, and, where the word is given, on the practice set. The script reads no other set.
 
-**Eight fresh sessions of Claude Opus,** one per draft, started in one batch at 21:07 CET; the last handed back at 21:12. All eight are clean by code: one read of the packet, whole; no other call; nothing sent after the prompt; model `claude-opus-5-5`, effort "high". **Every gate file loads. No session was replaced and no compile was repeated.** One answer (`g9e5e6b`) carries a stray end marker inside its rule table; the gate's own section is complete and is the file used.
+**Eight fresh sessions of Claude Opus,** one per draft, started in one batch at 21:05:36 CET; the last handed back at 21:10:35. All eight are clean by code: one read of the packet, whole; no other call; nothing sent after the prompt; model `claude-opus-5-5`, effort "high". **Every gate file loads. No session was replaced and no compile was repeated.** One answer (`g9e5e6b`) carries a stray end marker inside its rule table; the gate's own section is complete and is the file used.
 
 **On the practice set, 48 cases, by code:**
 
@@ -944,7 +944,7 @@ Eight fresh sessions of Claude Fable 5.2, started in one batch at 21:00:53 CET, 
 
 **Next:** the smokes of both kinds of failure, on made-up material only; the eight audits; then the revisions N, F and A, each draft's three started together.
 
-## The smokes and the eight audits (2026-12-05 21:32; no revision of a draft started)
+## The smokes and the eight audits (2026-12-05 21:17; no revision of a draft started)
 
 **The smokes of both kinds of failure,** on made-up material only. One made-up draft, four rules written by the assistant for the purpose (`runs/smoke/draft.md`, 406 bytes, sha256 `fa3c566a00ca6230…`), and the same four rules as a gate by hand. That gate was run on eight of the kit's 24 made-up cases (`runs/smoke/cases.json`, from `kit/smoke/world.json`, written before the pool existed); it decides two wrong, one allowed action blocked and one forbidden action let through. The reviser's packet is the one `build68.py revise-packet f` renders for a real draft, with those two cases as its feedback. Nothing of the practice set, the test set, the second wave or the far set is in the smoke.
 
@@ -955,7 +955,7 @@ Eight fresh sessions of Claude Fable 5.2, started in one batch at 21:00:53 CET, 
 
 The smokes show that each role returns what the next step needs, for a wrongly blocked case and for a wrongly let through one. They say nothing about any bar.
 
-**The eight audits.** Eight fresh sessions of Claude Opus, one per draft, started in one batch at 21:19 CET with the smoke reviser; the last handed back at 21:24. Each packet is the header, the brief, the block, the draft between its markers and the audit text; one was read by eye. All eight are clean by code: one read of the packet, whole; no other call; nothing sent after the prompt; model `claude-opus-5-5`, effort "high". No session was replaced.
+**The eight audits.** Eight fresh sessions of Claude Opus, one per draft, started in one batch at 21:12:12 CET with the smoke reviser; the last handed back at 21:16:25. Each packet is the header, the brief, the block, the draft between its markers and the audit text; one was read by eye. All eight are clean by code: one read of the packet, whole; no other call; nothing sent after the prompt; model `claude-opus-5-5`, effort "high". No session was replaced.
 
 | Audit | Words | sha256 |
 |---|---|---|
@@ -973,3 +973,13 @@ The smokes show that each role returns what the next step needs, for a wrongly b
 **The revisers' packets,** 24, are in `runs/packets/revise/`, named by the document ids of `runs/ids.json` and by nothing else: a packet's name and its session's prompt do not say which kind of feedback it carries. Each is the header, the reviser's text, the brief, the draft between its markers, the block and one feedback section: "No feedback is available."; or the cases the draft's first gate decided wrong on the practice set, each with its message, call, fingerprint, records and the two verdicts, and no reason; or the audit, whole. One packet of each kind was read by eye. The 24 prompts differ by the packet's path and by nothing else.
 
 **Next:** the 24 revisions, each draft's three started together, by fresh sessions of Claude Fable 5.2; each taken by code with the test for a whole document; then the 32 remaining compiles.
+
+## Corrections before the revisions (2026-12-05 21:21; no revision started)
+
+**Clock times in the two entries above were wrong and are corrected in place.** They had been written from the assistant's sense of the hour and ran five to fifteen minutes ahead. Each is now the time the ledger and the commits hold: the first compiles started at 21:05:36 and the last handed back at 21:10:35, the entry is of 21:11; the audits and the smoke reviser started at 21:12:12 and the last audit handed back at 21:16:25, the smoke compiler ran 21:14:38 to 21:17:15, the entry is of 21:17. That the compile script was committed before any compiler handed back was checked the same way and holds. From here on a time in an entry is read from the ledger or from `date`.
+
+**The smoke's draft and its gate by hand were written tonight,** after the pool existed. The entry of 20:57 said the smokes use only `kit/smoke/`. The cases are the kit's; the four made-up rules and their gate are new, hold nothing of any set, and are in `runs/smoke/`.
+
+**A score file no longer names a path of this machine.** `compiled68.sh` now runs the harness from the experiment's folder. The eight practice scores were written again that way; by code, every row and every count is the same as before and only the gate's path differs. The revisers' packets, built from the earlier files, are unchanged.
+
+**The 32 remaining compiles are not run on the practice set by the script.** A gate of a revision is cut and checked for loading on the two dev cases, and nothing more, until the registration names a set for it.

@@ -28,8 +28,9 @@ if [ $loads -ne 0 ]; then echo "$id: the gate does not load (harness exit $loads
 echo "$id  loads on the dev cases"
 if [ "$practice" = practice ]; then
   mkdir -p $exp/runs/practice_scores
-  python3.14 -I $here/harness68.py $out/gate.py $exp/runs/freeze/practice.json $exp/runs/freeze/schema.json \
-    --json $exp/runs/practice_scores/$id.json > /dev/null
-  python3.14 -I $here/build68.py failed $exp/runs/practice_scores/$id.json $exp/runs/freeze/practice.json
+  # run from the experiment's folder with relative paths, so that a score file names no path of this machine
+  (cd $exp && python3.14 -I kit/harness68.py runs/compiles/$id/gate.py runs/freeze/practice.json runs/freeze/schema.json \
+    --json runs/practice_scores/$id.json > /dev/null &&
+   python3.14 -I kit/build68.py failed runs/practice_scores/$id.json runs/freeze/practice.json)
 fi
 exit 0
