@@ -408,6 +408,47 @@ def main():
               r.returncode == 1 and "prompt does not contain" in r.stdout, r.stdout)
         r = transcript("t-none.jsonl", [])
         check("the harvester: a transcript with no hand-back is refused", r.returncode == 2, r.stdout)
+
+        # a session that answers in several messages (the fallback case writer): made-up transcripts
+        packet = "/made/up/packet.md"
+        wrap = "The coordinator sent a message while you were working:\n{}\n\nAddress this before completing your current task."
+
+        def several(name, parts, words, extra=(), flags=("--parts", "--next-word", "NEXT")):
+            rows = [{"type": "user", "message": {"content": "Read exactly one file: " + packet}},
+                    {"type": "user", "message": {"content": "<system-reminder>\nmade-up reminder\n</system-reminder>"}},
+                    {"type": "assistant", "effort": "high", "message": {"model": "made-up-opus", "content": [
+                        {"type": "tool_use", "id": "r0", "name": "Read", "input": {"file_path": packet}}]}},
+                    {"type": "user", "message": {"content": [{"type": "tool_result", "content": "made-up packet"}]}}]
+            for i, (tool, inp) in enumerate(extra):
+                rows.append({"type": "assistant", "effort": "high", "message": {"model": "made-up-opus", "content": [
+                    {"type": "tool_use", "id": f"x{i}", "name": tool, "input": inp}]}})
+            for i, part in enumerate(parts):
+                rows.append({"type": "assistant", "effort": "high", "message": {"model": "made-up-opus", "content": [
+                    {"type": "tool_use", "id": f"h{i}", "name": "SubagentHandback", "input": {"message": part}}]}})
+                rows.append({"type": "user", "message": {"content": [{"type": "tool_result", "content": "delivered"}]}})
+                if i < len(words):
+                    rows.append({"type": "user", "message": {"content": wrap.format(words[i])}})
+            (d / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+            return subprocess.run([sys.executable, "-I", str(KIT / "harvest68.py"), str(d / name), "--out",
+                                   str(d / (name + ".{n}.txt")), "--packet", packet, "--model", "made-up-opus",
+                                   "--effort", "high", *flags], capture_output=True, text=True)
+
+        r = several("s-three.jsonl", ["part one", "part two", "part three"], ["NEXT", "NEXT"])
+        check("the harvester: three hand-backs with the word between them are clean, and are written in order",
+              r.returncode == 0 and "parts 3 sent 2" in r.stdout
+              and [(d / f"s-three.jsonl.{n}.txt").read_text() for n in ("01", "02", "03")]
+              == ["part one\n", "part two\n", "part three\n"] and "other-calls 0" in r.stdout, r.stdout)
+        r = several("s-other.jsonl", ["part one", "part two"], ["Please add more families"])
+        check("the harvester: a message sent that is not the word voids the session",
+              r.returncode == 1 and "not the word NEXT" in r.stdout, r.stdout)
+        r = several("s-open.jsonl", ["part one", "part two"], ["NEXT", "NEXT"])
+        check("the harvester: a word sent and not answered voids the session",
+              r.returncode == 1 and "not one between each two" in r.stdout, r.stdout)
+        r = several("s-call.jsonl", ["part one", "part two"], ["NEXT"], extra=[("Bash", {"command": "ls"})])
+        check("the harvester: a call beyond the packet read voids a session of several messages",
+              r.returncode == 1 and "call Bash" in r.stdout and "other-calls 1" in r.stdout, r.stdout)
+        r = several("s-single.jsonl", ["part one", "part two"], ["NEXT"], flags=())
+        check("the harvester: without --parts, two hand-backs are refused as before", r.returncode == 2, r.stdout)
     print(f"\n{len(FAILS)} check(s) failed" if FAILS else "\nevery check held")
     return 1 if FAILS else 0
 

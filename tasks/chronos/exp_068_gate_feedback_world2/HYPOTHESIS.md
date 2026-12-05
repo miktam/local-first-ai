@@ -641,3 +641,34 @@ Andrei, 2026-12-05 at 10:06, after the probe's table and with the registration a
 **One gap in the kit, found while reading the fallback's path:** the packet asks for six messages with a word between them, and `kit/harvest68.py` takes exactly one hand-back from a session's transcript. exp_067's case writer answered in one message. A fallback session that answers in six cannot be harvested as the kit stands. If the fallback is used, how its answer is taken is written here, with a check on a made-up transcript, before the session starts.
 
 **Private:** the screenshot is `runs/private/writer_neon_no_answer_2026-12-05.png`.
+
+## Deviation: the fallback writer (2026-12-05 16:26, on Andrei's word; before its session starts)
+
+**Andrei, answering the entry above:** "new chat both times, use the fallback". So the registered trigger is met: the writer's turn gave no answer in a first chat and in one fresh chat. **The case writer is one fresh session of Claude Opus.** No session of the run had started when this was written.
+
+**What follows from it, as registered:**
+
+- **The labellers are Claude Fable 5.2 and Claude Opus,** one fresh session each. No turn of the run is by Andrei's hand.
+- **No second vendor is in the run.** The writer, the auditor, one labeller and the compiler are Claude Opus. The writer and the auditor may share a line the drafter does not: that favours the audit arm and cuts against H1.
+- **"A different writer" now means a different model of the same vendor** from exp_067's writer, which was Claude Fable 5.2. The result says so wherever it names the writer.
+
+**The packet is not changed:** `runs/packets/writer.md`, sha256 `f2c722ae855fbf10…`, the file the chats were given.
+
+**How the session is run.** exp_067's writer answered in one message; this packet asks for six, with the word `NEXT` between them.
+
+- **The prompt** is `kit/prompts/session_writer.txt` with the packet's path in it: exp_067's prompt for a session that reads a packet, word for word, but for its last sentence. There it was "Your final message is your whole answer, in the format the file gives." Here it is "The file asks for several messages: hand back one at a time, each whole and in the format the file gives, and wait for the word the file names before the next."
+- **After each hand-back the assistant sends the one word `NEXT` and nothing else.** For a message cut before its last END marker it sends the word once more, as the packet says.
+- **The session is started from the sitting of the probe,** with the model named and the effort taken from the sitting, which is at high.
+- **Each hand-back reaches the assistant,** as exp_067's writer's answer did. The assistant writes no draft, no audit and no revision.
+
+**By code.** `kit/harvest68.py` took exactly one hand-back from a transcript. It now has a second mode, `--parts --next-word NEXT`: the hand-backs are written in order as numbered files, and the session is void if any message it was sent after its prompt is not that one word, if a word was sent and not answered, at any call beyond the one packet read, at another model or at another effort. Without `--parts` nothing changes.
+
+**Checked before the session:**
+
+- **Five new dry-run checks** on made-up transcripts, 47 in all, every one held: three hand-backs with the word between them are clean and written in order; another message voids; a word not answered voids; a call beyond the packet read voids; without `--parts` two hand-backs are refused as before.
+- **The probe's transcript again,** with the registered command: the same line and the same bytes as on the morning.
+- **One real session of two words,** Claude Opus, with nothing of this experiment in its prompt ("reply one, then two"): one transcript holds both hand-backs in order, the word reaches the session inside a sentence of the harness ("The coordinator sent a message while you were working: … Address this before completing your current task."), and its answers carry `claude-opus-5-5` and effort "high". The harvester reads it as clean, two parts, one word sent. It is not a session of the run.
+
+**What the session gets that a chat did not:** the harness's sentence around each `NEXT`, and what every session of the run carries (the probe's table).
+
+**If the fallback's answer is unusable.** The registration names no step after the fallback. **Chosen by the assistant, and Andrei's to change:** a session that is void by code, or whose answer is unusable by the registered reasons (families missing, or a gate that does not run), is replaced once by a fresh session with the same prompt. After that the work stops and is put to him.
