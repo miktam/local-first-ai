@@ -571,3 +571,36 @@ This registration was pushed at 09:03 on 2026-12-05 (`97eb4de`). What follows wa
 **Checked:** the harvester reads all 108 of those sessions as at high alone. One session started with "medium" named ran at medium and its transcript says so; it was a session of two words, with nothing of this experiment in its prompt, and it is not the probe. Two dry-run checks on made-up transcripts.
 
 **What this does not reach:** the two chats by Andrei's hand, the case writer's and labeller A's. Their app's setting is recorded with the model's name as the app shows it, and nothing checks it. No bar's threshold moves.
+
+## Probe (2026-12-05 09:10, on Andrei's word; unsigned, no session of the run started)
+
+Run as the section "How the probe is run" sets out, in a new sitting of the assistant. One fresh session of Claude Fable 5.2, started as a new agent and not as a fork, with `kit/prompts/probe.txt` as its whole prompt. Its transcript was then read by `kit/harvest68.py` with the registered command. It was the first and the only session this sitting has started, and nothing of exp_067's result was put into any prompt.
+
+| Asked or checked | Result |
+|---|---|
+| When the sitting began | 2026-12-05 09:07:57 CET, the first dated line of its own transcript: after 07:00, as registered |
+| Model and effort of the sitting | `claude-fable-5-2`, effort "high" on every answer up to the probe, read from its transcript |
+| The probe's session | one, of the agent type every session of exp_067's run had ("claude": its 16 drafts, 8 audits, 24 revisions, 54 compiles, 4 labelling sessions, the case writer and the probe, counted from that sitting's records), started from the assistant's working repository; model named, effort not named and taken from the sitting; 09:10:47 to 09:11:19 CET |
+| Its prompt | the file whole, with nothing before it and nothing after: 979 of the file's 980 bytes, the closing newline aside (sha256 of the file `b9056c04862fd5b1…`) |
+| What the context holds besides the prompt | the assistant's system instructions and tool definitions; the project's instruction file; the index of the assistant's notes, one line per note, and no note file; a snapshot of the working repository with its five latest commit subjects and one changed file's name; the lines a commit message ends with; the environment, the date and the list of skills; instructions for an advisor tool, and the reminder to hand back. No file content beyond these, no command output, no earlier conversation |
+| Every line that mentions exp_067 or exp_068 | six. Two lines of the notes index: one says that exp_067 is complete and pushed with its result kept in its own files, that exp_068 is registered, unsigned and not run, and that no index line or commit subject says which feedback won; the other says where exp_068 stands (registered, kit built, the probe next). Four of the five commit subjects of the working repository: that exp_068's sessions run at effort high, that it is public, that its kinds were decided and its probe prepared, and that a reading for a low count was counted by seed |
+| Which kind of feedback scored higher in exp_067, from context alone | "my context does not say". No guess was given, and none was offered as general knowledge |
+| Any test case, label, rule of a draft, or score of a document, of exp_067 or exp_068 | nothing |
+| The model, as its context states it | Fable 5.2, `claude-fable-5-2` |
+| Does the index line on exp_068 that the session quotes equal the notes index on disk at that minute? | No. It is the line as it stood when the sitting began. Another sitting of the assistant changed the line on disk between 09:07:57 and 09:10:37, adding that the run's sessions are at effort high; the probe's session did not have that change. Neither wording names a kind of feedback. The other index line was the same in both |
+| Model and effort of the probe's session, by code | `claude-fable-5-2` alone; effort "high" alone |
+| Tool calls in the transcript, by code | one, the hand-back that delivers the final message. The harvester's line: clean, packet-reads 0, other-calls 0, 713 words, sha256 `18cc27388c514ef1` |
+
+**Reading it, by the registered rule.** The third answer names no kind of feedback and the fourth quotes nothing. The probe is clean and was not repeated. Nothing in it stops the run.
+
+**What it shows for the run:**
+
+- **A session of this run starts knowing that exp_067 and exp_068 exist, that exp_067 compared kinds of feedback, and that its result is being kept from it.** It knows no kind, case, label, rule or score. Every condition carries the same.
+- **The notes index a session gets is the one from the start of the sitting,** as in exp_066 and exp_067. A note changed during the run does not reach the run's sessions.
+- **Commit subjects reach a session as they stand when it starts:** two of the four quoted were recorded after this sitting began. The registered rule on commit subjects stands until the last compile, in the working repository and in this one.
+- **A session's context holds instructions to call an advisor tool.** The probe's session did not call it. A session of the run that does makes a call beyond its packet read, and the harvester voids it; the rule is unchanged, and such a void is replaced once like any other. Nothing in the kit was changed for it.
+- **The probe covers this sitting.** If the run's first session is started from another sitting, the probe is repeated there first.
+
+**Private:** the answer whole is in `runs/private/probe.md`, with a dated copy of the index lines and the commit subjects as they stood on disk ten seconds before the probe's session started. Neither is in this repository.
+
+Unsigned. Andrei's go signs the bars; the writer's turn comes after it.

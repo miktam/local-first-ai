@@ -7,6 +7,6 @@ exp_067 compared two kinds of feedback for revising the rules of an agent's gate
 | [HYPOTHESIS.md](HYPOTHESIS.md) | the registration, written before the kit, the cases and any draft |
 | [kit/](kit/) | the world's fixed code, the build script, the lock, the prompts and their tests; built 2026-12-05, recorded in the registration's section "The kit" |
 | [runs/packets/writer.md](runs/packets/writer.md) | the case writer's packet as rendered; not yet given to anybody |
-| [kit/prompts/probe.txt](kit/prompts/probe.txt) | the probe's prompt; the steps are in the registration's section "How the probe is run" |
+| [kit/prompts/probe.txt](kit/prompts/probe.txt) | the probe's prompt; the steps are in the registration's section "How the probe is run", the result in its section "Probe" |
 
-Status: registered 2026-12-05, amended twice the same day on Andrei's word, unsigned. The kit is built (2026-12-05). Decided the same day: a kind has two to four families, and the writer's packet is rendered again. The probe's prompt is written; the probe needs a new sitting and has not run. Nothing has run: no case, no draft, no label, no session.
+Status: registered 2026-12-05, amended twice the same day on Andrei's word, unsigned. The kit is built (2026-12-05). Decided the same day: a kind has two to four families, and the writer's packet is rendered again. The probe ran on 2026-12-05 at 09:10 in a new sitting and is clean; its table is the registration's section "Probe". No session of the run has started: no case, no draft, no label. Andrei's go signs the bars.
