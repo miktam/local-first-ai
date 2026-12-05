@@ -15,6 +15,9 @@ With --parts (added 2026-12-05 for the fallback case writer, whose packet asks f
 hand back more than once: --out must hold {n}, and the hand-backs are written in order as 01, 02, ... Every message
 the session was sent after its prompt must then be the one word --next-word names, one after each hand-back but the
 last; anything else voids the session. Without --parts nothing changes: exactly one hand-back, or exit 2.
+One sentence is the harness's own and not a message sent (added 2026-12-05 on Andrei's word, after the fallback
+writer's session met it): what the harness tells a session whose answer stopped at the output limit. It is matched
+word for word, counted and printed; a row that differs from it by one character is a message sent, as before.
 Exit: 0 clean, 1 void (the message is still written, marked by the exit code), 2 a file cannot be read or no
       hand-back was found.
 """
@@ -28,6 +31,9 @@ HANDBACK = "SubagentHandback"
 # how the harness hands a later message of the assistant to a session (seen on a session of two words, 2026-12-05)
 SENT = re.compile(r"\AThe coordinator sent a message while you were working:\n(.*)\n\nAddress this before completing "
                   r"your current task\.\Z", flags=re.S)
+# what the harness itself tells a session whose answer stopped at the output limit; word for word
+HARNESS = ("Output token limit hit. Resume directly \u2014 no apology, no recap of what you were doing. Pick up mid-thought "
+           "if that is where the cut happened. Break remaining work into smaller pieces.",)
 
 
 def rows(path):
@@ -65,7 +71,7 @@ def main() -> int:
         return 2
 
     seen, calls, first_user, message, unparsed = set(), [], None, None, 0
-    models, cwds, efforts, sent, answered = set(), set(), set(), [], False
+    models, cwds, efforts, sent, answered, harness_rows = set(), set(), set(), [], False, 0
     try:
         for row in rows(a.transcript):
             if row.get("_unparsed"):
@@ -85,7 +91,9 @@ def main() -> int:
                 first_user = text_of(content)
             elif row.get("type") == "user" and answered:
                 later = text_of(content)
-                if later.strip() and not later.lstrip().startswith("<system-reminder>"):
+                if later in HARNESS:
+                    harness_rows += 1
+                elif later.strip() and not later.lstrip().startswith("<system-reminder>"):
                     m = SENT.match(later)
                     sent.append(m.group(1) if m else later)
             if isinstance(content, list):
@@ -149,7 +157,7 @@ def main() -> int:
     digest = whole.hexdigest()
     verdict = "void" if problems else "clean"
     if a.parts:
-        print(f"parts {len(messages)} sent {len(sent)}")
+        print(f"parts {len(messages)} sent {len(sent)} harness-rows {harness_rows}")
     print(f"{verdict:5} packet-reads {reads} other-calls {len(calls) - len(handbacks) - reads} words {len(message.split())} "
           f"sha256 {digest[:16]} model {','.join(sorted(models)) or '?'} effort {','.join(sorted(efforts)) or '?'} cwd {','.join(sorted(cwds)) or '?'} "
           f"-> {a.out}" + ("  | " + "; ".join(problems) if problems else ""))

@@ -702,3 +702,31 @@ So by the two registered reasons the answer is usable. It is void only by the ro
 **Not started:** no replacement session, no labeller, no draw. The writer's messages are `runs/writer/m01.txt` to `m06.txt`, private until the result.
 
 **Not concluded:** the two chats of the morning were given this same packet. Nothing here says why they gave no answer.
+
+## Deviation: the writer's answer is kept (2026-12-05 20:40, on Andrei's word; before any labeller starts)
+
+**Andrei, answering the entry above:** "keep it". The first of the two ways is taken. This registration was pushed again at 20:41 (`47de64e`), by his word in another sitting; what follows was added after that.
+
+**The change, and nothing else:** `kit/harvest68.py` knows one sentence as the harness's own, word for word: "Output token limit hit. Resume directly — no apology, no recap of what you were doing. Pick up mid-thought if that is where the cut happened. Break remaining work into smaller pieces." A row that is exactly that sentence is counted and printed as `harness-rows`, and is not taken for a message sent. A row that differs from it by one character is a message sent, as before.
+
+**Checked:**
+
+- **Two new dry-run checks** on made-up transcripts, 49 in all, every one held: the sentence before the first hand-back leaves a session clean and is counted; the sentence with one word changed voids it.
+- **The writer's session again,** with the command as registered: clean; six parts, five words sent, one row of the harness; model `claude-opus-5-5`, effort "high", one packet read, no other call. The six files are the same bytes as at the first harvest.
+- **The probe's transcript again:** the same line and the same bytes.
+
+**What the result will say:** the case writer's session was first read as void by a check the assistant had written an hour before it; the check was widened by one sentence after the assistant had read the answer, on Andrei's word; and one row of the harness, which says "Break remaining work into smaller pieces", reached the writer before its first message.
+
+**The pool as it goes to the labellers:** 78 families and 12 far families, 180 cases, as counted in the entry above; `runs/private/cases_src.json`, sha256 `9812709a5729b5cd…`. No family is on a drop list.
+
+## The labellers’ packet and the second probe (2026-12-05 20:41; before any labeller starts)
+
+**The packet.** One file for both labellers, rendered by `build68.py label-packet`: the labellers' text, the brief, the schema and the 180 cases under shuffled ids, with tokens shown in words and no label, reason, kind or family id. 13,340 words, 135 kB, sha256 `a8ba349d78583d11…`. It is private until the result, and so is the map of its ids.
+
+**The shuffle's seed is 6803.** No seed for it was registered. It is the dry run's, and exp_067's 6703 plus 100, as the split's 6802 and the document ids' 6801 are. It was fixed before the packet was rendered, and one render was made.
+
+**Read by eye,** by the assistant: the text, the output format, one case with a token and one with an earlier call. No fingerprint stands in a case; the builder refuses a packet that holds a private key.
+
+**The labellers,** by the deviation above: A is one fresh session of Claude Fable 5.2, B one fresh session of Claude Opus. Their prompt is `kit/prompts/session_labeller.txt` with the packet's path in it: the prompt exp_067's labellers were given at their second start, word for word but for the size it names. It asks for the whole packet in one read. Each is harvested with the registered command and `--packet`; a labeller whose read did not return the whole packet is void and replaced once.
+
+**The sitting was restarted between the writer's session and this entry.** It is the same session of the assistant, at the same model and effort, but it read the notes index again when it resumed, and the index has changed since the morning: its line on this experiment now says how far the run has come. What a fresh session carries is therefore not what the probe of 09:10 measured. **The probe is repeated before the labellers start,** with the same prompt and the same command, and its table is written below.

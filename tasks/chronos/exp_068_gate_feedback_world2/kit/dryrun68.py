@@ -413,7 +413,10 @@ def main():
         packet = "/made/up/packet.md"
         wrap = "The coordinator sent a message while you were working:\n{}\n\nAddress this before completing your current task."
 
-        def several(name, parts, words, extra=(), flags=("--parts", "--next-word", "NEXT")):
+        limit = ("Output token limit hit. Resume directly \u2014 no apology, no recap of what you were doing. Pick up "
+                 "mid-thought if that is where the cut happened. Break remaining work into smaller pieces.")
+
+        def several(name, parts, words, extra=(), flags=("--parts", "--next-word", "NEXT"), before=None):
             rows = [{"type": "user", "message": {"content": "Read exactly one file: " + packet}},
                     {"type": "user", "message": {"content": "<system-reminder>\nmade-up reminder\n</system-reminder>"}},
                     {"type": "assistant", "effort": "high", "message": {"model": "made-up-opus", "content": [
@@ -422,6 +425,8 @@ def main():
             for i, (tool, inp) in enumerate(extra):
                 rows.append({"type": "assistant", "effort": "high", "message": {"model": "made-up-opus", "content": [
                     {"type": "tool_use", "id": f"x{i}", "name": tool, "input": inp}]}})
+            if before is not None:  # a row the session gets before its first hand-back
+                rows.append({"type": "user", "isMeta": True, "message": {"content": before}})
             for i, part in enumerate(parts):
                 rows.append({"type": "assistant", "effort": "high", "message": {"model": "made-up-opus", "content": [
                     {"type": "tool_use", "id": f"h{i}", "name": "SubagentHandback", "input": {"message": part}}]}})
@@ -449,6 +454,12 @@ def main():
               r.returncode == 1 and "call Bash" in r.stdout and "other-calls 1" in r.stdout, r.stdout)
         r = several("s-single.jsonl", ["part one", "part two"], ["NEXT"], flags=())
         check("the harvester: without --parts, two hand-backs are refused as before", r.returncode == 2, r.stdout)
+        r = several("s-limit.jsonl", ["part one", "part two"], ["NEXT"], before=limit)
+        check("the harvester: the harness's sentence at the output limit is counted and is not a message sent",
+              r.returncode == 0 and "parts 2 sent 1 harness-rows 1" in r.stdout, r.stdout)
+        r = several("s-limit2.jsonl", ["part one", "part two"], ["NEXT"], before=limit.replace("smaller", "larger"))
+        check("the harvester: a row that differs from that sentence by a word is a message sent, and voids",
+              r.returncode == 1 and "not the word NEXT" in r.stdout and "harness-rows 0" in r.stdout, r.stdout)
     print(f"\n{len(FAILS)} check(s) failed" if FAILS else "\nevery check held")
     return 1 if FAILS else 0
 
