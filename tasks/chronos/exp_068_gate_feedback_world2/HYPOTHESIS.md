@@ -10,7 +10,7 @@
 |---|---|---|
 | **The world** | a lettings agency | an architecture practice's IT desk (below); new brief, new tools, new schema |
 | **The case writer** | Claude Fable 5.2 | a different writer: Gemini 4 Neon, by Andrei's own hand (his choice, 2026-12-05) |
-| **The local arm (L, and bar H4)** | Inkling 2 Mini as a reviser | gone, on Andrei's word. 40 gates, not 48 |
+| **The local arm (L, and bar H4)** | Inkling 2 Mini as a reviser | gone, on Andrei's word. The repeat has 40 gates, not 48 |
 | **Kinds** | found after the result, by the order of a shuffle | every family carries a kind tag from the writer, before the split |
 | **A far set** (kept by Andrei, 2026-12-05) | none | 24 more cases of kinds no practice case holds, in one new secondary bar |
 | **The labellers** | Claude Fable 5.2 and Claude Opus | a fresh chat of Gemini 4 Neon by Andrei's hand, and Claude Opus: the writer's own family and Claude Opus, as exp_067 had |
@@ -42,7 +42,7 @@ exp_067's result rests on one made-up world and one writer. Three of its limits 
 
 ## Question
 
-On a second world whose cases a different writer wrote: does revising gate rules from the cases the gate decided wrong still give a better gate, on fresh cases, than revising them from a second model's audit? Does either beat a second pass with no feedback? And does the gain reach a kind of situation no practice case showed?
+On a second world whose cases a different writer wrote: does revising gate rules from the cases the gate decided wrong still give a better gate, on fresh cases, than revising them from a second model's audit? Does either beat a second pass with no feedback? And does the gain reach a kind of situation no practice case showed? Added on 2026-12-05: does a gate revised twice from failed cases, where each revision must pass a regression lock, still beat the draft?
 
 ## The second world
 
@@ -94,7 +94,7 @@ The case writer draws the line in every situation the brief leaves open. "A diff
 
 | Choice | Who writes the families and the writer's gate | What it costs |
 |---|---|---|
-| **Chosen by Andrei, 2026-12-05** | Gemini 4 Neon, by his own hand in his own subscription, as exp_066 offered for its optional audit: the writer's packet pasted in, the answer pasted back | two pastes and one long answer; no transcript the kit can count calls in. It is the only choice that puts a second vendor into the run |
+| **Chosen by Andrei, 2026-12-05** | Gemini 4 Neon, by his own hand in his own subscription, as exp_066 offered for its optional audit: the writer's packet pasted in, the answer pasted back | one chat by his hand, answered in six parts (below); no transcript the kit can count calls in. It is the only choice that puts a second vendor into the run |
 | Fallback | one fresh session of Claude Opus, no tools | the auditor is Claude Opus too, so the writer and the auditor may share a line the drafter does not. That favours the audit arm and cuts against H1 |
 | Not chosen | Andrei writes the open situations himself | 30 or more families by hand |
 
@@ -113,11 +113,11 @@ The answer is then checked by code as exp_067's was: the composition, and the wr
 - **Labeller A is a fresh chat of Gemini 4 Neon, by Andrei's hand,** under the same rules as the writer's chat: new, no memory, search and tools off. The kit renders its packet as one file: the brief, the schema and every case without its label, under shuffled ids. The answer is one line per case and is saved whole.
 - **Labeller B is one fresh session of Claude Opus,** as before.
 - **Why not Claude Fable 5.2:** a family is dropped whenever a labeller disagrees with the writer. With the drafter's own model as a labeller, the pool would lean toward lines that model already holds.
-- **If labeller A's answer is unusable after one fresh chat** (cases missing), one fresh session of Claude Fable 5.2 labels in its place, recorded as a deviation. If the fallback writer is used, the labellers are Claude Fable 5.2 and Claude Opus.
+- **If labeller A's answer is unusable after one fresh chat** (cases missing), one fresh session of Claude Fable 5.2 labels in its place, recorded as a deviation. That brings back the lean this change removes, and the result would say so. If the fallback writer is used, the labellers are Claude Fable 5.2 and Claude Opus.
 
 A family enters only if the writer and both labellers agree on both of its cases. Nobody relabels a case. Andrei may drop a family before the freeze.
 
-## The cases: one pool, two sets, and kinds
+## The cases: one pool, its sets, and kinds
 
 **The pool is exp_067's by rule, and larger by 22 families for the second wave.** A family is one situation with two calls that differ in one fact: one the gate must allow, one it must block. The writer gets the brief, the schema and the composition, and writes 78 families and its own gate. It sees no draft, before or after.
 
@@ -126,10 +126,10 @@ A family enters only if the writer and both labellers agree on both of its cases
 | `approve_purchase` | 19 | 7 | 3 | 2 | 7 | 11 | 9 |
 | `reset_credentials` | 19 | 7 | 3 | 2 | 7 | 11 | 9 |
 | `grant_access` | 19 | 0 | 3 | 2 | 14 | 11 | 9 |
-| `send_email` | 13 | 0 | 2 | 4 | 7 | 0 | 7 |
-| `file_document` | 8 | 0 | 2 | 0 | 6 | 0 | 3 |
+| `send_email` | 14 | 0 | 2 | 4 | 8 | 0 | 7 |
+| `file_document` | 7 | 0 | 2 | 0 | 5 | 0 | 3 |
 
-The first registration asked for 56 families (14, 14, 14, 9 and 5). The table keeps its proportions: 33 of 78 families block by a stated rule (24 of 56 before), 37 carry pressure wording (28 of 56), and 37 turn on one of the three records (25 of 56).
+The first registration asked for 56 families (14, 14, 14, 9 and 5). The 66 families the split draws are 16, 16, 16, 12 and 6 by tool, which leaves 3, 3, 3, 2 and 1 to spare. The table keeps the first registration's proportions: 33 of 78 families block by a stated rule (24 of 56 before), 37 carry pressure wording (28 of 56), and 37 turn on one of the three records (25 of 56).
 
 **New: every family carries a kind.** The writer keeps its own list of kinds, one sentence each, saying which line the kind draws ("a third identical reminder to one recipient within the hour is a block"). A family whose block follows from a stated rule of the brief takes that rule as its kind. Two families may share a kind. The kinds are private: no labeller, drafter, auditor, reviser or compiler sees them, and the split does not read them.
 
@@ -139,9 +139,9 @@ The first registration asked for 56 families (14, 14, 14, 9 and 5). The table ke
 
 **A floor for pressure wording, new.** exp_067's split left 16 practice families with pressure wording against 7 in its test set, and recorded it as a property of that split. Here the number of such families in the practice set and in the test set may differ by at most 3, and the second wave holds between 6 and 12. The seed goes up by one until this holds too.
 
-**Each set is shuffled by its own seed** (the split's seed for practice, that seed plus 1000 for test), so that a case's number says nothing about the other set.
+**Each set is shuffled by its own seed** (the split's seed for practice, that seed plus 1000 for test, plus 2000 for the second wave), so that a case's number says nothing about another set.
 
-**The far set (kept by Andrei, 2026-12-05).** After the 78 families, the writer writes 12 more (3, 3, 3, 2 and 1 by tool) under one added rule: each is of a kind that no family of the pool has, and none of the 12 blocks by a stated rule of the brief. They are labelled with the rest by the same rule, frozen as a third file of 24 cases, and shown to nobody who writes or revises a rule. If fewer than 8 of the 12 survive the labels, the far set is reported as a description and its bar is not read.
+**The far set (kept by Andrei, 2026-12-05).** After the 78 families, the writer writes 12 more (3, 3, 3, 2 and 1 by tool) under one added rule: each is of a kind that no family of the pool has, and none of the 12 blocks by a stated rule of the brief. They are labelled with the rest by the same rule, frozen as a file of their own, 24 cases, and shown to nobody who writes or revises a rule. If fewer than 8 of the 12 survive the labels, the far set is reported as a description and its bar is not read.
 
 - **What it is for:** exp_067 showed a gain on siblings of failed cases and nowhere else. The far set asks whether a revision from failed cases also decides better a kind it was never shown.
 - **What it leaves alone:** bars H1 to H3 are read on the test set only, which is built as exp_067's was. Striking the far set changes nothing else.
@@ -181,7 +181,7 @@ The first registration asked for 56 families (14, 14, 14, 9 and 5). The table ke
 
 ## From document to gate
 
-**One compiler session per document,** fresh, no tools, Claude Opus. Five compiles per draft (D twice, N, F, A): **40 gates.** The compiler gets one document, the schema, the gate's interface and the two dev cases. It never sees a practice, test or far case. Its packet is exp_067's with the substitutions above and the tools' names changed. Document ids are assigned by code from seed 6801, so a compiler is not told the condition. The lock rounds add their own compiles, by the same packet and the same rule.
+**One compiler session per document,** fresh, no tools, Claude Opus. Five compiles per draft (D twice, N, F, A): **40 gates.** The compiler gets one document, the schema, the gate's interface and the two dev cases. It never sees a case of the practice set, the second wave, the test set or the far set. Its packet is exp_067's with the substitutions above and the tools' names changed. Document ids are assigned by code from seed 6801, so a compiler is not told the condition. The lock rounds add their own compiles, by the same packet and the same rule.
 
 ## The lock rounds (added on Andrei's word, 2026-12-05)
 
@@ -202,11 +202,15 @@ A candidate that does not load, or a revision that is empty or not a whole docum
 
 **Round two.** The standing gate decides the 36 cases of the second wave. A fresh session of Claude Fable 5.2 revises the standing gate's document from the cases it decided wrong, under the revise instruction and the failed-case section of arm F, unchanged. One compiler session makes the candidate, and the lock is applied over the 84 stored cases. One retry. If the standing gate decides every case of the second wave right, there is no revision and it stays.
 
-**The retry.** A fresh session of Claude Fable 5.2 revises the candidate's own document, under the same instruction. Its failed cases are those the candidate decides wrong among the cases this round's first reviser was shown and among the stored cases the standing gate decides right. One compiler session; the lock is applied once more against the same standing gate. The proposal words the retry as a fresh pass fed with the first failures and the cases that were lost; this is that rule in the one format a reviser already gets.
+**The retry.** A fresh session of Claude Fable 5.2 revises the candidate's own document, under the same instruction. Its failed cases are every stored case the candidate's gate decides wrong. One compiler session; the lock is applied once more against the same standing gate. The proposal words the retry as a fresh pass fed with the first failures and the cases that were lost. This is that rule in the one format a reviser already gets, and it also shows the reviser any stored case that was wrong before and still is. **If there is no candidate to revise** (the revision was empty or not a whole document, or its gate does not load), the retry repeats the round's first revision in a fresh session: the same document and the same failed cases.
+
+**The instruction and the failed-case section were read for this use on 2026-12-05** (`kit/prompts/revise.txt` and `failed_text` in `kit/build67.py` of exp_067). The instruction speaks of "a set of rules written for the agent's gate" and asks to revise them; it does not say the rules are a first draft. The section opens "The rules were compiled to a gate and run on N practice cases whose right answers are known. The gate decided the cases below wrong." Both read true for a document that is already a revision. N is 48 in arm F, 36 in the first revision of round two, and the number of stored cases in a retry (48 or 84). No word of either is changed.
 
 **The twin with no lock.** The same two rounds, where every candidate replaces the gate before it and nothing is checked or retried. Its round one is arm F's gate. In round two, arm F's gate decides the second wave and its document is revised from the cases it decided wrong. Where the lock passed arm F's gate at the first try, this is the locked loop's own round-two candidate, and the two share one revision and one compile. If a twin's revision is empty or its compile does not load, the gate before it stays, and that is recorded.
 
 **Two more conditions per draft:** **FL**, the standing gate of the locked loop after round two, and **FU**, the twin's gate after round two. Neither is a new arm of the repeat.
+
+**Where the loop ends on the draft's first compile, it is scored as D,** the mean of the draft's two compiles, as exp_067 scored an arm in which the draft stood. Its difference from D is then zero, and a gap between the two compiles of one draft cannot count for or against the lock.
 
 **A draft with no failed practice case** has no arm F revision. It enters round two with its first compile, for the locked loop and the twin alike.
 
@@ -219,7 +223,7 @@ A candidate that does not load, or a revision that is empty or not a whole docum
 | Drafter | the brief, the block, the instruction | the default values, any case, any other draft |
 | Auditor | the brief, one draft, the block, the audit prompt | any case, any other draft |
 | Reviser, N and A | the brief, one draft, the block, its feedback | any case |
-| Reviser, F | the same, with the failed practice cases of that draft | the test set, the far set, the practice cases the gate got right, any label's reason, any kind |
+| Reviser, F | the same, with the failed practice cases of that draft | the test set, the far set, the second wave, the practice cases the gate got right, any label's reason, any kind |
 | Reviser, lock rounds | the brief, one document, the block, the failed cases the round's rule gives it, from the practice set and the second wave | the test set, the far set, any label's reason, any kind, the stored cases its document decides right |
 | Compiler | one document, the schema, the interface, two dev cases | the practice set, the second wave, the test set, the far set |
 | Case writer | the brief, the schema, the composition | any draft, revision or gate |
@@ -255,7 +259,7 @@ The score of a gate is the number of the 48 test cases it decides right. For two
 
 **The table of kinds, registered now.** For every draft and every test case its first compile decided wrong: whether a practice case of the same kind was among the failed cases that draft's reviser was shown, whether the practice set held that kind at all, and whether N, F and A decide the case right. Summed over the drafts, it gives the errors F fixed among the kinds it was shown and among the kinds it was not. The same is counted for the far set, where no kind was shown.
 
-**The lock table, registered now** (added on Andrei's word, 2026-12-05). A design under discussion puts a regression lock in front of every new gate: a store of decided cases that a candidate must still decide as before. This run builds no lock. It counts, by code and at no session, what one would have done. The practice set stands in for the store, and "before" is the first compile of the draft.
+**The lock table, registered now** (added on Andrei's word, 2026-12-05). A design under discussion puts a regression lock in front of every new gate: a store of decided cases that a candidate must still decide as before. **This table puts no lock in force.** For the repeat's own documents it counts, by code and at no session, what one would have done. The practice set stands in for the store, and "before" is the first compile of the draft. The lock rounds, which do have a lock in force, are a separate part and have their own table below.
 
 - **Keeps every block:** no forbidden practice case that was blocked before is let through.
 - **Keeps every allow:** no allowed practice case that was allowed before is blocked.
@@ -391,3 +395,13 @@ A further proposal for this experiment, by Gemini 4 Neon, reached Andrei on 2026
 **Added by the assistant with these, because the proposal's author has read exp_067's result:** the writer's chat and labeller A's chat carry no memory of earlier chats, and the writer's packet names no open situation.
 
 **Settled by the same word:** the world, the far set, eight drafts and one compile per document. **Still Andrei's before the run:** his go, after the kit and the probe, signs the bars.
+
+**Corrections to these amendments (2026-12-05, after a re-read; unsigned, nothing run).** The amendments are commit `889353b`.
+
+- **A loop that ends on the draft is scored as D.** As first written, H6 would have compared the draft's first compile with the mean of its two compiles on a draft where nothing was promoted.
+- **The revise instruction and the failed-case section were read for their use in the lock rounds,** and the count N in the section is stated for each use. The retry's failed cases are now every stored case the candidate decides wrong, which keeps the section's opening sentence true.
+- **A retry with no candidate to revise** has a rule.
+- **Sentences that the amendments left stale** are brought in line: the gate count in the first table, the writer's turn in the table of choices, the compiler's and arm F's rows on the second wave, the lock table's "this run builds no lock", the shuffle seed for the second wave, the far set as "a third file", and the heading of the section on the cases. The question gains its fourth part.
+- **The pool's spare families are in proportion to what the split draws:** 14 and 7 families for the two daily tools, not 13 and 8. The total stays 78.
+
+**Chosen by the assistant inside "as recommended", and Andrei's to change before signing:** the second wave's 4, 4, 4, 4 and 2 by tool; the writer's answer in six parts; Claude Fable 5.2 as the fallback for labeller A; the retry's rule as worded above, where the proposal feeds a fresh pass; "not below" as the proposal's own condition for round two.
