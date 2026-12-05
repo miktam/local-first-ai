@@ -91,7 +91,7 @@ Errors summed over the eight gates of each condition.
 
 ## Deviations and events
 
-Each was recorded in the registration when it happened.
+Each was recorded in the registration when it happened. The first two were Andrei's to overrule; **he accepted both on 2026-12-05,** so the bars stand as computed: 46 gates, and the draft in place of the local revision on d4 and d8.
 
 - **Two local runs returned no answer** (d4, d8): the model's output was all thinking, and the limit of 8,192 thinking tokens did not hold in those two runs. By the registered rule the draft stands for arm L there. The run has 46 gates, not 48. Neither run was repeated.
 - **The first eight drafts are void** and were replaced before any compile: their packet's field block was faulty. The void drafts are private and hashed.
