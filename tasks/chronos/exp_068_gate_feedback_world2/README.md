@@ -5,5 +5,7 @@ exp_067 compared two kinds of feedback for revising the rules of an agent's gate
 | File | What it is |
 |---|---|
 | [HYPOTHESIS.md](HYPOTHESIS.md) | the registration, written before the kit, the cases and any draft |
+| [kit/](kit/) | the world's fixed code, the build script, the lock, the prompts and their tests; built 2026-12-05, recorded in the registration's section "The kit" |
+| [runs/packets/writer.md](runs/packets/writer.md) | the case writer's packet as rendered; not yet given to anybody |
 
-Status: registered 2026-12-05, amended twice the same day on Andrei's word, unsigned. Nothing has run: no kit, no case, no draft, no session.
+Status: registered 2026-12-05, amended twice the same day on Andrei's word, unsigned. The kit is built (2026-12-05). Nothing has run: no case, no draft, no label, no session.

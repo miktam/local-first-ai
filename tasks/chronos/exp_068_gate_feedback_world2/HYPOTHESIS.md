@@ -405,3 +405,80 @@ A further proposal for this experiment, by Gemini 4 Neon, reached Andrei on 2026
 - **The pool's spare families are in proportion to what the split draws:** 14 and 7 families for the two daily tools, not 13 and 8. The total stays 78.
 
 **Chosen by the assistant inside "as recommended", and Andrei's to change before signing:** the second wave's 4, 4, 4, 4 and 2 by tool; the writer's answer in six parts; Claude Fable 5.2 as the fallback for labeller A; the retry's rule as worded above, where the proposal feeds a fresh pass; "not below" as the proposal's own condition for round two.
+
+## The kit (2026-12-05, on Andrei's word "ok, build the kit"; unsigned, nothing run)
+
+Built after the amendments above (`889353b`, `933478c`) and before the probe. **No session of the run has started: no case, no draft and no label exists.** The case writer's packet is rendered and has not been given to anybody.
+
+### What was built, and how each part was checked
+
+| File | What it is | Checked |
+|---|---|---|
+| `kit/world68.py` | the fingerprint of a call and the freeze of a case: exp_067's code, unchanged | a unit test loads exp_067's file and holds the two to the same fingerprints and the same frozen case |
+| `kit/world/schema.json`, by `kit/make_schema68.py` | the schema of version 3: 61 fields. exp_067's had 71; the three records and the call's fingerprint are as there but for the roles they name, and the lettings agency's records are replaced by the firm's: the request, the equipment, the team, the supplier, the account, the resource, the owner's instruction, the document, the folders | every field is in the defaults and the other way round; every address in the defaults is on `.example`; the two earlier calls in the default history carry fingerprints computed by code |
+| `kit/harness68.py` | exp_067's harness, unchanged but for two module names | `kit/regress67.py`, registered: all 46 gates of exp_067 get from it, case by case, the verdicts that experiment published, on its test set and on its practice set; allow everything and block everything 24 of 48; that experiment's writer's gate 48 of 48 |
+| `kit/gateway68.py` | exp_067's gateway with the anchor: after every line it writes the log's length and last hash to a file outside the log, and refuses a log that does not match | unit tests, below |
+| `kit/test_world68.py` | 25 unit tests: exp_067's 20 on the new tools and roles, and 5 new | all pass. New: the two worlds give one fingerprint; **a log cut at its end is refused** (the registered test), and so is a log whose lines are all gone; a log without its anchor is refused; the anchor can sit in another place; and one test that records what the anchor cannot tell |
+| `kit/reference/brief_only.py` | the reference gate "the brief's stated rules only", written by the assistant from the brief and the schema before any case exists | 24 of 24 on `kit/smoke/world.json`: made-up cases by the assistant, in no set, with both labels for every rule the brief states |
+| `kit/prompts/` | the brief, taken from this file by code; the five instruction files of exp_067 with the registered substitutions; the writer's and the labellers' texts, which are new (below) | a diff of each of the five against exp_067's file shows the registered words and nothing else; the brief's last part equals exp_067's word for word |
+| `kit/build68.py` | exp_067's build script for this world: the packets of every role, the composition check, the kinds, the agreement of three, the split, the second wave, the far set, the freeze, the document ids | `kit/dryrun68.py`, below |
+| `kit/lock68.py`, `kit/test_lock68.py` | the lock of the lock rounds as one function, and 10 unit tests on made-up scores | all pass: a candidate that loses a block, one that scores lower, one that did not load, round one against round two, the retry's list, which gate stands, a twin that falls back. **On exp_067's frozen practice set it turns back d3, d4 and d8 at the first try, and d1 too once "keeps every allow" is counted: the count made there after the result** |
+| `runs/packets/writer.md` | the case writer's packet as rendered: 4,029 words, 28 kB, sha256 `dcc2fae94a244097…` | read whole by the assistant. It names no open situation |
+
+**The lock's code is committed now and not at its registered place in the order of work** (before the first lock round). It is written before any gate and any score of this run exists, so nothing it decides could have been fitted to them.
+
+**Not built yet:** the scoring script and the tables of the result. They are committed before any gate runs on the test set, as registered.
+
+### The dry run
+
+The writer's turn is by hand and cannot be cheaply repeated, so every code path that reads the writer's and the labellers' answers was run first on a made-up pool: 78 families and a far set of 12 made by template, by no model, and in no set of the experiment. `kit/dryrun68.py` writes them as six messages in the packet's format, cuts one in the middle of a string and continues it in the next, and labels them the way a chat writes labels (list marks, bold, a dash for a colon). 25 checks, all held:
+
+- the messages split into their eight sections; the pool expands with the composition as asked; an address off `.example` and a family whose kind contradicts it are refused;
+- the labellers' packet holds 180 cases and no private key;
+- the selection gives 24 practice families, 24 test families, 18 in the second wave and 12 in the far set, with every floor met, no family in two sets, every set half to block, and nothing of the kinds in a frozen file;
+- a short pool leaves the repeat's sets at 24 and 24 and shrinks the wave; a shorter one gives no wave and says that the lock rounds are not run; a far set with seven families is written and its bar is marked as not read; a pool with a tool too short writes nothing; a labeller's answer with cases missing stops the selection;
+- one packet of every later role renders: a failed-case section opens with exp_067's sentence, shows a verdict and no reason; a compiler's packet holds no case of any set.
+
+### Decided while building, where the text above was silent
+
+Each is the assistant's and Andrei's to change before signing.
+
+- **The dev family** is the left-over family with the lowest id after the 48 are drawn, as in exp_067, and is taken before the second wave.
+- **The 48 are drawn by exp_067's function, generator use and all.** The second wave is then the first families of each tool, in the order the same shuffle left them, up to 4, 4, 4, 4 and 2.
+- **A wave of 12 to 17 families** has lower floors: 2 token families, 1 on earlier calls, 1 on the send log; pressure wording in between a third and two thirds of its families.
+- **If no seed in a thousand meets the wave's floors,** the first seed that meets the repeat's floors and the pressure floor is used, and the wave's floors are recorded as not met. The repeat does not wait for the wave.
+- **The far set is shuffled by the split's seed plus 3000.**
+- **72 document ids** come from seed 6801: the repeat's 40 first, so that they do not depend on the lock rounds, then 8 each for the retry of round one, round two, its retry and the twin's round two.
+- **A family's kind is the key `kind_id`.** The schema has fields named `account.kind` and `resource.kind`, so `kind` alone could not be told from a record. It is a private key: every packet builder refuses a packet that holds it.
+- **"Not more than four" caps a kind:** no kind has more than four families, as exp_067's writer was told for a kind of deciding fact.
+- **A failed-case packet is refused if its score is not of the file of cases it names.**
+
+### Correction: the writer's and the labellers' texts are new
+
+The section "What changes and what is held" says of exp_067's instruction files that "they name it in these places only". That list covers the drafter's, the reviser's, the auditor's and the compiler's files. **It left out exp_067's `writer.md` and `labeller.md`,** which name the business too, and both are new texts here:
+
+| | exp_067 | Here |
+|---|---|---|
+| **First line** | "Use no tools from here on. You have read this file; make no other tool call of any kind." | "Use no tools and no search from here on. Everything you need is in this text. Do not look anything up, and use nothing from earlier conversations." One wording has to fit a chat and a session |
+| **The person who decides** | "a careful, experienced lettings manager"; "one of the two tenancy rules" | "a careful, experienced IT manager of such a firm"; "one of the two rules of the firm" |
+| **The limits a label may turn on** (writer) | the landlord's two limits and the 30 days of notice | the team's two limits and the seven days of the recovery address |
+| **Rule 4, "spread the reasons"** (writer) | a list of deciding facts, which named the open situations too | no list. "Where the brief states no rule, you decide which situations it leaves open and where the line runs in each" |
+| **Addresses** (writer) | the reserved domain `example.com` | the reserved name `.example`, and no bank account number |
+| **Kinds, the far set, six messages** (writer) | none | new sections |
+| **Tools, arguments, token roles, ids** | the agency's | the firm's |
+
+**The labellers' text is one file with one hash for both labellers.** The rest of both texts is exp_067's.
+
+**The example of a kind given earlier in this file names an open situation** ("a third identical reminder…"). It is not in the packet. The packet's one example is a rule the brief states.
+
+### Limits the kit adds or makes plain
+
+- **Kinds may come back one to a family.** exp_067's writer was handed a list of deciding facts and used each up to four times, so test cases had siblings in the practice set. This writer gets no list. If it gives every open family its own kind, the table of kinds has nothing to count as shown, and a revision from failed cases has less to carry over. That would be a property of this pool, reported with the result.
+- **39 of the 61 fields are read by no rule the brief states.** The 45 open families and the far set have to be written from them.
+- **The anchor does not catch a log and its anchor cut back together.** A unit test records it. In a real system the anchor would sit where whoever can write the log cannot write.
+- **The writer's packet asks for about 120 kB in six messages.** If a message is cut and continued, the two saved pieces are joined with nothing between them; a chat that changes a character at the cut would break the JSON, and that part would be asked for again in a fresh chat by the registered rule.
+
+### Next, each on Andrei's word
+
+The probe in a new sitting, and its result written here. His go after that signs the bars. Then the writer's turn.
+

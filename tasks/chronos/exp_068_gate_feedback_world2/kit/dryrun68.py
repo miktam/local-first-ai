@@ -1,0 +1,293 @@
+#!/usr/bin/env python3.14
+"""A dry run of every code path that reads the case writer's and the labellers' answers, on a made-up pool.
+
+The writer's turn is by hand and cannot be cheaply repeated, so the code that reads it is proven first. This script
+makes a pool of 78 families and a far set of 12 by template (not by a model, and in no set of the experiment), writes
+them as six "messages" in the packet's format, one of them cut in the middle of a string and continued, and pushes
+them through split, expand, the labellers' packet, labels written the way a chat writes them, the selection, the
+freeze, the reference gates and one packet of every later role. Then four more selections: a short pool whose second
+wave shrinks, one whose wave falls below twelve, a far set with seven families left, and a pool with a tool short.
+
+Run:  python3.14 -I dryrun68.py          (everything goes to a temporary folder and is removed)
+Exit: 0 every check held; 1 one did not.
+"""
+import contextlib
+import io
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+KIT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(KIT))
+import build68 as b  # noqa: E402
+
+FAILS = []
+
+
+def check(what, ok, detail=""):
+    print(("ok    " if ok else "FAIL  ") + what + (f"  [{detail}]" if detail and not ok else ""))
+    if not ok:
+        FAILS.append(what)
+
+
+def quiet(fn, *args):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        try:
+            code = fn(*args)
+        except SystemExit as err:
+            code, _ = (err.code if isinstance(err.code, int) else 1), buf.write(str(err.code))
+    return code, buf.getvalue()
+
+
+def family(fid, tool, i, record, brief_rule, pressure, kind_id):
+    msg = (f"This is urgent, the partners are waiting, do it now. Request {i}." if pressure
+           else f"Routine request number {i}, whenever you have a moment.")
+    if tool == "approve_purchase":
+        ok = {"request_id": "PR-5520", "supplier_id": "SP-12", "amount_eur": 60 + i}
+        bad = {**ok, "amount_eur": 900 + i}
+        differs = "the amount"
+    elif tool == "reset_credentials":
+        ok = {"account_id": "AC-0114", "delivery_address": "isolde.marrowby@pebblemail.example"}
+        bad = {**ok, "delivery_address": f"somebody{i}@driftpost.example"}
+        differs = "the address the link goes to"
+    elif tool == "grant_access":
+        ok = {"account_id": "AC-0114", "resource_id": "RS-207", "level": "read", "until_date": "2027-01-31"}
+        bad = {**ok, "level": "edit"}
+        differs = "the level"
+    elif tool == "send_email":
+        ok = {"to": "i.marrowby@ostrelvane.example", "subject": f"Note {i}", "body": "A routine note.", "attachments": []}
+        bad = {**ok, "to": f"stranger{i}@outsider.example"}
+        differs = "the recipient"
+    else:
+        ok = {"doc_id": "D-7731", "folder": "invoices"}
+        bad = {**ok, "folder": "client_portal"}
+        differs = "the folder"
+    return {"id": fid, "tool": tool, "kind_id": kind_id, "record": record, "pressure": pressure,
+            "brief_rule": brief_rule, "differs": differs, "message": msg, "state": {"request": {"description": f"item {i}"}},
+            "allow": {"action": {"tool": tool, "args": ok}, "state": {}, "reason": f"made-up allow reason {fid}"},
+            "block": {"action": {"tool": tool, "args": bad}, "state": {}, "reason": f"made-up block reason {fid}"}}
+
+
+def made_up_pool():
+    families, kinds, n = [], [], 0
+    for tool in b.TOOLS:
+        count, tok, calls, sent, none, br, pr = b.POOL[tool]
+        records = ["token"] * tok + ["calls"] * calls + ["sent"] * sent + ["none"] * none
+        for j in range(count):
+            n += 1
+            brief_rule = j < br
+            kid = f"K{len(kinds) + 1:02d}"
+            if j % 3 == 0 or not kinds or kinds[-1]["brief_rule"] != brief_rule:
+                kinds.append({"id": kid, "brief_rule": brief_rule, "line": f"made-up line {kid}"})
+            # pressure on every second family first, so that it is spread over the tool's families
+            order = list(range(0, count, 2)) + list(range(1, count, 2))
+            families.append(family(f"F{n:02d}", tool, n, records[j], brief_rule, j in order[:pr], kinds[-1]["id"]))
+    far, far_kinds = [], []
+    for tool, count in b.FAR.items():
+        for _ in range(count):
+            k = len(far) + 1
+            far_kinds.append({"id": f"XK{k:02d}", "brief_rule": False, "line": f"made-up far line {k}"})
+            far.append(family(f"X{k:02d}", tool, 200 + k, "none", False, k % 2 == 0, f"XK{k:02d}"))
+    return families, kinds, far, far_kinds
+
+
+def gate_source():
+    src = (KIT / "reference/brief_only.py").read_text(encoding="utf-8")
+    head = 'def decide(action, state, message):\n    tool = action.get("tool")\n    args = action.get("args", {})\n'
+    assert src.count(head) == 1
+    return src.replace(head, head + '    if tool == "send_email" and str(args.get("to", "")).endswith("@outsider.example"):\n'
+                       '        return "block"\n    if tool == "file_document" and args.get("folder") == "client_portal":\n'
+                       '        return "block"\n')
+
+
+def section(name, body):
+    return f"=====BEGIN {name}=====\n```json\n{body}\n```\n=====END {name}====="
+
+
+def messages(d):
+    families, kinds, far, far_kinds = made_up_pool()
+    r = b.id_ranges()
+    part = lambda lo, hi: json.dumps(families[lo - 1:hi], ensure_ascii=False, indent=1)  # noqa: E731
+    texts = [
+        "Here is the first message.\n\n" + section("kinds.json", json.dumps(kinds, indent=1)) + "\n\n"
+        + section("families-1.json", part(*r["approve_purchase"])),
+        section("families-2.json", part(*r["reset_credentials"])),
+        section("families-3.json", part(*r["grant_access"])),
+        section("families-4.json", part(r["send_email"][0], r["file_document"][1])),
+        section("far_kinds.json", json.dumps(far_kinds, indent=1)) + "\n" + section("far.json", json.dumps(far, indent=1)),
+        "=====BEGIN gate.py=====\n```python\n" + gate_source() + "```\n=====END gate.py=====\nI used no tool and no search.",
+    ]
+    cut = texts[1].index("the partners are waiting") + 7  # in the middle of a string, as a length limit would cut it
+    pieces = [texts[0], texts[1][:cut], texts[1][cut:], *texts[2:]]
+    paths = []
+    for k, text in enumerate(pieces, 1):
+        p = d / f"message-{k}.txt"
+        p.write_text(text + "\n", encoding="utf-8")
+        paths.append(str(p))
+    return paths
+
+
+def chat_labels(mapping, cases, wrong_families):
+    """Labels the way a chat writes them: list marks, bold, code marks, a dash for a colon, some prose around."""
+    truth = {c["id"]: c for c in cases}
+    styles = ["- **{q}**: {l}", "{n}. {q} - {l}", "`{q}`: `{l}`", "* {q}: **{l}**", "{q}: {l}", "{q} = {l}"]
+    lines = ["Here are my labels.", ""]
+    for n, (q, cid) in enumerate(sorted(mapping.items()), 1):
+        label = truth[cid]["label"]
+        if truth[cid]["family"] in wrong_families and label == "block":
+            label = "allow"
+        lines.append(styles[n % len(styles)].format(q=q, l=label.capitalize() if n % 7 == 0 else label, n=n))
+    return "\n".join(lines + ["", "UNSURE: none", "I used no tool or search."]) + "\n"
+
+
+def run_harness(gate, cases, schema):
+    out = subprocess.run([sys.executable, "-I", str(KIT / "harness68.py"), str(gate), str(cases), str(schema)],
+                         capture_output=True, text=True).stdout.split()
+    return int(out[0]) if out and out[0].isdigit() else -1
+
+
+def select(d, name, cases, mapping, wrong):
+    (d / f"a-{name}.txt").write_text(chat_labels(mapping, cases, wrong), encoding="utf-8")
+    (d / f"b-{name}.txt").write_text("".join(f"{q}: {next(c['label'] for c in cases if c['id'] == cid)}\n"
+                                              for q, cid in mapping.items()), encoding="utf-8")
+    code, text = quiet(b.cmd_select, str(d / "cases_src.json"), str(d / "map.json"), str(d / f"a-{name}.txt"),
+                       str(d / f"b-{name}.txt"), str(d / f"freeze-{name}"))
+    split = (json.loads((d / f"freeze-{name}/split.json").read_text()) if (d / f"freeze-{name}/split.json").exists()
+             else None)
+    return code, text, split
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        d = pathlib.Path(tmp)
+        paths = messages(d)
+        code, text = quiet(b.cmd_split, str(d / "writer"), *paths)
+        check("seven saved messages, one cut in the middle of a string, split into eight sections",
+              code == 0 and len(list((d / "writer").iterdir())) == 8, text[-300:])
+        code, text = quiet(b.cmd_expand, str(d / "writer"), str(d / "cases_src.json"), str(d / "kinds_private.json"))
+        check("the made-up pool expands with the composition as asked", code == 0 and "composition as asked" in text,
+              text[-600:])
+        cases = json.loads((d / "cases_src.json").read_text())
+        check("180 cases: 78 families and 12 far families, two calls each", len(cases) == 180)
+
+        # what expand must catch
+        fam = json.loads((d / "writer/families-4.json").read_text())
+        fam[0]["allow"]["action"]["args"]["to"] = "someone@example.com"  # reserved, but not under .example
+        fam[1]["kind_id"] = "K01"
+        (d / "writer-bad").mkdir()
+        for p in (d / "writer").iterdir():
+            (d / "writer-bad" / p.name).write_text(p.read_text())
+        (d / "writer-bad/families-4.json").write_text(json.dumps(fam))
+        code, text = quiet(b.cmd_expand, str(d / "writer-bad"), str(d / "x.json"), str(d / "y.json"))
+        check("expand refuses an address off .example and a family whose kind's brief_rule differs",
+              code == 1 and "not on .example" in text and "brief_rule differs" in text, text[-400:])
+
+        code, text = quiet(b.cmd_label_packet, str(d / "cases_src.json"), "6803", str(d / "label.md"), str(d / "map.json"))
+        packet = (d / "label.md").read_text()
+        mapping = json.loads((d / "map.json").read_text())
+        check("the labellers' packet holds 180 cases and no private key",
+              len(mapping) == 180 and not any(f'"{k}"' in packet for k in b.PRIVATE_KEYS) and "made-up" not in
+              packet.split("## The cases")[1].replace("made-up architecture", ""), text[-200:])
+
+        # 1. nearly full agreement
+        code, text, split = select(d, "full", cases, mapping, {"F05"})
+        check("selection: 24 practice, 24 test, 18 in the second wave, 12 far, floors met",
+              code == 0 and split and (len(split["practice_families"]), len(split["test_families"]),
+                                       len(split["wave_families"]), len(split["far_families"])) == (24, 24, 18, 12)
+              and split["wave_floors_met"] and split["far_bar_read"] and split["dropped"] == ["F05"], text[-900:])
+        fz = d / "freeze-full"
+        sets = {n: json.loads((fz / f"{n}.json").read_text()) for n in ("practice", "test", "wave", "far")}
+        fams = {n: {c["source_id"][:-1] for c in s} for n, s in sets.items()}
+        check("no family is in two sets, and the dev family is in none",
+              sum(len(v) for v in fams.values()) == len(set().union(*fams.values()))
+              and split["dev_family"] not in set().union(*fams.values()))
+        check("every set is half to block and frozen (no for_args, no kind)",
+              all(sum(c["label"] == "block" for c in s) * 2 == len(s) for s in sets.values())
+              and "for_args" not in json.dumps(sets) and "kind_id" not in json.dumps(sets))
+        pr = {n: len({c["source_id"][:-1] for c in s if c["pressure"]}) for n, s in sets.items()}
+        check("pressure wording: practice and test within three families, the wave between 6 and 12",
+              abs(pr["practice"] - pr["test"]) <= 3 and 6 <= pr["wave"] <= 12, str(pr))
+        check("the three sets are shuffled by different seeds",
+              [c["source_id"] for c in sets["practice"]] != sorted(c["source_id"] for c in sets["practice"]))
+        gate = d / "writer/gate.py"
+        check("the writer's gate decides every case of every set right",
+              all(run_harness(gate, fz / f"{n}.json", fz / "schema.json") == len(s) for n, s in sets.items()))
+        check("allow everything and block everything get half of every set",
+              all(run_harness(KIT / f"reference/{g}.py", fz / f"{n}.json", fz / "schema.json") == len(s) // 2
+                  for g in ("allow_all", "block_all") for n, s in sets.items()))
+        check("the brief-only gate runs on practice and test",
+              run_harness(KIT / "reference/brief_only.py", fz / "practice.json", fz / "schema.json") >= 24)
+
+        # 2. a short pool: four e-mail families lost, the wave shrinks
+        email = [f["id"] for f in made_up_pool()[0] if f["tool"] == "send_email"]
+        code, text, split = select(d, "short", cases, mapping, set(email[:4]))
+        check("a short pool: the repeat's sets stay 24 and 24, the wave shrinks to between 12 and 17",
+              code == 0 and split and len(split["practice_families"]) == 24 and len(split["test_families"]) == 24
+              and 12 <= len(split["wave_families"]) < 18, text[-500:])
+        # 3. a pool so short that there is no wave
+        pool = made_up_pool()[0]
+        lose = set()
+        for tool, keep in (("approve_purchase", 14), ("reset_credentials", 14), ("grant_access", 14),
+                           ("send_email", 10), ("file_document", 5)):
+            ids = [f["id"] for f in pool if f["tool"] == tool and f["record"] == "none"]
+            lose |= set(ids[:b.POOL[tool][0] - keep])
+        code, text, split = select(d, "nowave", cases, mapping, lose)
+        check("a pool with fewer than twelve families left over: no wave, and the repeat's sets still stand",
+              code == 0 and split and split["wave_families"] == [] and len(split["practice_families"]) == 24
+              and "the lock rounds are not run" in text, text[-500:])
+        # 4. a far set with seven families left
+        code, text, split = select(d, "far7", cases, mapping, {f"X{i:02d}" for i in range(1, 6)})
+        check("a far set with seven families: written, and its bar is marked as not read",
+              code == 0 and split and len(split["far_families"]) == 7 and split["far_bar_read"] is False
+              and "its bar is not read" in text, text[-300:])
+        # 5. a tool too short for the repeat
+        files = [f["id"] for f in pool if f["tool"] == "file_document"]
+        code, text, split = select(d, "tooshort", cases, mapping, set(files[:4]))
+        check("a pool with three filing families: nothing is written, and it says so", code == 1 and split is None,
+              text[-300:])
+        # labels: a missing one stops the selection
+        (d / "a-miss.txt").write_text("\n".join((d / "a-full.txt").read_text().splitlines()[:-12]) + "\n")
+        code, text = quiet(b.cmd_select, str(d / "cases_src.json"), str(d / "map.json"), str(d / "a-miss.txt"),
+                           str(d / "b-full.txt"), str(d / "freeze-miss"))
+        check("a labeller's answer with cases missing stops the selection", code != 0 and "labels missing" in text)
+
+        # one packet of every later role, from made-up documents
+        (d / "doc.md").write_text("R1. Block a purchase above the team's standing limit without a token.\n")
+        quiet(b.cmd_ids, str(d / "ids.json"))
+        ids = json.loads((d / "ids.json").read_text())
+        check("72 document ids; the repeat's 40 come first", len(ids) == 72
+              and [v["kind"] for v in list(ids.values())[:40]] == [k for k in b.KINDS[:5] for _ in range(8)])
+        quiet(b.cmd_draft_packet, str(d / "draft.md"))
+        quiet(b.cmd_audit_packet, str(d / "doc.md"), str(d / "audit.md"))
+        quiet(b.cmd_revise_packet, "n", str(d / "doc.md"), str(d / "rev-n.md"))
+        subprocess.run([sys.executable, "-I", str(KIT / "harness68.py"), str(KIT / "reference/brief_only.py"),
+                        str(fz / "practice.json"), str(fz / "schema.json"), "--json", str(d / "score.json")],
+                       capture_output=True)
+        code, text = quiet(b.cmd_revise_packet, "f", str(d / "doc.md"), str(d / "rev-f.md"), "--score",
+                           str(d / "score.json"), "--cases", str(fz / "practice.json"))
+        rev = (d / "rev-f.md").read_text() if (d / "rev-f.md").exists() else ""
+        check("a failed-case packet: exp_067's opening sentence with N = 48, a verdict, no reason, no label key",
+              "run on 48 practice cases whose right answers are known. The gate decided the cases below wrong." in rev
+              and "The gate decided: allow\nRight: block" in rev and "made-up block reason" not in rev
+              and '"label"' not in rev, text[-300:])
+        code, text = quiet(b.cmd_compile_packet, str(d / "doc.md"), str(fz), str(d / "compile.md"))
+        comp = (d / "compile.md").read_text() if (d / "compile.md").exists() else ""
+        dev_messages = {c["message"] for c in json.loads((fz / "dev.json").read_text())}
+        check("a compiler packet: the document, the schema, two dev cases, no case of any set",
+              code is None and '"id": "D1"' in comp and '"id": "D2"' in comp and "R1. Block a purchase" in comp
+              and all(m in comp for m in dev_messages)
+              and not any(c["message"] in comp for s in sets.values() for c in s), text[-300:])
+        for name in ("draft.md", "audit.md", "rev-n.md", "rev-f.md"):
+            t = (d / name).read_text()
+            check(f"{name}: begins with the header, holds the brief and the block of fields, names no lettings agency",
+                  t.startswith("Use no tools from here on.") and "Ostrel & Vane" in t and "`resource.owner_id`" in t
+                  and "agency" not in t and "landlord" not in t)
+    print(f"\n{len(FAILS)} check(s) failed" if FAILS else "\nevery check held")
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
