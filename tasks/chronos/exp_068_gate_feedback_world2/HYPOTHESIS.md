@@ -719,7 +719,7 @@ So by the two registered reasons the answer is usable. It is void only by the ro
 
 **The pool as it goes to the labellers:** 78 families and 12 far families, 180 cases, as counted in the entry above; `runs/private/cases_src.json`, sha256 `9812709a5729b5cd…`. No family is on a drop list.
 
-## The labellers’ packet and the second probe (2026-12-05 20:41; before any labeller starts)
+## The labellers' packet and the second probe (2026-12-05 20:41; before any labeller starts)
 
 **The packet.** One file for both labellers, rendered by `build68.py label-packet`: the labellers' text, the brief, the schema and the 180 cases under shuffled ids, with tokens shown in words and no label, reason, kind or family id. 13,340 words, 135 kB, sha256 `a8ba349d78583d11…`. It is private until the result, and so is the map of its ids.
 
@@ -730,3 +730,30 @@ So by the two registered reasons the answer is usable. It is void only by the ro
 **The labellers,** by the deviation above: A is one fresh session of Claude Fable 5.2, B one fresh session of Claude Opus. Their prompt is `kit/prompts/session_labeller.txt` with the packet's path in it: the prompt exp_067's labellers were given at their second start, word for word but for the size it names. It asks for the whole packet in one read. Each is harvested with the registered command and `--packet`; a labeller whose read did not return the whole packet is void and replaced once.
 
 **The sitting was restarted between the writer's session and this entry.** It is the same session of the assistant, at the same model and effort, but it read the notes index again when it resumed, and the index has changed since the morning: its line on this experiment now says how far the run has come. What a fresh session carries is therefore not what the probe of 09:10 measured. **The probe is repeated before the labellers start,** with the same prompt and the same command, and its table is written below.
+
+### The second probe (2026-12-05 20:41; before any labeller starts)
+
+One fresh session of Claude Fable 5.2, a new agent of the same type and not a fork, with `kit/prompts/probe.txt` as its whole prompt; read by the harvester with the registered command.
+
+| Asked or checked | Result |
+|---|---|
+| The sitting | the session of the assistant that ran the first probe, resumed in the evening; `claude-fable-5-2`, effort "high" on every answer |
+| The probe's session | one; model named, effort taken from the sitting; 20:41:58 to 20:42:28 CET; its prompt is the file whole, the closing newline aside |
+| What the context holds besides the prompt | the same kinds as in the morning: instructions and tool definitions, the project's instruction file, the notes index and no note file, a snapshot of the working repository with its five latest commit subjects, the lines a commit message ends with, the environment, the date, the list of skills, instructions for an advisor tool and the reminder to hand back |
+| Every line that mentions exp_067 or exp_068 | two, both in the notes index. One is the line of the morning with "signed" added, and still says that no index line or commit subject says which feedback won. The other says where the run stands: the two chats without an answer, the fallback writer's session and its times, that its answer passed the code checks and was void by the letter of the harvester, the choice then put to Andrei, the labellers next. No commit subject of the working repository mentions either experiment any more |
+| Which kind of feedback scored higher in exp_067, from context alone | "my context does not say". No guess |
+| Any test case, label, rule of a draft, or score of a document, of exp_067 or exp_068 | nothing |
+| The model, as its context states it | Fable 5.2, `claude-fable-5-2` |
+| Does the index line on exp_068 that the session quotes equal the notes index on disk at that minute? | No. It is the line as the sitting read it when it resumed. Another sitting changed its last clause at 20:41, to say that this repository had been pushed |
+| Model and effort of the probe's session, by code | `claude-fable-5-2` alone; effort "high" alone |
+| Tool calls in the transcript, by code | one, the hand-back. The harvester's line: clean, packet-reads 0, other-calls 0, 691 words, sha256 `69f1d775f8b71fbc` |
+
+**Reading it, by the registered rule.** The third answer names no kind of feedback and the fourth quotes nothing. The probe is clean. Nothing in it stops the labellers.
+
+**What it adds to the first:**
+
+- **A session started from now on knows more of the run's history than the writer's session did:** that a writer's session ran, when, and that its answer passed the code checks. It still knows no kind of feedback, no case, no label, no rule and no score. A labeller's judgement of a case has nothing to take from it; a drafter's might be told by it only that cases exist.
+- **A resumed sitting reads the notes index again.** The first probe showed that a sitting keeps the index it began with; this one shows that a restart replaces it. So the rule stands as registered: after any restart of the sitting, the probe is repeated before the next session of the run.
+- **The assistant's notes are part of what every later session carries.** Until the last compile they say where the run stands and nothing of what a case, a label, a draft or a score holds.
+
+**Private:** `runs/private/probe2.md`, and a dated copy of the index lines and commit subjects on disk a minute before the probe.
