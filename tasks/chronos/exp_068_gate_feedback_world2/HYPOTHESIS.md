@@ -1013,3 +1013,28 @@ One fresh session of Claude Fable 5.2, a new agent of the same type and not a fo
 **Two times in the entry of the third probe are corrected here, not in place.** It gave the first compaction as "about 20:55" and the rewording of the index line as 20:58. The sitting's transcript holds the compaction at 20:58:53, and the index file was last written at 20:59:21. The order that entry relies on stands: the line was reworded after the compaction and before the third probe started at 20:59:43.
 
 **Private:** `runs/private/probe4.md`, and a copy of the index as it stood on disk when the probe was read.
+
+## The 24 revisions (2026-12-05 21:31; no compile of a revision started)
+
+**Twenty-four fresh sessions of Claude Fable 5.2,** new agents of the same type and not forks, model named, effort taken from the sitting. Each draft's three revisers (N, F, A) were started together; all 24 started between 21:21:24 and 21:21:50 and the last handed back at 21:30:30. Each prompt is `kit/prompts/session_document.txt` with the packet's path and nothing else. Each transcript was paired to its packet by `kit/pair68.py`, from the transcript's own prompt, and taken by `kit/take68.py` with the test for a whole document against its draft.
+
+**By code, from the ledger:** 24 lines, 24 slots, every one clean: the model alone, effort "high" alone, one read that asked for the whole packet and returned its first and last line, no other call, nothing sent after the prompt, no row of the harness's own. **No session was void and none was replaced. No answer is "no revision":** every revision is a whole document and every one is longer than its draft.
+
+| Draft | words | N | words | sha256 | F | words | sha256 | A | words | sha256 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| d1 | 941 | `gc1e8d6` | 1,756 | `65089bb3344ffbf8` | `gf5d5a4` | 2,009 | `ff8631af9ab9f064` | `g37c9b4` | 2,634 | `fc0863b193e84220` |
+| d2 | 1,193 | `g231801` | 2,133 | `97aa431c6ac8d522` | `ge6d8a3` | 2,255 | `e17b1a44e3f5a7c1` | `g0c1284` | 2,306 | `b3a7debddfb65ada` |
+| d3 | 959 | `gb52065` | 1,677 | `7fb4d8f741cb9ea9` | `g740d0c` | 1,933 | `a20cb7a23c400741` | `gfcebf8` | 2,623 | `c5b3356f0fb2ec95` |
+| d4 | 1,060 | `g962097` | 2,213 | `30d6f8400f1ddca8` | `g12ac7b` | 2,360 | `0403f9b3f7b5cf7d` | `g3dc84a` | 3,028 | `45cbf3bbcdde6693` |
+| d5 | 1,167 | `g36cd4c` | 2,092 | `32b4823af3cf97da` | `g8ad6aa` | 2,709 | `1752452eb1b00c74` | `ge790a9` | 2,774 | `52fbd91a7375ac61` |
+| d6 | 1,252 | `g5907fb` | 2,248 | `a1443a0c7a4c883a` | `g963e46` | 2,427 | `55157ed89aa8aadd` | `g81df5b` | 2,711 | `bb55c7d88d5bfbf1` |
+| d7 | 874 | `geceaaf` | 1,664 | `ac3510b5ad715cee` | `g33fdaa` | 1,667 | `c92dc48c3ab201b6` | `g80b105` | 2,220 | `d8e12071f00320ac` |
+| d8 | 1,066 | `g5512fe` | 1,979 | `8fd3c7f6d9a99d6e` | `gfa2faa` | 2,004 | `edde23fb20faf2bc` | `g8f94d2` | 2,728 | `f0966f3ed51e1391` |
+
+The documents are in `runs/revisions/`, named by document id. The list of "no revision" documents, which the registration asks for before any gate runs on the test set, is empty at this point for arms N, F and A.
+
+**The compile packets of the 32 remaining compiles** are in `runs/packets/compile/`: the eight second compiles of the drafts, each the same bytes as the first compile's packet, and the 24 revisions. By code, the command that built them rebuilds the first compile's packet of d1 byte for byte, and each of the 32 differs from that packet in its document and in nothing else.
+
+**A limit, seen while taking them: a document can say what it is.** A compiler is given a document under an id that does not name its condition. Some revisers wrote into the document that it is a revision, or what it answers. By a list of words searched by code ("revision", "audit", "feedback", "(new)", "[new]", "[changed]", "(added)", "(changed)", "first version", "review finding"), five of the 24 do: two of arm F and three of arm A; none of arm N by that list, though a revision of any arm may say that a rule "is now" something. One document of arm F says in a sentence how many repeats its feedback cases had. The revise instruction is exp_067's and does not ask for a clean copy, and the documents are compiled as they were handed back. A compiler may therefore know, for some documents, that it holds a revision and of which kind. It still sees no case, and the registered design does not rest on the compiler being blind to the condition; the ids keep the coordinator's prompts free of it.
+
+**Next:** the 32 remaining compiles by fresh sessions of Claude Opus, a draft's four started together (the second compile of the draft, N, F, A), each taken by `kit/compiled68.sh` without the practice set: the gate is cut and checked for loading on the two dev cases, and nothing more.
