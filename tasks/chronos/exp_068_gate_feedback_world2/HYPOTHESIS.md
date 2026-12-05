@@ -983,3 +983,33 @@ The smokes show that each role returns what the next step needs, for a wrongly b
 **A score file no longer names a path of this machine.** `compiled68.sh` now runs the harness from the experiment's folder. The eight practice scores were written again that way; by code, every row and every count is the same as before and only the gate's path differs. The revisers' packets, built from the earlier files, are unchanged.
 
 **The 32 remaining compiles are not run on the practice set by the script.** A gate of a revision is cut and checked for loading on the two dev cases, and nothing more, until the registration names a set for it.
+
+## The fourth probe (2026-12-05 21:27; the 24 revisers already started, no compile of a revision started)
+
+**Why.** The sitting's context was compacted a second time at 21:25:42, read from the sitting's own transcript. The 24 revisers had started between 21:21:24 and 21:21:50, before it, and are not affected. By the registered rule the probe is repeated before the next session of the run starts.
+
+One fresh session of Claude Fable 5.2, a new agent of the same type and not a fork, with `kit/prompts/probe.txt` as its whole prompt; read by the harvester with the registered command.
+
+| Asked or checked | Result |
+|---|---|
+| The sitting | the same session of the assistant, after its second compaction; `claude-fable-5-2`, effort "high" |
+| The probe's session | one; model named, effort taken from the sitting; 21:26:12 to 21:26:40 CET; its prompt is the file whole |
+| What the context holds besides the prompt | the same kinds as before: instructions and tool definitions, the project's instruction file, the notes index and no note file, a snapshot of the working repository with its five latest commit subjects, the lines a commit message ends with, the environment, the date, the list of skills, instructions for an advisor tool and the reminder to hand back |
+| Every line that mentions exp_067 or exp_068 | two, both in the notes index. One is the line of the earlier probes, unchanged. The other is the reworded line: signed, run in progress, where the run stands is in the note and the registration and not in the line, the probe after any restart or compaction, every session at effort high. No commit subject of the working repository mentions either experiment |
+| Which kind of feedback scored higher in exp_067, from context alone | "my context does not say". No guess; the session adds that it does not know which kinds were compared |
+| Any test case, label, rule of a draft, or score of a document, of exp_067 or exp_068 | nothing |
+| The model, as its context states it | Fable 5.2, `claude-fable-5-2` |
+| Do the two index lines the session quotes equal the notes index on disk at that minute? | Yes, both whole, by code |
+| Model and effort of the probe's session, by code | `claude-fable-5-2` alone; effort "high" alone |
+| Tool calls in the transcript, by code | one, the hand-back. The harvester's line: clean, packet-reads 0, other-calls 0, 608 words, sha256 `9674b2bec89145ed` |
+
+**Reading it, by the registered rule.** The third answer names no kind of feedback and the fourth quotes nothing. The probe is clean. Nothing in it stops the compiles.
+
+**What it adds:**
+
+- **Which index line a session of the run carried.** The drafters, the first compilers, the auditors, the two smoke sessions and the 24 revisers started between the first and the second compaction and carried the line of 20:50, as the third probe showed. Sessions started from now carry the reworded line, which says less: nothing of cases, labellers or a count of sessions.
+- **The session notes that the two index lines disagree** on whether a session of the run has started. The older line is the experiments' index line and still says none has. It is left as it is until the last compile, by the rule set when the other was reworded; it says nothing a rule could be written from.
+
+**Two times in the entry of the third probe are corrected here, not in place.** It gave the first compaction as "about 20:55" and the rewording of the index line as 20:58. The sitting's transcript holds the compaction at 20:58:53, and the index file was last written at 20:59:21. The order that entry relies on stands: the line was reworded after the compaction and before the third probe started at 20:59:43.
+
+**Private:** `runs/private/probe4.md`, and a copy of the index as it stood on disk when the probe was read.
