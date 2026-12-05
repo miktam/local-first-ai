@@ -9,15 +9,20 @@
 # 4. Only with the word "practice": the gate is run on runs/freeze/practice.json and the score is kept in
 #    runs/practice_scores/<id>.json; build68.py failed prints the count by class.
 # It never reads test.json, far.json or wave.json. Run from the experiment's folder.
+# With RETRY=1 in the environment (added 2026-12-05, before any compile of a revision): the session taken is the
+# one fresh compile after a file that did not load. Its packet is runs/packets/compile/<id>_retry.md and its prompt
+# runs/private/prompts/compile_<id>_retry.txt; the gate lands in runs/compiles/<id>/ as any other, after the first
+# try's files were moved to runs/compiles/<id>/refused/.
 # Exit: 0 taken clean and the gate loads; 1 the session is void; 2 unreadable; 3 the gate file does not load.
 set -u
 id=$1; transcript=$2; practice=${3:-}
+pk=$id; [ "${RETRY:-}" = 1 ] && pk=${id}_retry
 here=${0:A:h}; exp=${here:h}
 out=$exp/runs/compiles/$id
 mkdir -p $out
 python3.14 -I $here/take68.py take compile $id $transcript --out $out/answer.txt \
-  --packet $exp/runs/packets/compile/$id.md --model claude-opus-5-5 \
-  --prompt $exp/runs/private/prompts/compile_$id.txt --ledger $exp/runs/private/ledger.tsv | tail -1
+  --packet $exp/runs/packets/compile/$pk.md --model claude-opus-5-5 \
+  --prompt $exp/runs/private/prompts/compile_$pk.txt --ledger $exp/runs/private/ledger.tsv | tail -1
 taken=${pipestatus[1]}
 if [ $taken -ne 0 ]; then echo "$id: not taken clean (exit $taken)"; exit $taken; fi
 python3.14 -I $here/build68.py split $out $out/answer.txt | grep -v '^rules.tsv' | sed "s/^/$id  /"
