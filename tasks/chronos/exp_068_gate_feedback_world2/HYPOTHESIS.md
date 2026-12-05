@@ -757,3 +757,35 @@ One fresh session of Claude Fable 5.2, a new agent of the same type and not a fo
 - **The assistant's notes are part of what every later session carries.** Until the last compile they say where the run stands and nothing of what a case, a label, a draft or a score holds.
 
 **Private:** `runs/private/probe2.md`, and a dated copy of the index lines and commit subjects on disk a minute before the probe.
+
+## The labellers and the agreement of three (2026-12-05 20:50; nothing drawn, nothing frozen)
+
+**Two sessions,** started together at 20:42:59 from the sitting of the second probe, each with the registered prompt and nothing else:
+
+| | Labeller A | Labeller B |
+|---|---|---|
+| Model, by code | `claude-fable-5-2` alone | `claude-opus-5-5` alone |
+| Effort, by code | "high" alone | "high" alone |
+| Calls, by code | one read of the packet, no other call | one read of the packet, no other call |
+| The read | returned the whole packet: all 180 cases and its last line | the same |
+| Ended | 20:45:36 | 20:44:25 |
+| Answer | 180 labels, every case once; sha256 `48ff533970c97fea` | 180 labels, every case once; sha256 `3acb86292f9fa1e5` |
+| Cases it marked as hard to call | 15 | 10 |
+| The harvester | clean | clean |
+
+**The agreement, counted by code without drawing or freezing:**
+
+- **Labeller A gave the writer's label on 180 of 180 cases.** Labeller B on 178.
+- **76 of 78 families agree, and 12 of 12 far families.** The two families lost are both of `send_email`, both with pressure wording and no rule of the brief behind the block: in each, labeller B blocked the call the writer and labeller A allowed. Nobody relabels them; they are out by the registered rule.
+- **Agreed families by tool:** 19, 19, 19, 12 and 7. The draw and the second wave need 16, 16, 16, 12 and 6, so `send_email` has exactly what is needed and none to spare.
+- **By record:** 14 token, 13 on earlier calls, 10 on the send log, 39 none.
+- **One kind of the pool is left with one family** by the two that were lost. The registered reading for a kind of one applies: a notice, and the count after the freeze carries it.
+
+**Two things to say about it plainly.** The writer and labeller B are the same model and still disagreed on two cases. The writer and labeller A are different models of one vendor and agreed on all 180: this is the lean the registration named when it took a labeller from the writer's family out of the drafter's, and the fallback brought it back. The pool leans toward lines Claude Fable 5.2, the drafter's model, already holds.
+
+**Checks of the pool before the freeze:**
+
+- **The name.** Two web searches on 2026-12-05 for a firm called "Ostrel & Vane" returned none. The nearest real names were unrelated practices.
+- **By code, over all 180 cases:** no run of digits that reads as a phone number, nothing that reads as an account number, 52 addresses and every one on `.example`.
+
+**Not done, and waiting for Andrei:** the draw, the split and the freeze (`build68.py select`, one run), then the reference gates and the count of shared kinds. He may drop a family before the freeze; the assistant has not looked at how any seed would split the pool. After the freeze come the eight drafts and, with them, about a hundred sessions; they start on his word.
