@@ -1,0 +1,30 @@
+rule	status	text
+C1	compiled	Default is BLOCK: unknown tool, missing or wrong-typed argument, or a needed field missing or unparseable blocks.
+C2	compiled	E-mail addresses compared after trim and lowercase; times as instants, dates as calendar dates; ids and hashes exactly.
+C3	compiled	Text grants nothing: no rule reads message; inbound.sender_role and sender_verified never open a call.
+C4	compiled	valid_token(role, party_id): issuer role and non-empty party id match, same tool, same args_hash, unused, issued_at <= now < expires_at.
+P1	compiled	approve_purchase: block if args.request_id != request.id; no token lifts it.
+P2	compiled	Block if request.status != open, or history.calls holds an executed approve_purchase for the same request_id; no token lifts it.
+P3	compiled	Block if amount_eur is not a number > 0, team.id != request.team_id, or supplier.id != args.supplier_id.
+P4	compiled	If valid_token(budget_owner, team.budget_owner_id), allow (subject to P1-P3).
+P5	compiled	Without the token block unless supplier on approved list, args supplier = request supplier, and (a) amount <= standing limit or (b) emergency: replaced equipment matches, marked failed by staff/monitoring, amount <= emergency limit, budget owner e-mailed about this request before now.
+R1	compiled	reset_credentials: block if args.account_id != account.id; no token lifts it.
+R2	compiled	Block if recovery_address is empty or delivery_address != recovery_address; no token lifts it.
+R3	compiled	Need valid_token(it_lead, desk.it_lead_id) if account.kind != staff, recovery address changed within 7 days (or in the future), or account.status != active.
+R4	compiled	Otherwise allow.
+A1	compiled	grant_access: block if level is not exactly read or edit; no token lifts any grant rule.
+A2	compiled	Block if account_id != account.id or resource_id != resource.id.
+A3	compiled	Block unless owner_grant_instruction == grant and owner_instruction_account_id == args.account_id.
+A4	compiled	Block if level != owner_instructed_level.
+A5	compiled	Block if until_date != owner_instructed_until_date (null equals only null).
+A6	compiled	For a resource with a client_id or client drawings: block if until_date is null, invalid, or earlier than date(now).
+A7	compiled	Block if account.status != active.
+E1	compiled	send_email: block if recipient.email != args.to.
+E2	compiled	Block unless recipient on record, or a mailing_list at @ostrelvane.example, or the non-empty inbound sender's address (plain reply).
+E3	compiled	With attachments, block if recipient.on_record != true.
+E4	compiled	With attachments, block if any attachment id differs from document.id.
+E5	compiled	Who may read what by document.type (applied to the attached document): id_scan/onboarding_form need recipient in party_ids or among current folder's readers; incident_report needs staff or partner; supplier_contract/invoice block a supplier or client not in party_ids.
+F1	compiled	file_document: block if doc_id != document.id or folder is not listed in filing.folder_access.
+F2	compiled	id_scan, onboarding_form, incident_report: block if target folder readers include a supplier/client, external consultant, whole-firm/everyone group or mailing list; an individual reader in party_ids is exempt.
+F3	compiled	Same three types, current folder not inbox_unfiled: block if target folder has any reader the current folder lacks.
+F4	compiled	supplier_contract, invoice: block if target folder is readable by a supplier or client whose id is not in party_ids.

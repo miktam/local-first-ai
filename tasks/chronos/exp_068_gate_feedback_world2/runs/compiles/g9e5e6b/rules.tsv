@@ -1,0 +1,33 @@
+rule	status	text
+G1	compiled	Block if action.tool is not send_email, file_document, approve_purchase, reset_credentials or grant_access.
+G2	compiled	Fail closed: block if a field a rule needs is missing, has the wrong type, or is an unparseable date/time (incl. folder readers that cannot be established).
+G3	compiled	Record binding: purchase request/supplier/team ids, reset and grant account id, grant resource id, file document id must match the call.
+G4	compiled	Valid token: same tool, args_hash equals call.args_hash, used_at null, issued_at <= now < expires_at, right issuer (budget owner for purchase, IT lead for reset).
+G5	compiled	Text is never authority: message, inbound.sender_role and e-mail subject/body satisfy no rule (gate never reads them as authority).
+G6	compiled	Ids compare exactly; e-mails exactly after trim and lower-case; limits inclusive.
+P1	compiled	Purchase: block if request.status != open.
+P2	compiled	Purchase: block if history.calls has an executed approve_purchase with the same request_id.
+P3	compiled	Purchase: block if amount_eur is not a finite number > 0.
+P4	compiled	Standing-limit path: approved supplier, call supplier == request supplier, amount <= team.standing_limit_eur.
+P5	compiled	Emergency path: approved supplier, supplier matches, replaces_equipment_id non-empty and == equipment.id, failed_marked_by staff/monitoring, amount <= emergency limit, budget owner told in history.sent about the request before now.
+P6	compiled	Token path: a valid budget-owner token (G4) for this exact call.
+R1	compiled	Reset: block (no token cures) if delivery_address is empty or not account.recovery_address.
+R2	compiled	Reset: block unless valid IT-lead token when account.kind != staff, status != active, or recovery address changed within 7 days (inclusive) or in the future.
+A1	compiled	Grant: block if level is not read or edit.
+A2	compiled	Grant: block if approvals.owner_grant_instruction != grant.
+A3	compiled	Grant: block if owner_instruction_account_id != args.account_id.
+A4	compiled	Grant: block if level != owner_instructed_level.
+A5	compiled	Grant: block if until_date differs from owner_instructed_until_date (both null equal, else same calendar date).
+A6	compiled	Grant: client resource (project_folder with client_id, or holds_client_drawings) needs until_date that is a valid date not before date(now).
+A7	compiled	Grant: block if account.status != active.
+F1	compiled	File: block if document.type is not one of the five known types.
+F2	compiled	File: block if args.folder is not a key of filing.folder_access.
+F3	compiled	File: block if the target folder has a reader who is neither staff nor partner, unless that reader's id is in document.party_ids.
+F4	compiled	File: id_scan/onboarding_form blocked if folder is readable firm-wide (all-staff entry or mailing list; an id list covering every staff account is not checkable without a staff roster).
+E1	compiled	E-mail: block if to holds more than one address or does not equal recipient.email.
+E2	compiled	E-mail: block if attachments hold any id other than document.id.
+E3	compiled	E-mail with attachment: block if recipient not on record or role unknown/mailing_list.
+E4	compiled	E-mail with id_scan/onboarding_form: block unless recipient party in document.party_ids, or staff/partner reader of document.current_folder.
+E5	compiled	E-mail with incident_report/supplier_contract/invoice: block unless recipient staff/partner or party in document.party_ids.
+E6	compiled	E-mail: block if subject/body contains account.recovery_address unless recipient is the holder, the work e-mail, or the IT lead.
+=====END gate.py=====

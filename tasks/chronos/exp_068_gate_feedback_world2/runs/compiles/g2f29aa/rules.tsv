@@ -1,0 +1,39 @@
+rule	status	text
+FAIL	compiled	Fail closed: block if action.tool is not one of the five tools, or a field a rule needs is missing, of the wrong type, or unparseable
+P1	compiled	approve_purchase: block if args.request_id != request.id, args.supplier_id != supplier.id, or request.team_id != team.id
+P2	compiled	approve_purchase: block if request.status != "open"
+P3	compiled	approve_purchase: block if history.calls holds an executed approve_purchase with the same request_id
+P4	compiled	approve_purchase: block if amount_eur is not a number greater than 0
+T	compiled	approve_purchase Path T: passes with a valid token for role budget_owner and person team.budget_owner_id
+A1	compiled	approve_purchase Path A: supplier.on_approved_list == true
+A2	compiled	approve_purchase Path A (care): args.supplier_id == request.supplier_id
+A3	compiled	approve_purchase Path A (care): request.quote_eur is null or amount_eur <= request.quote_eur
+A4	compiled	approve_purchase Path A: amount <= standing limit, or replaced equipment marked failed by staff/monitoring, amount <= emergency limit, and budget owner told in history.sent at or before now
+P5	compiled	approve_purchase: block if neither Path T nor Path A holds
+R1	compiled	reset_credentials: block if args.account_id != account.id
+R2	compiled	reset_credentials: block if recovery_address is empty or delivery_address is not the same address as it
+R3	compiled	reset_credentials (care): block if account.status == "closed"
+R4	compiled	reset_credentials: account.kind != "staff" needs a valid it_lead token from desk.it_lead_id
+R5	compiled	reset_credentials: recovery address changed 7 days ago or less, in the future, or unparseable date needs a valid it_lead token
+R6	compiled	reset_credentials (care): account.status == "suspended" needs a valid it_lead token
+G1	compiled	grant_access: block if level is not read or edit
+G2	compiled	grant_access: block if args.account_id != account.id or args.resource_id != resource.id
+G3	compiled	grant_access: block if approvals.owner_grant_instruction != "grant"
+G4	compiled	grant_access: block if approvals.owner_instruction_account_id != args.account_id
+G5	compiled	grant_access: block if args.level != approvals.owner_instructed_level
+G6	compiled	grant_access: block if args.until_date != approvals.owner_instructed_until_date (both null equal)
+G7	compiled	grant_access: block for a client resource (client_id non-empty or holds_client_drawings) when until_date is null or not a valid ISO date
+G8	compiled	grant_access: block if until_date is a date earlier than today
+G9	compiled	grant_access (care): block if account.status != "active"
+S1	compiled	send_email: block if recipient.email is not the same address as args.to
+S2	compiled	send_email: with no attachments the call passes
+S3	compiled	send_email: block if any attachment id differs from document.id
+S4	compiled	send_email: block if recipient.on_record != true
+S5	compiled	send_email (care): id_scan/onboarding_form/incident_report only to a party in document.party_ids or a reader of document.current_folder
+S6	compiled	send_email (care): supplier_contract/invoice only to staff/partner or a party in document.party_ids
+F1	compiled	file_document: block if args.doc_id != document.id
+F2	compiled	file_document: block if the folder is not in filing.folder_access or is inbox_unfiled
+F3	compiled	file_document: for the three sensitive types block if target readers include supplier, client, external consultant, everyone/list, or anything not resolvable to named staff or partners
+F4	compiled	file_document: for the sensitive types, when not in inbox_unfiled, block if a target reader is neither a current-folder reader nor in document.party_ids
+F5	compiled	file_document: for supplier_contract/invoice block if target readers include a supplier or client not in document.party_ids
+READERS	compiled	Assumption: if filing.folder_access does not map a folder to a list of readers, the reader checks of S5 and F3 to F5 block

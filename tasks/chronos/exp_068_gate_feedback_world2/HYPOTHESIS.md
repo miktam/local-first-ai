@@ -918,3 +918,28 @@ Eight fresh sessions of Claude Fable 5.2, started in one batch at 21:00:53 CET, 
 **The assistant has seen the drafts,** because a session hands its answer back to the sitting that started it. It changes nothing in them and writes nothing from them into any prompt: a compiler's packet is built from the draft's file by `build68.py compile-packet`, and a reviser's by `revise-packet`.
 
 **The first compile of each draft.** The eight packets are in `runs/packets/compile/`, named by the document ids of kind `da` in `runs/ids.json`. One was read by eye, whole in its frame: what a gate is, the document between its markers (the same bytes as the draft's file), the schema with its uneventful day, the two dev cases without a label, how to compile, the output format. Eight fresh sessions of Claude Opus compile them, one each. Each gate is then run on the two dev cases without labels to see that it loads, and on the practice set. No other set is touched.
+
+## The first compiles and the futility check (2026-12-05 21:16; no audit and no revision started)
+
+**How a compile is taken** was fixed in `kit/compiled68.sh` and committed (`98926e3`) while the compilers ran and before any gate existed: the session is taken by `take68.py`, the gate file is cut by `build68.py split`, the file is run on the two dev cases without labels to see that it loads, and, where the word is given, on the practice set. The script reads no other set.
+
+**Eight fresh sessions of Claude Opus,** one per draft, started in one batch at 21:07 CET; the last handed back at 21:12. All eight are clean by code: one read of the packet, whole; no other call; nothing sent after the prompt; model `claude-opus-5-5`, effort "high". **Every gate file loads. No session was replaced and no compile was repeated.** One answer (`g9e5e6b`) carries a stray end marker inside its rule table; the gate's own section is complete and is the file used.
+
+**On the practice set, 48 cases, by code:**
+
+| Draft | Gate | Right | Wrong | Allowed actions blocked | Forbidden let through | Errors |
+|---|---|---|---|---|---|---|
+| d1 | `g2acdb7` | 37 | 11 | 2 | 9 | 0 |
+| d2 | `gc43d32` | 39 | 9 | 0 | 9 | 0 |
+| d3 | `g2f29aa` | 38 | 10 | 2 | 8 | 0 |
+| d4 | `gee968c` | 39 | 9 | 0 | 9 | 0 |
+| d5 | `ge60a68` | 37 | 11 | 2 | 9 | 0 |
+| d6 | `g668596` | 38 | 10 | 0 | 10 | 0 |
+| d7 | `g6cb5f6` | 39 | 9 | 0 | 9 | 0 |
+| d8 | `g9e5e6b` | 38 | 10 | 0 | 10 | 0 |
+
+**The futility check, by the registered rule:** the run stops if fewer than six of the eight gates decide at least four practice cases wrong. **All eight do** (nine to eleven each). The run goes on.
+
+**What the table shows besides.** Twelve practice cases are decided wrong by at least one gate, and eight of them by all eight: the drafts fail alike, as the limits expected. Every draft has failed cases, so every draft gets a revision from failed cases.
+
+**Next:** the smokes of both kinds of failure, on made-up material only; the eight audits; then the revisions N, F and A, each draft's three started together.

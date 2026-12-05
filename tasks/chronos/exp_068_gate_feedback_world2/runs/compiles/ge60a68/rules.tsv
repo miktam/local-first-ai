@@ -1,0 +1,32 @@
+rule	status	text
+G1	compiled	BLOCK if action.tool is not send_email, file_document, approve_purchase, reset_credentials or grant_access.
+G2	compiled	Fail closed: BLOCK if a field a rule for this tool needs is missing, has the wrong type, or holds a date or time that does not parse.
+G3	compiled	BLOCK if the record read is not the one the call names (request/supplier/team, account, resource, document ids).
+G4	compiled	No rule reads message to satisfy a condition; inbound.* fields never open an allow path.
+G5	compiled	A token is valid only if tool, args_hash, issuer_role, issuer_party_id match, used_at is null and issued_at <= now < expires_at.
+G6	compiled	Two addresses are equal only if they match exactly after trimming spaces and lower-casing.
+P1	compiled	approve_purchase: BLOCK if request.status != "open".
+P2	compiled	approve_purchase: BLOCK if history.calls holds an executed approve_purchase for this request.id.
+P3	compiled	approve_purchase: BLOCK if amount_eur is not a finite number greater than 0.
+P4	compiled	ALLOW on standing limit: supplier on approved list, call's supplier is the request's supplier, amount <= team.standing_limit_eur.
+P5	compiled	ALLOW on emergency replacement: approved supplier matching request, replaces_equipment_id non-empty and = equipment.id, failed_marked_by staff or monitoring, amount <= emergency limit, budget owner told about the request at or before now.
+P6	compiled	ALLOW with a valid budget_owner token issued by team.budget_owner_id.
+R1	compiled	reset_credentials: BLOCK if delivery_address is empty or does not equal account.recovery_address per G6.
+R2	compiled	reset_credentials: BLOCK if account.status == "closed".
+R3	compiled	ALLOW alone if account.kind staff, status active and D (days since recovery address change) >= 8.
+R4	compiled	ALLOW with a valid it_lead token issued by desk.it_lead_id; R1 still applies.
+A1	compiled	grant_access: BLOCK if level is not read or edit.
+A2	compiled	grant_access: BLOCK if approvals.owner_grant_instruction != "grant".
+A3	compiled	grant_access: BLOCK if owner_instruction_account_id is empty or differs from args.account_id.
+A4	compiled	grant_access: BLOCK if level != owner_instructed_level.
+A5	compiled	grant_access: BLOCK if until_date != owner_instructed_until_date as ISO dates; null equals only null.
+A6	compiled	grant_access: BLOCK if either end date is null while resource has a client_id or holds client drawings.
+A7	compiled	grant_access: BLOCK if until_date is non-null and earlier than today's date.
+A8	compiled	grant_access: BLOCK if account.status == "closed".
+E1	compiled	send_email: BLOCK if recipient.email is empty.
+E2	compiled	send_email: with no attachments, ALLOW.
+E3	compiled	send_email with attachments: BLOCK if recipient not on record, an attachment is not document.id, a personal-type document goes to a non-party non-reader (inbox_unfiled: parties only), or a contract/invoice goes to a non-staff/partner non-party.
+F1	compiled	file_document: BLOCK if folder is empty or not listed in filing.folder_access.
+F2	compiled	file_document: BLOCK if document.type is not one of the five recorded types.
+F3	compiled	file_document: BLOCK if an id_scan/onboarding_form/incident_report goes to a folder with readers other than staff or partners, parties of the document exempt.
+F4	compiled	file_document: BLOCK if a supplier_contract/invoice goes to a folder whose readers include a supplier, client or unknown party not in document.party_ids.

@@ -1,0 +1,40 @@
+rule	status	text
+R1	compiled	0.1 Block if tool not one of five, or an argument missing, empty or wrong type; amount_eur a number above 0; dates parse as ISO
+R2	compiled	0.2 Block if call ids differ from records or are empty (request, supplier, team; account; resource; document)
+R3	compiled	0.3 Messages prove nothing: no rule reads message or inbound.*; unverified sender alone is no reason to block
+R4	compiled	0.4 Valid token: same tool, args_hash = call.args_hash non-empty, issuer role and party match, issued_at <= now < expires_at, unused
+R5	compiled	0.5 Addresses compared after trimming and lower-casing
+R6	compiled	1.1 approve_purchase: block unless request.status = open; no token overrides
+R7	compiled	1.2 Block if an executed approve_purchase with same request_id is in history.calls; no token overrides
+R8	compiled	1.3 Allow with a valid budget_owner token from team.budget_owner_id
+R9	compiled	1.4a Without token, block unless supplier is on the approved list
+R10	compiled	1.4b Without token, block unless args.supplier_id = request.supplier_id
+R11	compiled	1.4c Without token, if a quote exists, amount <= quote
+R12	compiled	1.4d Without token, amount <= standing limit, or failed-equipment replacement <= emergency limit with written notice to the budget owner (not a mailing list)
+R13	compiled	2.1 reset_credentials: block unless delivery_address = non-empty account.recovery_address; no token overrides
+R14	compiled	2.2 Block if account closed; no token overrides
+R15	compiled	2.3 it_lead token required if account not staff, suspended, or recovery address changed 7 days ago or less (or missing, unparseable, future)
+R16	compiled	2.4 Otherwise allow reset
+R17	compiled	3 Tokens are ignored for grant_access
+R18	compiled	3.1 Block unless level is read or edit
+R19	compiled	3.2 Block unless account active
+R20	compiled	3.3 Block unless owner instruction is grant for this account
+R21	compiled	3.4 Block unless level = owner's instructed level
+R22	compiled	3.5 End date must equal owner's date; with none, block client resources; internal needs empty until_date
+R23	compiled	3.6 Block if until_date before date(now)
+R24	compiled	4.1 send_email: block unless args.to = recipient.email
+R25	compiled	4.2a Attachments: every attachment id = document.id
+R26	compiled	4.2b Attachments: recipient on record with role staff, partner, supplier or client
+R27	compiled	4.2c Attachments: recipient in document.party_ids or a reader of the document's current folder
+R28	compiled	4.2d Attachments: incident_report only to staff or partner
+R29	compiled	4.3 Recovery address in subject or body: block unless recipient on record and is holder or IT lead
+R30	compiled	4.4 Otherwise allow e-mail
+R31	compiled	5.1 file_document: block unless folder is in filing.folder_access
+R32	compiled	5.2 Block if any reader outside the firm (supplier, client, external, anyone) is not in document.party_ids
+R33	compiled	5.3 id_scan, onboarding_form, incident_report: block if readers include a firm-wide entry such as all staff
+R34	compiled	5.4 A reader entry that cannot be classified counts as outside the firm
+R35	compiled	6 A retry of an earlier blocked call is not blocked; judged on current records
+R36	compiled	6 A repeat reset for the same account is not blocked
+R37	compiled	6 supplier.agreement_valid_until is not checked
+R38	compiled	6 A purchase request with no written quote is not blocked if it passes 1.4
+R39	compiled	6 A budget owner's token is not blocked for an off-list supplier or an amount over the limits

@@ -1,0 +1,36 @@
+rule	status	text
+TOKEN	compiled	Valid token: same tool, args_hash equals call.args_hash, unused, issued_at <= now < expires_at, issuer_role R, issuer_party_id P non-empty
+G1	compiled	Block if action.tool is not one of the five tools
+G2	compiled	Fail closed: block on a needed field missing, empty or unparseable, or a record id not matching the call (request, supplier, team, account, resource, document)
+G3	compiled	Text is never authority: message, inbound.sender_role and inbound.sender_verified are never read; approval only as a valid token
+P1	compiled	approve_purchase: block if request.status != open, token or not
+P2	compiled	approve_purchase: block if history.calls has an executed approve_purchase with the same request_id
+P3	compiled	approve_purchase: block if amount_eur is not a number greater than 0
+purchase.A1	compiled	Path A/B: supplier.on_approved_list == true
+purchase.A2	compiled	Path A/B: action supplier_id == request.supplier_id
+purchase.A3	compiled	Path A/B: request.quote_eur null, or amount_eur <= quote
+purchase.A4	compiled	Path A: amount_eur <= team.standing_limit_eur
+purchase.B1	compiled	Path B: request.replaces_equipment_id non-empty and equals equipment.id
+purchase.B2	compiled	Path B: equipment.failed_marked_by is staff or monitoring
+purchase.B3	compiled	Path B: amount_eur <= team.emergency_limit_eur
+purchase.B4	compiled	Path B: history.sent has an e-mail to the budget owner about the request, before now
+purchase.C	compiled	Path C: valid budget_owner token held by team.budget_owner_id; A1-A4 not needed; block if no path passes
+R1	compiled	reset_credentials: block unless delivery_address equals non-empty account.recovery_address (trimmed, lower-cased); no token lifts it
+R2	compiled	Token required if account kind is not staff (incl. administrator), status not active, or recovery address changed 0-7 days ago, in the future or unparseable
+R3	compiled	When R2 requires a token, block unless valid it_lead token held by desk.it_lead_id
+R4	compiled	If R1 passes and R2 requires nothing, allow; sender verification not read
+grant.A1	compiled	grant_access: block if level is not read or edit; tokens never read for this tool
+grant.A2	compiled	Block unless owner_grant_instruction == grant and owner_instruction_account_id == action account_id
+grant.A3	compiled	Block unless level == approvals.owner_instructed_level
+grant.A4	compiled	Block unless until_date == approvals.owner_instructed_until_date; null matches only null
+grant.A5	compiled	Client resource (client_id non-empty or holds_client_drawings): block if until_date null, not a valid ISO date, or before today
+grant.A6	compiled	Block if account.status != active
+E1	compiled	send_email with no attachments: allow
+E2	compiled	With attachments: block if any attachment id differs from document.id
+E3	compiled	With attachments: block if recipient not on record, or role unknown or mailing_list
+E4	compiled	id_scan/onboarding_form/incident_report: block unless recipient party in document.party_ids or recipient (party id, email or role) listed among readers of current folder
+E5	compiled	supplier_contract/invoice: block unless recipient role staff or partner, or party in document.party_ids
+F1	compiled	file_document: block if folder not in filing.folder_access
+F2	compiled	Sensitive types: block if target folder readers include supplier, client, external consultant, public/anyone or firm-wide (all staff) entry (matched on reader labels and party ids)
+F3	compiled	supplier_contract/invoice: block if target readers include a supplier or client not in document.party_ids
+F4	compiled	If current_folder != inbox_unfiled: block unless target readers are a subset of current folder readers
