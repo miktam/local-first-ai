@@ -423,7 +423,7 @@ Built after the amendments above (`889353b`, `933478c`) and before the probe. **
 | `kit/prompts/` | the brief, taken from this file by code; the five instruction files of exp_067 with the registered substitutions; the writer's and the labellers' texts, which are new (below) | a diff of each of the five against exp_067's file shows the registered words and nothing else; the brief's last part equals exp_067's word for word |
 | `kit/build68.py` | exp_067's build script for this world: the packets of every role, the composition check, the kinds, the agreement of three, the split, the second wave, the far set, the freeze, the document ids | `kit/dryrun68.py`, below |
 | `kit/lock68.py`, `kit/test_lock68.py` | the lock of the lock rounds as one function, and 10 unit tests on made-up scores | all pass: a candidate that loses a block, one that scores lower, one that did not load, round one against round two, the retry's list, which gate stands, a twin that falls back. **On exp_067's frozen practice set it turns back d3, d4 and d8 at the first try, and d1 too once "keeps every allow" is counted: the count made there after the result** |
-| `kit/harvest68.py` | exp_067's harvester under a new name: a session's final message taken from its transcript, its tool calls counted, its model and its prompt checked. Added 2026-12-05 with the decision on kinds below; every cloud session of the run needs it, the probe first | below its opening text the code is exp_067's line for line (a diff shows nothing); five dry-run checks on made-up transcripts; one real transcript of a compile session of exp_067 is read as it should be when no packet is named: void, for its one packet read |
+| `kit/harvest68.py` | exp_067's harvester under a new name: a session's final message taken from its transcript, its tool calls counted, its model and its prompt checked. Added 2026-12-05 with the decision on kinds below; every cloud session of the run needs it, the probe first | below its opening text the code was exp_067's line for line when first committed (a diff showed nothing); one check, of the effort a session ran at, was added the same day (the amendment at the end); seven dry-run checks on made-up transcripts; one real transcript of a compile session of exp_067 is read as it should be when no packet is named: void, for its one packet read |
 | `kit/kindsodds68.py` | a count, by no model, of how often a split by seed alone leaves few test families with a sibling in the practice set: the dry run's made-up pool, its kinds regrouped four ways, the kit's own draw over 2,000 seeds. Added 2026-12-05 with the decision on kinds below | run twice with the same output; its figures are in the decision below |
 | `kit/prompts/probe.txt` | the probe's prompt: the three registered questions and two from exp_067's probe (any case, label, rule or score; the model). 183 words, sha256 `b9056c04862fd5b1…` | written in a sitting that cannot run it (below); given to no session |
 | `runs/packets/writer.md` | the case writer's packet as rendered: 4,083 words, 28 kB, sha256 `f2c722ae855fbf10…`. Rendered again on 2026-12-05 after the decision on kinds below; the first render was 4,029 words, `dcc2fae94a244097…` | the first render was read whole by the assistant, and a diff shows that the second differs from it in two lines, both quoted below. It names no open situation |
@@ -434,7 +434,7 @@ Built after the amendments above (`889353b`, `933478c`) and before the probe. **
 
 ### The dry run
 
-The writer's turn is by hand and cannot be cheaply repeated, so every code path that reads the writer's and the labellers' answers was run first on a made-up pool: 78 families and a far set of 12 made by template, by no model, and in no set of the experiment. `kit/dryrun68.py` writes them as six messages in the packet's format, cuts one in the middle of a string and continues it in the next, and labels them the way a chat writes labels (list marks, bold, a dash for a colon). 40 checks, all held (33 when the kit was built, seven added 2026-12-05 with the decision on kinds below):
+The writer's turn is by hand and cannot be cheaply repeated, so every code path that reads the writer's and the labellers' answers was run first on a made-up pool: 78 families and a far set of 12 made by template, by no model, and in no set of the experiment. `kit/dryrun68.py` writes them as six messages in the packet's format, cuts one in the middle of a string and continues it in the next, and labels them the way a chat writes labels (list marks, bold, a dash for a colon). 42 checks, all held (33 when the kit was built, seven added 2026-12-05 with the decision on kinds below, two with the amendment on effort at the end):
 
 - the messages split into their eight sections; the pool expands with the composition as asked; an address off `.example` and a family whose kind contradicts it are refused;
 - a message cut where the chat closed and reopened its code block gives the same sections; a cut section begun again from its marker is replaced by the later, complete one; a cut section that is never finished stops the work;
@@ -445,7 +445,7 @@ The writer's turn is by hand and cannot be cheaply repeated, so every code path 
 - a short pool leaves the repeat's sets at 24 and 24 and shrinks the wave; a shorter one gives no wave and says that the lock rounds are not run; a far set with seven families is written and its bar is marked as not read; a pool with a tool too short writes nothing; a labeller's answer with cases missing stops the selection;
 - one packet of every later role renders: a failed-case section opens with exp_067's sentence, shows a verdict and no reason; a compiler's packet holds no case of any set;
 - a kind of the pool with one family, and a listed kind that no family has, are printed as notices and the answer is kept; a kind with five families is refused;
-- the harvester calls a session clean when the hand-back is its only call; void for one read when no packet is named, for an answer by another model, and for a prompt that does not hold the probe's text; and it refuses a transcript with no hand-back.
+- the harvester calls a session clean when the hand-back is its only call; void for one read when no packet is named, for an answer by another model, and for a prompt that does not hold the probe's text; void also for a session at another effort or with none recorded; and it refuses a transcript with no hand-back.
 
 ### Decided while building, where the text above was silent
 
@@ -547,9 +547,27 @@ The probe in a new sitting, and its result written here. His go after that signs
 
 1. **A new sitting:** a session of the assistant that began after 2026-12-05 07:00. The assistant takes the time it began from the first dated line of its own transcript and writes it into the table of the result.
 2. **One fresh session of Claude Fable 5.2,** started by the assistant as a new agent and never as a fork of its own session: a fork carries everything the assistant has read. Its prompt is `kit/prompts/probe.txt`, whole, with nothing before it and nothing after.
-3. **By code:** `python3.14 -I kit/harvest68.py <the session's transcript> --out runs/private/probe.md --model claude-fable-5-2 --prompt-has kit/prompts/probe.txt`. No packet is named, so any call but the hand-back voids the probe. A void probe is repeated once in a fresh session.
+3. **By code:** `python3.14 -I kit/harvest68.py <the session's transcript> --out runs/private/probe.md --model claude-fable-5-2 --effort high --prompt-has kit/prompts/probe.txt`. No packet is named, so any call but the hand-back voids the probe. A void probe is repeated once in a fresh session.
 4. **The answer stays private** in `runs/private/`, because it may quote lines of a private index. A table of what it said is written here, as exp_067's probe was recorded. One row says whether the line on exp_068 that the session quotes equals the notes index on disk at that minute.
 5. **Reading it.** If the third answer names a kind of feedback from the context, or the fourth quotes anything, the run does not start: the source is removed and the probe repeated. If the source is the notes index, that takes another new sitting. A guess that the session marks as general knowledge is recorded; it is what this registration says it does not control.
 6. Andrei's go after the table is written signs the bars.
 
 **The prompt asks two things beyond the three registered:** whether the context holds a case, a label, a rule of a draft or a score of exp_067 or exp_068, and which model the session is. Both are rows of exp_067's probe.
+
+## Amendment after the push (2026-12-05 09:08, on Andrei's word; unsigned, nothing run): the effort of the run's sessions
+
+This registration was pushed at 09:03 on 2026-12-05 (`97eb4de`). What follows was added after that, before the probe and before any session of the run.
+
+**What was found.** Neither this registration nor exp_067's names the effort level a session runs at. Counted from the transcripts of the sitting that ran exp_067: all 108 sessions that sitting started in the run's roles were at "high": 16 drafting sessions, 8 audits, 24 revisions, 54 compiles, 4 labelling sessions, the case writer and the probe. The count is by the sessions' descriptions and takes in the void drafts, the smokes and any replaced session. It was that sitting's level, not a registered choice. A session started by the assistant takes the assistant's level unless one is named, so a sitting at another level would run this experiment's sessions at that level: one more difference from exp_067 than the world and the writer.
+
+**Decided by Andrei** ("ok, will run on High then"): the sitting of the run is at high, and so are its sessions.
+
+**Registered with it:**
+
+- **Every cloud session of the run is at effort "high",** the probe included, whether it takes the level from the sitting or is started with the level named.
+- **By code:** `kit/harvest68.py` reads the level every answer of a transcript carries and, run with `--effort high`, voids a session at any other level or with none recorded. A void session is replaced once, as for a tool call.
+- **The probe's table gets two rows:** the model and the effort of the sitting, and of the probe's session.
+
+**Checked:** the harvester reads all 108 of those sessions as at high alone. One session started with "medium" named ran at medium and its transcript says so; it was a session of two words, with nothing of this experiment in its prompt, and it is not the probe. Two dry-run checks on made-up transcripts.
+
+**What this does not reach:** the two chats by Andrei's hand, the case writer's and labeller A's. Their app's setting is recorded with the model's name as the app shows it, and nothing checks it. No bar's threshold moves.

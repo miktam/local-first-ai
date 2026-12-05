@@ -376,14 +376,14 @@ def main():
         # the harvester, on made-up transcripts: the probe's check allows the hand-back and nothing else
         probe = (KIT / "prompts/probe.txt").read_text()
 
-        def transcript(name, calls, model="claude-fable-5-2", prompt=probe):
+        def transcript(name, calls, model="claude-fable-5-2", prompt=probe, effort="high"):
             rows = [{"type": "user", "cwd": "/made/up", "message": {"content": prompt}}]
             for i, (tool, inp) in enumerate(calls):
-                rows.append({"type": "assistant", "message": {"model": model, "content": [
+                rows.append({"type": "assistant", "effort": effort, "message": {"model": model, "content": [
                     {"type": "tool_use", "id": f"c{i}", "name": tool, "input": inp}]}})
             (d / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
             return subprocess.run([sys.executable, "-I", str(KIT / "harvest68.py"), str(d / name), "--out",
-                                   str(d / (name + ".md")), "--model", "claude-fable-5-2", "--prompt-has",
+                                   str(d / (name + ".md")), "--model", "claude-fable-5-2", "--effort", "high", "--prompt-has",
                                    str(KIT / "prompts/probe.txt")], capture_output=True, text=True)
 
         back = ("SubagentHandback", {"message": "made-up answer"})
@@ -397,6 +397,12 @@ def main():
         r = transcript("t-model.jsonl", [back], model="made-up-model")
         check("the harvester: another model's answer voids the session", r.returncode == 1 and "is not claude-fable-5-2" in r.stdout,
               r.stdout)
+        r = transcript("t-effort.jsonl", [back], effort="medium")
+        check("the harvester: a session at another effort is void", r.returncode == 1 and "is not high" in r.stdout,
+              r.stdout)
+        r = transcript("t-noeffort.jsonl", [back], effort=None)
+        check("the harvester: a session with no effort recorded is void",
+              r.returncode == 1 and "none recorded" in r.stdout, r.stdout)
         r = transcript("t-prompt.jsonl", [back], prompt="Another prompt.")
         check("the harvester: a prompt that does not hold the probe's text voids the session",
               r.returncode == 1 and "prompt does not contain" in r.stdout, r.stdout)
