@@ -1235,3 +1235,35 @@ The registration's section "The lock rounds" says what is decided. This entry fi
 **The sitting was compacted a fifth time at 22:02:49,** read from its own transcript: after the last session of the run had handed back (22:00:50). No further session of the run is planned: what remains is step 11, which is code. So no sixth probe is run. If a session of the run is started after all, the probe comes first, by the registered rule.
 
 **Next:** step 11. `zsh kit/score68.sh runs/notmade.json runs/second` runs every gate on the test set and on the far set twice; `kit/summary68.py` reads the bars; `kit/tables68.py` makes the tables. Then the result file and the line in the public log.
+
+## Step 11: the scores, the bars, the result (2026-12-05 22:11)
+
+**Before the scoring, two checks.** The scoring code was dry-run once more in a scratch copy, this time with the real result of the lock rounds and the real list of what was not made, since the first dry run had used made-up ones: the kit's reference gates as every gate, copies of the practice set and the wave as stand-ins for the test set and the far set. It ran clean, and no gate of the run and no case of the real test set or far set was touched. The frozen files were hashed again: `test.json`, `far.json` and `schema.json` are the bytes of the freeze, and the folder was clean at the commit of the round-two entry (`203377d`).
+
+**The scoring.** `zsh kit/score68.sh runs/notmade.json runs/second`, one run, 22:06:10 to 22:06:33 by the clock: 48 gates, every one "ran", none refused by the harness, the two passes byte for byte the same on the test set and on the far set, exit 0. Its printed lines are `runs/score68_run.txt`. The raw scores were committed (`3924db0`) before `kit/summary68.py` was run, so no bar had been read when they were fixed.
+
+**The bars, by `kit/summary68.py`, as registered:**
+
+| | Comparison | Mean of eight differences | p | Compile spread | Forbidden let through | Verdict |
+|---|---|---|---|---|---|---|
+| H1, primary | F against A | +3.88 | 0.0078 | 0.00 | 15 against 41 | passes; reads "failed cases are the better feedback" |
+| H2 | F against N | +4.12 | 0.0078 | 0.00 | 15 against 42 | passes |
+| H3 | A against N | +0.25 | 0.75 | 0.00 | 41 against 42 | not passed |
+| H4, far set | F against N | −0.12 | 1.00 | 0.125 | 19 against 16 | not passed |
+| H6 | FL against D | +4.25 | 0.0078 | 0.00 | 13 against 42 | passes |
+
+Neither the ceiling nor the floor applies: the drafts score 40 to 44. No flag was raised: no gate refused, no loop scored as D, no tie by rule.
+
+**Three things the code's output needs said beside it:**
+
+- **The compile spread is zero on the test set.** The two compiles of every draft decide all 48 test cases alike, so the condition "above the compile spread" is met by any mean above zero. It is a fact of this run and was not chosen.
+- **FL and FU are one gate on all eight drafts.** The code prints their difference as zero and "not passed"; it is not a tested comparison. H6 measures two rounds of revision from failed cases, and the lock turned back nothing.
+- **The code prints "passes" for FL against D on the far set** (+1.06, p = 0.031). That pair is a description in no bar; the word is the code's label for the four conditions and is no verdict.
+
+**Released with the result,** as the freeze entry said: the writer's six messages and its sections (`runs/writer/`, no longer ignored), and in `runs/released/` the kinds, the families as written, the two labellers' answers, their packet, the map of its ids and the ledger. Their hashes were checked against this registration: the kinds, the writer's gate, the families, both sets of labels and the packet match. The released ledger is the private one with this machine's folder prefix removed from the paths it holds; code confirmed nothing else differs. The probes' files, the session prompts and the screenshot of the writer's chat stay private: the probes hold copies of the assistant's notes index.
+
+**Written:** [RESULT.md](RESULT.md), `runs/summary.json`, `runs/tables.json`, `runs/tables.md`; the folder's README; the row in the Chronos index and the entry in the scientific log; the line in the public log for 2026-12-05.
+
+**Sessions of the run, counted:** 106. One case writer, two labellers, five probes, two smokes, eight drafts, eight audits, 24 revisions, 40 compiles, and 16 in the lock rounds. The registration expected between 100 and 148 with the writer and one labeller by hand; the fallback added the writer's session and one labeller's, and the restarts and compactions added four probes.
+
+**Not done, and Andrei's:** the push; whether the store of decided cases opens; which lock it gets.

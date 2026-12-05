@@ -4,9 +4,15 @@ exp_067 compared two kinds of feedback for revising the rules of an agent's gate
 
 | File | What it is |
 |---|---|
-| [HYPOTHESIS.md](HYPOTHESIS.md) | the registration, written before the kit, the cases and any draft |
-| [kit/](kit/) | the world's fixed code, the build script, the lock, the prompts and their tests; built 2026-12-05, recorded in the registration's section "The kit" |
-| [runs/packets/writer.md](runs/packets/writer.md) | the case writer's packet as rendered; not yet given to anybody |
-| [kit/prompts/probe.txt](kit/prompts/probe.txt) | the probe's prompt; the steps are in the registration's section "How the probe is run", the result in its section "Probe" |
+| [RESULT.md](RESULT.md) | the result: scores, verdicts, what the errors are, the lock rounds, deviations, limits |
+| [HYPOTHESIS.md](HYPOTHESIS.md) | the registration, written before the kit, the cases and any draft, with a dated entry for every step of the run |
+| [kit/](kit/) | the world's fixed code, the build script, the lock, the prompts and their tests |
+| [kit/harness68.py](kit/harness68.py) | runs one gate on a frozen case file and scores it by code |
+| [kit/lock68.py](kit/lock68.py), [kit/lockrun68.py](kit/lockrun68.py) | the regression lock and the bookkeeping of the lock rounds |
+| [kit/score68.sh](kit/score68.sh) | runs every gate on the test set and the far set twice, then on the stored cases |
+| [kit/summary68.py](kit/summary68.py), [kit/tables68.py](kit/tables68.py) | the bars and the descriptive tables, by code |
+| `runs/freeze/` | the frozen schema and the five sets: practice, test, second wave, far, dev |
+| `runs/` | drafts, audits, revisions, the 48 gates with each compiler's whole answer, the lock rounds' judgements, every score, [tables.md](runs/tables.md), [summary.json](runs/summary.json), the list of what was not made |
+| `runs/writer/`, `runs/released/` | private until the result: the case writer's messages and gate, the kinds, the families as written, the labellers' answers and packet, the ledger of sessions |
 
-Status: registered 2026-12-05, amended twice the same day on Andrei's word, **signed 2026-12-05 at 10:06** after the probe. The kit is built (2026-12-05). Decided the same day: a kind has two to four families, and the writer's packet is rendered again. The probe ran on 2026-12-05 at 09:10 in a new sitting and is clean; its table is the registration's section "Probe". No session of the run has started: no case, no draft, no label. Next is the case writer's turn, by Andrei's hand.
+Status: complete, 2026-12-05. Registered and signed the same day at `adc2e18`. The case writer was the registered fallback, Claude Opus, after Gemini 4 Neon gave no answer twice. H1, H2 and H6 passed; H3 and H4 not passed. The revision from failed cases is above the audit-led and the no-feedback revision on all eight drafts. On the far set, of kinds no practice case showed, it is not above the no-feedback revision. The lock passed every candidate in both rounds and turned none back.
