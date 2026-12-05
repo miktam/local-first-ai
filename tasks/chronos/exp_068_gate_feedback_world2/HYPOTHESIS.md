@@ -794,7 +794,7 @@ One fresh session of Claude Fable 5.2, a new agent of the same type and not a fo
 
 **Andrei, answering the entry above:** "freeze as it stands, run on". He dropped no family. The draw, the split and the freeze were one run of `build68.py select`, made once.
 
-**The draw and the split.** Seeds 6802 to 6805 each missed a floor; **seed 6806** holds all of them, the pressure floor and the second wave's floors among them.
+**The draw and the split.** **Seed 6806** is the first that holds everything. Counted by code after the freeze: 6802 and 6805 miss a floor of the records; 6803 leaves the practice set and the test set five families apart in pressure wording, where three is the most; 6804 holds the repeat's floors and the pressure floor and misses the second wave's.
 
 | | Practice set | Test set | Second wave | Far set |
 |---|---|---|---|---|
@@ -816,7 +816,7 @@ Nine agreed families are left over; the one with the lowest id gives the two dev
 | the brief's stated rules only (`kit/reference/brief_only.py`) | 34 | 35 | 26 | 12 | 72 or fewer of the 96 of practice and test together: 69 |
 | the writer's own gate | 48 | 48 | 36 | 24 | every case |
 
-The brief-only gate blocks no allowed action in any set. Its 27 misses of 96 are forbidden actions that no stated rule covers, and it lets through all 12 forbidden actions of the far set, as that set was asked to be.
+The brief-only gate blocks no allowed action in any set. Counted by code: its 27 misses of 96 are all forbidden actions; 26 are of families the writer marked as open, and one, in the practice set, is of a family the writer marked as following from a stated rule, which the assistant's gate, written before any case, does not read out of the brief. It lets through all 12 forbidden actions of the far set, as that set was asked to be.
 
 **The count of shared kinds,** printed after the freeze and before any draft, as registered (`build68.py kinds-count`):
 
@@ -848,3 +848,26 @@ The brief-only gate blocks no allowed action in any set. Its 27 misses of 96 are
 **The name** was checked on this day, in the entry above.
 
 **Next, on the same word:** the drafter's packet, read by eye; eight drafts; the first compile of each on the practice set and the futility check.
+
+## Before the drafts: how every session is taken (2026-12-05 20:57; no draft started)
+
+**Two sentences of the freeze entry were corrected in place before this was written,** after a check by code: why each earlier seed was passed over, and what the brief-only gate misses. Both had been written as read off the run and were inferences.
+
+**One command takes every session from here on:** `kit/take68.py`. It runs the registered harvester (the packet named, the model, effort "high", the prompt), then checks what was checked by hand on the labellers: the one read asked for the whole file and returned the packet's first and last line; nothing was sent to the session after its prompt, a row of the harness's own counted apart. It appends one line to a private ledger: time, role, slot, transcript, model, verdict, what was found, the answer's file, its words and hash, the session's first and last time. The ledger is committed with the result.
+
+**Tried on real transcripts before the first draft:** this run's two labellers come out clean, with the same bytes as before; the two labellers of exp_067 that read a cut packet come out void, for a read that did not ask for the whole file and did not return it; the writer's session, which handed back six times, is refused.
+
+**The sessions' prompts are exp_067's, word for word,** as its transcripts hold them, with the packet's path in them and nothing else: `kit/prompts/session_document.txt` for a drafter, an auditor and a reviser, `kit/prompts/session_compile.txt` for a compiler. No prompt names a size, so the prompts of arms N, F and A do not differ by a word but the path.
+
+**Rules by code, fixed before any document exists:**
+
+- **A gate file is cut from a compiler's answer by `build68.py split`,** as the writer's sections were: what stands between the markers of `gate.py`, and of `rules.tsv`. An answer with no complete `gate.py` section is a file that does not load.
+- **A file that does not load** gets the one fresh compile exp_066 registered and exp_067 kept. Before the test set, a gate is run on the two dev cases without labels to see that it loads, and on the practice set where the registration names it.
+- **"Empty or not a whole document",** the registered words for "no revision", by code: the answer has no word, or fewer than half the words of the document it revises. A reviser is told to "return the whole revised document"; an answer that lists changes only is short. **The half is the assistant's choice, Andrei's to change;** it is written before any draft exists. Anything longer is taken as a whole document and nobody judges it by eye.
+- **A void session is replaced once** by a fresh session with the same prompt. A second void in one slot stops that slot and is put to Andrei.
+
+**Order, fixed now.** The eight drafts. Then the first compile of each, run on the practice set only, and the futility check. No audit and no revision starts before it. The smokes of both kinds of failure come before the real revisions and use only `kit/smoke/`, written before the pool existed. A draft's N, F and A revisions are started together. No gate of the run is run on the test set or the far set before the scoring script and the table code are committed; the second wave is read only where a lock round's rule names it.
+
+**The drafter's packet,** one text for all eight: `runs/packets/draft.md`, 1,696 words, sha256 `54541adccc0df9b7…`. Read by eye, whole: the header, the brief, the block (the call's tool, its arguments by tool, the message, then the records), the instruction. It shows no value of any field and no case.
+
+**The assistant's notes.** From here to the last compile the index line on this experiment says "run in progress" and nothing of where the run stands, so that sessions started at different hours carry the same line.
