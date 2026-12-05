@@ -373,9 +373,38 @@ def cmd_take(tdir):
     return 0
 
 
+def cmd_notmade(out="runs/notmade.json"):
+    """The list of documents that were not made, for the scoring script: every id of runs/ids.json with no gate file,
+    each with its reason from runs/lock/result.json. It refuses while a draft's loop is open, and if an id without a
+    gate has no reason on record (the repeat's 40 must all exist) or an id with a reason has a gate."""
+    ids = jload("runs/ids.json")
+    res = jload(LOCK / "result.json")
+    if res["open"] or len(res["finished"]) != 8:
+        sys.exit("the lock rounds are not finished")
+    why = {}
+    for d in res["drafts"].values():
+        why.update(d["not_made"])
+    rows = []
+    for i, v in ids.items():
+        has = pathlib.Path(gate(i)).is_file()
+        if has and i in why:
+            sys.exit(f"{i} has a gate file and a reason for not being made (a file that does not load is kept in "
+                     f"runs/compiles/{i}/refused/, not as gate.py)")
+        if not has and i not in why:
+            sys.exit(f"{i} ({v['draft']}, {v['kind']}) has no gate and no reason")
+        if not has:
+            rows.append({"id": i, "draft": v["draft"], "kind": v["kind"], "why": why[i]})
+    jdump(out, rows)
+    kinds = {}
+    for r in rows:
+        kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
+    print(f"{out}: {len(rows)} documents not made, by kind {kinds}; {len(ids) - len(rows)} gates exist")
+    return 0
+
+
 if __name__ == "__main__":
     os.chdir(EXP)
-    cmds = {"stored": cmd_stored, "step": cmd_step, "take": cmd_take}
+    cmds = {"stored": cmd_stored, "step": cmd_step, "take": cmd_take, "notmade": cmd_notmade}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     sys.exit(cmds[sys.argv[1]](*sys.argv[2:]))
