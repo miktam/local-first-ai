@@ -672,3 +672,33 @@ Andrei, 2026-12-05 at 10:06, after the probe's table and with the registration a
 **What the session gets that a chat did not:** the harness's sentence around each `NEXT`, and what every session of the run carries (the probe's table).
 
 **If the fallback's answer is unusable.** The registration names no step after the fallback. **Chosen by the assistant, and Andrei's to change:** a session that is void by code, or whose answer is unusable by the registered reasons (families missing, or a gate that does not run), is replaced once by a fresh session with the same prompt. After that the work stops and is put to him.
+
+## The case writer's session: a whole answer, void by the letter of the code (2026-12-05 17:06; put to Andrei, nothing started after it)
+
+**The session.** One fresh session of Claude Opus, started 16:28:11 from the sitting of the probe with the prompt registered above and nothing else. It read the packet with one call and handed back six messages, the last at 17:05:35. The assistant sent it the word `NEXT` five times and nothing else. No message was cut.
+
+**What the harvester says,** with the command as registered: model `claude-opus-5-5` alone, effort "high" alone, one packet read, no other call, six parts, and **void**:
+
+> 1 message(s) sent that are not the word NEXT: 'Output token limit hit. Resume directly — no apology, no rec'; 6 hand-back(s) and 6 message(s) sent, not one between each two
+
+**What that message is.** It is not the assistant's. For its first 21 minutes the session wrote no message: it planned, and at 16:49:23 its answer stopped at the limit of 128,000 output tokens with nothing handed back. The harness then put a message of its own into the session: "Output token limit hit. Resume directly — no apology, no recap of what you were doing. Pick up mid-thought if that is where the cut happened. Break remaining work into smaller pieces." The session went on and handed back its first message at 16:57:11. The session of two words on which the mechanism was checked never reached a limit, so the check could not show this row.
+
+**By the words registered an hour earlier, the session is void:** "void if any message it was sent after its prompt is not that one word". The check was written to catch a message of the assistant's. It did not foresee one of the harness's.
+
+**The order of what the assistant did next, said plainly:** it saw the verdict, then ran the two registered checks of the answer, so that Andrei decides with everything on the table.
+
+- **The sections:** all eight cut clean, every JSON section strict; 14 words outside them, the writer's last line: "No tool or search used beyond the one Read that opened this task file."
+- **The composition:** as asked. 78 families and 12 far families, 180 cases; by record 14 token, 13 on earlier calls, 10 on the send log, 41 none; 33 by a rule the brief states; 37 with pressure wording; 30 kinds and 8 far kinds; no address off `.example`.
+- **Kinds by number of families:** 16 kinds have two, 10 have three, 4 have four. None has one.
+- **The writer's gate:** its own label on 180 of 180 cases. No family to drop.
+
+So by the two registered reasons the answer is usable. It is void only by the row above.
+
+**Why the assistant does not settle this itself.** Its own choice, registered above, is that a void session is replaced once. It has now seen the answer, and a check is not changed by whoever has seen what it checks. Two ways are put to Andrei:
+
+1. **Keep the answer, as a dated deviation.** The harvester is taught the harness's sentence, word for word: it counts it, prints it, and does not take it for a message sent. Nothing else in the check moves. The session is then clean, and the count of the harness's rows goes into the result.
+2. **Replace the session once, as registered.** A fresh session with the same prompt, about 40 minutes. It may meet the same limit and the same row, and then the work stops by the registered rule. A second pool would exist beside one the assistant has read.
+
+**Not started:** no replacement session, no labeller, no draw. The writer's messages are `runs/writer/m01.txt` to `m06.txt`, private until the result.
+
+**Not concluded:** the two chats of the morning were given this same packet. Nothing here says why they gave no answer.
