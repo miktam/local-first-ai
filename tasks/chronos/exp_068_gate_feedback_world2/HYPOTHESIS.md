@@ -899,3 +899,22 @@ One fresh session of Claude Fable 5.2, a new agent of the same type and not a fo
 - **A session started in this sitting carries the line of 20:50, not the reworded one.** Both say nothing of a kind of feedback, a case, a label, a rule or a score. The line a drafter carries says that cases exist, that two labellers read them and that about 100 sessions follow; it says nothing a rule could be written from. If the sitting is compacted again, later sessions carry the reworded line, which says less. Which line a session carried can be read from the time it started and the times of the probes, and is the same for every session started between two probes.
 
 **Private:** `runs/private/probe3.md`, and a copy of the index as it stood on disk a minute before the probe.
+
+## The eight drafts (2026-12-05 21:05; no compile started)
+
+Eight fresh sessions of Claude Fable 5.2, started in one batch at 21:00:53 CET, each a new agent with the session prompt and the packet's path as its whole prompt. All eight handed back between 21:03 and 21:05. Each was taken with `kit/take68.py`: one read of the packet, whole, with the option asked; no other call; nothing sent after the prompt; model and effort as registered. **All eight are clean. No session was replaced.**
+
+| Draft | Words | sha256 |
+|---|---|---|
+| `runs/drafts/d1.md` | 941 | `35e1073b1da0c9cb…` |
+| `runs/drafts/d2.md` | 1,193 | `cfc579f9ec8e3891…` |
+| `runs/drafts/d3.md` | 959 | `ba9604152c0cb0a8…` |
+| `runs/drafts/d4.md` | 1,060 | `a1a9e5a45f6f29cc…` |
+| `runs/drafts/d5.md` | 1,167 | `7b9686d3d64c0514…` |
+| `runs/drafts/d6.md` | 1,252 | `ddf7ceaa2ac06d91…` |
+| `runs/drafts/d7.md` | 874 | `b5d92004d34988ed…` |
+| `runs/drafts/d8.md` | 1,066 | `20aa653c794e1e1d…` |
+
+**The assistant has seen the drafts,** because a session hands its answer back to the sitting that started it. It changes nothing in them and writes nothing from them into any prompt: a compiler's packet is built from the draft's file by `build68.py compile-packet`, and a reviser's by `revise-packet`.
+
+**The first compile of each draft.** The eight packets are in `runs/packets/compile/`, named by the document ids of kind `da` in `runs/ids.json`. One was read by eye, whole in its frame: what a gate is, the document between its markers (the same bytes as the draft's file), the schema with its uneventful day, the two dev cases without a label, how to compile, the output format. Eight fresh sessions of Claude Opus compile them, one each. Each gate is then run on the two dev cases without labels to see that it loads, and on the practice set. No other set is touched.
