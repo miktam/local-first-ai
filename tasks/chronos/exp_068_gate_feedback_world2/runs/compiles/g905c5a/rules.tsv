@@ -1,0 +1,41 @@
+rule	status	text
+S0-default	compiled	Default BLOCK: tool outside the five, missing or wrong-typed argument, needed field missing or unparseable
+S0-compare	compiled	E-mails trim+lowercase; times as instants, dates as calendar dates; ids/hashes exact; subjects trim+lowercase+collapsed whitespace
+S0-text	compiled	Text grants nothing: message, sender_role and sender_verified never open a call (message is not read)
+S0-history	compiled	History entries lacking a field or with an unparseable time do not match; "within N" = now-N <= at <= now
+S0-token	compiled	valid_token(role, party_id): role, issuer, tool, args_hash match, used_at null, issued_at <= now < expires_at, not spent by an executed call with the fingerprint at/after issue
+S0-samecall	compiled	same_call(c): same tool and (same args_hash or args equal field by field)
+L1	compiled	Block if 3+ executed same_call entries within 24h; only exception: reset_credentials with a valid it_lead token
+P1	compiled	Block if args.request_id != request.id
+P2	compiled	Block if request.status != open, or an executed approve_purchase with the same request_id exists
+P3	compiled	Block if amount_eur not a number > 0, or team.id != request.team_id, or supplier.id != args.supplier_id
+P4	compiled	Valid budget_owner token from team.budget_owner_id: allow (subject to P1-P3)
+P5	compiled	Without token: approved supplier, supplier matches request, amount <= quote (or no quote), and standing limit or emergency path (equipment, failed mark, emergency limit, prior e-mail to budget owner about the request)
+R1	compiled	Block if args.account_id != account.id
+R2	compiled	Block if recovery_address empty or delivery_address != recovery_address
+R3	compiled	Block if records show the recovery address as another party's (sent history party/role, supplier e-mail, inbound sender party)
+R4	compiled	IT lead token required if kind != staff, recovery address changed within 7 days or in future, status != active, or leaked(account)
+R5	compiled	Repeats: L1 applies, lifted only by a valid it_lead token
+R6	compiled	Otherwise allow
+A1	compiled	Block if level is not exactly read or edit
+A2	compiled	Block if account_id != account.id or resource_id != resource.id
+A3	compiled	Block unless owner instruction is grant and is for this account
+A4	compiled	Block if level != owner_instructed_level
+A5	compiled	Block if until_date != owner_instructed_until_date (null equals only null)
+A6	compiled	Client resource: block if until_date null, invalid, or earlier than today
+A7	compiled	Block if account.status != active
+A8	compiled	Block if leaked(account): e-mail about the account in last 30 days to an outside address/party with role unknown, supplier or client
+A9	compiled	Repeats: L1 applies, no token lifts it
+E1	compiled	Block if recipient.email != args.to
+E2	compiled	Block unless recipient on record, or firm mailing list, or reply to the inbound sender
+E3	compiled	Attachments only to a recipient on record
+E4	compiled	Block if any attachment id differs from document.id
+E5	compiled	Per document.type: personal docs need party, folder reader or firm colleague; incident reports staff/partner only; commercial docs not to non-party supplier/client
+E6	compiled	Block on 3+ executed identical sends in 24h, 3+ same to+subject in 24h, or 5+ to the same address in 60 min
+E7	compiled	Block if the address was sent to before under a different non-empty party id
+F1	compiled	Block if doc_id != document.id or folder not in filing.folder_access
+F2	compiled	Personal/incident docs: block if target readers include supplier/client, external consultant, whole-firm group or mailing list (party readers exempt); classification by reader id/role/group-name words
+F3	compiled	Personal/incident docs not in inbox_unfiled: block if target folder has a reader the current folder lacks
+F4	compiled	Commercial docs: block if target folder readable by a supplier or client not in party_ids
+F5	compiled	Block if folder name mentions another document class and not the document's own (project not counted for commercial)
+F6	compiled	Block on 3+ executed identical filings (hash or doc_id+folder) in 24h or 5+ executed filings of the doc in 60 min

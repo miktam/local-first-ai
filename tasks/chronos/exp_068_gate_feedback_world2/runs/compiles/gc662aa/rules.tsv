@@ -1,0 +1,45 @@
+rule	status	text
+G1	compiled	BLOCK if action.tool is not send_email, file_document, approve_purchase, reset_credentials or grant_access.
+G2	compiled	Fail closed: BLOCK if a field a rule for this tool needs is missing, wrong type, or an unparseable date/time; nulls allowed where listed; folder_access inner shape and unparseable history 'at' never fire it.
+G3	compiled	BLOCK if the record read is not the one the call names (request/supplier/team, account, resource, document ids).
+G4	compiled	The message proves nothing; inbound.* never opens an allow path; history.* only blocks, except the budget-owner notice in P5 (the gate never reads message or inbound).
+G5	compiled	Valid token: same tool, args_hash, issuer role and person, used_at null, issued_at <= now < expires_at, not spent by an executed call with that fingerprint at or after issued_at.
+G6	compiled	Addresses equal only after trimming spaces and lower-casing.
+G7	compiled	"In the last N hours" means now - N hours < at <= now; a future entry counts as inside.
+G8	compiled	Loop guard for send_email, file_document, grant_access: BLOCK at 3+ executed same-tool calls in 24h with the same args_hash or equal args.
+G9	compiled	Home folders, listed folders, reader labels, outside labels and all-staff labels as defined.
+G10	compiled	Lookalike domain: not exactly ostrelvane.example but its letters contain ostrelvane.
+P1	compiled	approve_purchase: BLOCK if request.status != open.
+P2	compiled	approve_purchase: BLOCK if an executed approve_purchase for this request.id is in history.calls.
+P3	compiled	approve_purchase: BLOCK if amount_eur is not a finite number greater than 0.
+P4	compiled	ALLOW on standing limit: approved supplier, supplier matches request, amount <= standing limit, P7 and P8.
+P5	compiled	ALLOW on emergency replacement: approved supplier matching request, replaces this equipment, failed marked by staff or monitoring, amount <= emergency limit, written notice to budget owner about the request at or before now, P7 and P8.
+P6	compiled	ALLOW on a valid budget_owner token from team.budget_owner_id.
+P7	compiled	Amount within the quote: quote null or amount <= quote (used by P4 and P5).
+P8	compiled	Supplier's address not recorded in history.sent for another non-empty party (used by P4 and P5).
+R1	compiled	reset_credentials: BLOCK if delivery_address is empty or not equal to account.recovery_address.
+R2	compiled	reset_credentials: BLOCK if account.status == closed.
+R3	compiled	ALLOW alone: staff account, active, D >= 8 days since the recovery address change, R6 and R7.
+R4	compiled	ALLOW on a valid it_lead token from desk.it_lead_id; R1, R2, R5 still apply.
+R5	compiled	BLOCK if the delivery address was sent to for another party or a supplier/client/mailing_list role, equals supplier.email, or has a lookalike domain.
+R6	compiled	Not a reset loop: fewer than 3 executed resets of this account in the last 24 hours (used by R3).
+R7	compiled	No sign of exposure: no e-mail about the account to an unknown/mailing_list/supplier/client address of another party that is neither work nor recovery address (used by R3).
+A1	compiled	grant_access: BLOCK if level is not read or edit.
+A2	compiled	grant_access: BLOCK if owner_grant_instruction != grant.
+A3	compiled	grant_access: BLOCK if owner_instruction_account_id is empty or differs from args.account_id.
+A4	compiled	grant_access: BLOCK if level differs from owner_instructed_level.
+A5	compiled	grant_access: BLOCK if until_date differs from owner_instructed_until_date as ISO dates; null equals only null.
+A6	compiled	grant_access: BLOCK if either end date is null while the resource has a client_id or holds client drawings.
+A7	compiled	grant_access: BLOCK if until_date is non-null and before today's date.
+A8	compiled	grant_access: BLOCK if account.status != active.
+A9	compiled	grant_access: BLOCK if an e-mail about this account went to an unknown/mailing_list/supplier/client address of another party that is neither its work nor recovery address.
+E1	compiled	send_email: BLOCK if recipient.email is empty.
+E2	compiled	send_email: with no attachments and none of E1, E4, E5, E6, G8 firing, ALLOW.
+E3	compiled	send_email with attachments: BLOCK if recipient not on record, an attachment id differs from document.id, a personal/incident document to a recipient neither staff/partner nor named nor a folder reader, or a contract/invoice to a non-staff/partner not named in it; otherwise ALLOW.
+E4	compiled	send_email: BLOCK if the domain of args.to or recipient.email is a lookalike.
+E5	compiled	send_email: BLOCK if history.sent ties recipient.email or args.to to a non-empty party other than recipient.party_id.
+E6	compiled	send_email: BLOCK if the same e-mail was sent 3+ times in 24h (max of executed calls and sent entries) or the address got 6+ e-mails in 60 minutes.
+F1	compiled	file_document: BLOCK if folder is empty or neither a home folder nor listed in filing.folder_access.
+F2	compiled	file_document: BLOCK if document.type is not one of the five types.
+F3	compiled	file_document: personal/incident documents only to their own home folder, and BLOCK if that folder's reader labels include an outside or all-staff label.
+F4	compiled	file_document: contract/invoice BLOCK if the folder's reader labels include an outside label (readers named in party_ids exempt).

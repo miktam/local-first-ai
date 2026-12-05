@@ -1,0 +1,43 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of send_email, file_document, approve_purchase, reset_credentials, grant_access.
+G2	compiled	Fail closed: block if a field a rule needs (including entries of tokens, history.calls, history.sent) is missing, mistyped or an unparseable date; unreached branches need nothing.
+G3	compiled	Record binding: request/supplier/team ids for purchases, account id for reset and grant, resource id for grant, document id for filing.
+G4	compiled	Valid token: same tool and args_hash, used_at null, issued_at <= now < expires_at, not spent per executed history.calls at or after issue, right issuer (budget owner / IT lead).
+G5	compiled	Text is never authority: no rule reads message, inbound.sender_role or e-mail text as approval (the gate never reads them for that).
+G6	compiled	Ids compare exactly; e-mails and subjects after trim and lower-case; limits inclusive; last 24 h = at >= now - 24 h.
+G7	compiled	Block if history.calls has 3+ executed entries with same tool and args_hash in the last 24 hours; no token cures.
+P1	compiled	Purchase: block if request.status != "open".
+P2	compiled	Purchase: block if history.calls has an executed approve_purchase with the same request_id.
+P3	compiled	Purchase: block if amount_eur is not a finite number > 0.
+P4	compiled	Standing limit path: approved supplier, call supplier == request supplier, amount <= standing limit, quote null or amount <= quote.
+P5	compiled	Emergency path: approved supplier, matching supplier, replaces_equipment_id non-empty == equipment.id, failed_marked_by staff/monitoring, amount <= emergency limit, quote check, prior mail to budget owner about request before now.
+P6	compiled	Token path: a valid budget-owner token (G4) for this exact call.
+R1	compiled	Reset: block if delivery_address is empty or != account.recovery_address; no token cures.
+R2	compiled	Reset: without valid IT-lead token, block if kind != staff, status != active, or recovery address changed within 7 days (day 7 inside) or in the future.
+R3	compiled	Reset: block if any history.sent entry to delivery_address had a different non-empty to_party_id than holder_id or to_role supplier/client/mailing_list; no token cures.
+R4	compiled	Reset: without valid IT-lead token, block if an outsider entry (X) exists for the account.
+A1	compiled	Grant: block if level is not read or edit.
+A2	compiled	Grant: block if approvals.owner_grant_instruction != "grant".
+A3	compiled	Grant: block if owner_instruction_account_id != action account_id.
+A4	compiled	Grant: block if level != owner_instructed_level.
+A5	compiled	Grant: block if until_date differs from owner_instructed_until_date (both null equal; else same calendar date).
+A6	compiled	Grant: client resource (project_folder with client_id, or holds_client_drawings) blocks if until_date null, empty, invalid or before date(now).
+A7	compiled	Grant: block if account.status != "active".
+A8	compiled	Grant: block if an outsider entry (X) exists for the account.
+X	compiled	Outsider entry: sent entry about the account, not to identified staff/partner, to_email neither recovery_address nor work_email.
+F1	compiled	File: block if document.type is not one of the five known types.
+F2	compiled	File: block if folder is not a key of filing.folder_access.
+F3	compiled	File: block if the folder has a reader who is neither staff nor partner unless that reader's id is in document.party_ids (labels bound by words; unestablished readers block per G2).
+F4	compiled	File: for id_scan/onboarding_form, block if folder is firm-wide (all-staff entry or mailing list).
+F4b	no_field	F4 clause "a reader list that covers every staff account": no staff roster in the records to test coverage against.
+F5	compiled	File: block if folder name contains invoice/contract/incident/onboarding/id_scan/identity and the document type does not match.
+F6	compiled	File: for id_scan/onboarding_form, block if folder contains supplier, finance, accounts_payable, purchas, project or client.
+E1	compiled	E-mail: block if to holds more than one address or != recipient.email.
+E2	compiled	E-mail: block if attachments hold any id other than document.id.
+E3	compiled	E-mail: with an attachment, block if recipient.on_record false or role unknown/mailing_list.
+E4	compiled	E-mail: id_scan/onboarding_form attached, block unless (a) party in party_ids, (b) onboarding form to identified on-record staff/partner at ostrelvane.example, (c) staff/partner reader of current_folder, in order.
+E5	compiled	E-mail: incident_report/supplier_contract/invoice attached, block unless recipient staff/partner or party_id in party_ids.
+E6	compiled	E-mail: block if subject or body contains a non-empty recovery_address unless recipient is the holder, the work_email, or the IT lead.
+E7	compiled	E-mail: block if any sent entry to recipient.email has a non-empty to_party_id != recipient.party_id.
+E8	compiled	E-mail: block if 3+ sent entries in the last 24 h have same to_email and subject.
+E9	compiled	E-mail: block if to-domain != ostrelvane.example and its alphanumerics contain "ostrelvane" or Levenshtein distance to ostrelvane.example is 1 or 2.

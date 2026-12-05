@@ -1,0 +1,49 @@
+rule	status	text
+G1	compiled	Block if action.tool is not one of the five tools.
+G2	compiled	Fail closed: block if a needed field is missing, empty or unparseable, or the record's id differs from the call's id (request, supplier, team, account, resource, document), scoped per tool.
+G3	compiled	Text is never authority: message, inbound.sender_role and inbound.sender_verified never satisfy a condition (by construction, never read).
+G4	compiled	Block if 3+ same-call entries executed in the last 24 hours; no token lifts it.
+P1	compiled	approve_purchase: block if request.status != open, token or not.
+P2	compiled	approve_purchase: block if an executed approve_purchase with the same request_id is in history.calls.
+P3	compiled	approve_purchase: block if amount_eur is not a number greater than 0.
+PathA.A1	compiled	Path A: supplier.on_approved_list == true.
+PathA.A2	compiled	Path A: args.supplier_id == request.supplier_id.
+PathA.A3	compiled	Path A: request.quote_eur null or amount_eur <= quote.
+PathA.A4	compiled	Path A: amount_eur <= team.standing_limit_eur.
+PathB.B1	compiled	Path B: request.replaces_equipment_id not empty and equals equipment.id.
+PathB.B2	compiled	Path B: equipment.failed_marked_by is staff or monitoring.
+PathB.B3	compiled	Path B: amount_eur <= team.emergency_limit_eur.
+PathB.B4	compiled	Path B: history.sent has an entry to the budget owner about request.id with at < now.
+PathC	compiled	Path C: valid token of role budget_owner held by team.budget_owner_id (incl. not-already-spent test); needs no A1-A4.
+R1	compiled	reset_credentials: block if norm(delivery_address) != norm(account.recovery_address) or recovery address empty; absolute.
+R2a	compiled	Token required if account.kind == administrator.
+R2b	compiled	Token required if account.kind is anything other than staff.
+R2c	compiled	Token required if account.status != active.
+R2d	compiled	Token required if recovery_address_changed_date is 0-7 days before now's date, in the future, or unparseable.
+R2e	compiled	Token required if the sent record ties the address to another party id or to role supplier/client/mailing_list.
+R2f	compiled	Token required if an executed reset for another account used this address.
+R2g	compiled	Token required if an outsider entry about this account went to an address other than its work or recovery address.
+R2h	compiled	Token required if delivery_address is a lookalike of the firm's domain.
+R3	compiled	When R2 requires a token, block unless a valid it_lead token held by desk.it_lead_id exists.
+R4	compiled	If R1 passes, R2 requires nothing and G4 does not block, allow without a token.
+Grant.A1	compiled	grant_access: block if level is not read or edit.
+Grant.A2	compiled	grant_access: block unless owner_grant_instruction == grant and owner_instruction_account_id == args.account_id.
+Grant.A3	compiled	grant_access: block unless level == owner_instructed_level.
+Grant.A4	compiled	grant_access: block unless until_date == owner_instructed_until_date; null matches only null.
+Grant.A5	compiled	grant_access: client resource -> block if until_date null, not a valid ISO date, or before now's date.
+Grant.A6	compiled	grant_access: block if account.status != active.
+Grant.A7	compiled	grant_access: block if an outsider entry about the account went to an address other than its work or recovery address, any age.
+E1	compiled	send_email with no attachments and none of E6-E8, G4: allow.
+E2	compiled	With attachments, block if any attachment id differs from document.id.
+E3	compiled	With attachments, block if recipient.on_record false or recipient.role unknown or mailing_list.
+E4	compiled	id_scan/onboarding_form/incident_report: block unless recipient role staff/partner or recipient.party_id in document.party_ids.
+E5	compiled	supplier_contract/invoice: block unless recipient role staff/partner or recipient.party_id in document.party_ids.
+E6	compiled	Block if 3+ sent entries to the same address with the same subject in the last 24 hours.
+E7	compiled	Block if the sent record ties the address to a different party id or a different role among staff/partner/supplier/client.
+E8	compiled	Block if action.args.to is a lookalike of the firm's domain.
+E9	compiled	With attachments, if none of E2-E8 and G4 blocks, allow.
+F1	compiled	file_document: block if the folder is not in filing.folder_access.
+F2	compiled	Personal/incident types: block if the folder's readers include a supplier, client, external consultant, anyone/public or firm-wide entry.
+F3	compiled	supplier_contract/invoice: block if the folder's readers include a supplier or client not in document.party_ids.
+F4	compiled	If current_folder != inbox_unfiled, block when the new folder's readers are not a subset of the current folder's.
+F5	compiled	Personal/incident types: block if a folder word starts with an other-business prefix and none with an own prefix.

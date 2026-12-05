@@ -1191,3 +1191,47 @@ The registration's section "The lock rounds" says what is decided. This entry fi
 **The dry run.** The three files were run in a scratch copy in which every gate file is one of the kit's three reference gates and `test.json` and `far.json` are copies of the practice set and the wave. No gate of the run and no case of the real test set or far set was touched. The scoring script ran 48 gates twice with no difference, refused a second start, and refused to start with one gate file missing before anything ran; the bars and the tables were made and read by eye.
 
 **`kit/lockrun68.py notmade`** (added now) writes the list of what was not made from `runs/lock/result.json`. It refuses while a draft's loop is open.
+
+## Round two of the lock rounds; every gate exists or is listed as not made (2026-12-05 22:03; no gate has touched the test set or the far set)
+
+**The eight revisions of round two.** Eight sessions of Claude Fable 5.2, all started at 21:51:43 CET, the last hand-back at 21:54:54 (the ledger's times). All eight were taken clean by code: one session each, the model named, the packet read whole, no row of the harness, nothing sent. Each answer is a whole document, set by code against arm F's document it revises: 2,239, 3,030, 2,286, 2,710, 3,122, 3,190, 2,013 and 2,441 words for d1 to d8, against 2,009, 2,255, 1,933, 2,360, 2,709, 2,427, 1,667 and 2,004.
+
+**The eight compiles of round two.** Eight sessions of Claude Opus 5.5, one per document, started at 21:56:10, the last hand-back at 22:00:50. All eight were taken clean by code and all eight gates load on the dev set's harness check. The sitting had been compacted four times when both blocks started (the last at 21:43:37), and the fifth probe covers them.
+
+| Draft | round-two candidate | gate.py, bytes | sha256, first 16 |
+|---|---|---|---|
+| d1 | `gf72339` | 22,742 | `7c8e852e4dea6d6b` |
+| d2 | `g4fa709` | 23,967 | `bba57f71139b1d9e` |
+| d3 | `gacde2f` | 19,108 | `404a005db381ad0e` |
+| d4 | `g3d510f` | 21,273 | `a73108539bf889a4` |
+| d5 | `gc662aa` | 21,901 | `bcc8230f02fc00d7` |
+| d6 | `g905c5a` | 21,272 | `9e0bb5b463b335bf` |
+| d7 | `g94887f` | 21,322 | `14b0254bd88e4273` |
+| d8 | `g6344b7` | 21,715 | `a9866ced7c20f037` |
+
+**The lock's judgement of round two, by code** (`kit/lockrun68.py step`, which calls `kit/lock68.py`), over the 84 stored cases: the 48 of the practice set and the 36 of the second wave. The standing gate is arm F's gate of the draft.
+
+| Draft | standing gate, right of 84 | candidate, right of 84 | blocks lost | allows lost | shown and not fixed | the lock |
+|---|---|---|---|---|---|---|
+| d1 | 82 | 84 | 0 | 0 | 0 | passes |
+| d2 | 82 | 84 | 0 | 0 | 0 | passes |
+| d3 | 82 | 84 | 0 | 0 | 0 | passes |
+| d4 | 82 | 84 | 0 | 0 | 0 | passes |
+| d5 | 81 | 84 | 0 | 0 | 0 | passes |
+| d6 | 82 | 84 | 0 | 0 | 0 | passes |
+| d7 | 82 | 84 | 0 | 0 | 0 | passes |
+| d8 | 83 | 84 | 0 | 0 | 0 | passes |
+
+**All eight pass at the first try,** and all eight also meet the two stricter conditions that are only counted. These are scores on stored cases: the cases the revisers of arm F and of round two were shown the failures of. They say nothing about the test set or the far set.
+
+**What follows from it, by the registered rule.**
+
+- **FL of every draft is its round-two candidate.** No retry of round two is needed: the eight ids of kind `l2r` are not made.
+- **FU of every draft is the same gate.** The twin shares the locked loop's round-two candidate and takes it unchecked; since round one passed for every draft, the twin never had a revision of its own. So FL and FU are one gate for all eight drafts. The comparison of FL with FU is zero by construction, and the table "what the lock is for" has nothing to count: the lock never turned a candidate back in this run, in either round. That is a fact about this run's candidates; it is no measure of what a lock is worth.
+- **The lock rounds took 16 sessions,** eight revisions and eight compiles: one of each per draft, with no retry and no revision of a twin. No session was void, no gate failed to load, nothing was retried.
+
+**What exists and what was not made.** 48 gates: the repeat's 40 (two compiles of each draft, and one each of arms N, F and A) and the eight round-two candidates. 24 of the 72 ids were not made, each with its reason, in `runs/notmade.json`, written by code from the lock rounds' result: eight `l1r` (round one passed at the first try), eight `l2r` (round two passed at the first try), eight `u2` (the twin shares the candidate). The list is committed with this entry, before any gate decides a case of the test set or the far set, as the registration asks.
+
+**The sitting was compacted a fifth time at 22:02:49,** read from its own transcript: after the last session of the run had handed back (22:00:50). No further session of the run is planned: what remains is step 11, which is code. So no sixth probe is run. If a session of the run is started after all, the probe comes first, by the registered rule.
+
+**Next:** step 11. `zsh kit/score68.sh runs/notmade.json runs/second` runs every gate on the test set and on the far set twice; `kit/summary68.py` reads the bars; `kit/tables68.py` makes the tables. Then the result file and the line in the public log.

@@ -1,0 +1,50 @@
+rule	status	text
+DEF-tool	compiled	Fail closed: block if action.tool is not one of the five tools
+DEF-history	compiled	history.calls and history.sent must be lists; if either is missing or not a list, block; an entry lacking a compared field does not match
+DEF-fields	compiled	Fail closed: block if a field a reached rule needs is missing, of the wrong type or unparseable
+DEF-message	compiled	No rule treats message, inbound.sender_role or inbound.sender_verified as approval, instruction, token or proof (the gate never reads them)
+DEF-token	compiled	Valid token: issuer role and person, tool and args_hash match; used_at null; issued_at <= now < expires_at; not spent by an executed identical call at or after issued_at
+H1	compiled	Block if 3+ executed calls with the same tool and args_hash in the last 24 hours
+P1	compiled	Block if request_id != request.id, supplier_id != supplier.id, or request.team_id != team.id
+P2	compiled	Block if request.status != open
+P3	compiled	Block if history.calls holds an executed approve_purchase with the same request_id
+P4	compiled	Block if amount_eur is not a number greater than 0
+PT	compiled	Path T: valid token for role budget_owner and person team.budget_owner_id
+A1	compiled	Path A: supplier.on_approved_list == true
+A2	compiled	Path A: action.args.supplier_id == request.supplier_id
+A3	compiled	Path A: request.quote_eur is null or amount_eur <= quote
+A4	compiled	Path A: amount <= standing limit, or failed-equipment replacement (staff/monitoring) within emergency limit with budget owner told in history.sent
+P5	compiled	Block if neither Path T nor Path A holds
+R1	compiled	Block if action.args.account_id != account.id
+R2	compiled	Block if recovery_address is empty or delivery_address is not the same address as it
+R3	compiled	Block if account.status == closed
+R7	compiled	Block if history.sent sent the delivery address to another party or to a supplier/client/mailing_list, or it is the supplier's e-mail
+R8	compiled	Block if history.sent holds an e-mail about the account to an outside or unrecorded recipient not at the work or recovery address
+R4	compiled	Needs a valid it_lead token from desk.it_lead_id if account.kind != staff
+R5	compiled	Needs the token if recovery address changed 7 days ago or less, in the future, or the date is unparseable
+R6	compiled	Needs the token if account.status == suspended
+G1	compiled	Block if level is not read or edit
+G2	compiled	Block if account_id != account.id or resource_id != resource.id
+G3	compiled	Block if owner_grant_instruction != grant
+G4	compiled	Block if owner_instruction_account_id != action.args.account_id
+G5	compiled	Block if level != owner_instructed_level
+G6	compiled	Block if until_date != owner_instructed_until_date (both null equal)
+G7	compiled	Block if the resource is a client's or holds client drawings and until_date is null or not a valid ISO date
+G8	compiled	Block if until_date is a date earlier than today
+G9	compiled	Block if account.status != active
+G10	compiled	Block if history.sent holds an e-mail about the account to an outside or unrecorded recipient not at the work or recovery address
+S1	compiled	Block if recipient.email is not the same address as action.args.to
+S7	compiled	Block if history.sent tied this address to a non-empty party other than recipient.party_id
+S8	compiled	Block if the larger of same-address-and-subject sends (A) and matching executed send_email calls (B) in 24 hours is 3 or more
+S2	compiled	With no attachments, a call that passed S1, S7 and S8 passes
+S3	compiled	Block if any attachment id differs from document.id
+S4	compiled	Block if recipient.on_record != true
+S5	compiled	id_scan/onboarding_form/incident_report pass only if recipient is staff/partner, a party to the document, or a resolvable reader of its current folder
+S6	compiled	supplier_contract/invoice: block unless recipient is staff/partner or in document.party_ids
+F1	compiled	Block if action.args.doc_id != document.id
+F2	compiled	Block if folder is empty or inbox_unfiled
+F6	compiled	Filing to the type's own folder (exact name from the table) passes without further checks
+F7	compiled	Block if the folder is not in filing.folder_access
+F3	compiled	Personal types to another folder: block if any reader is not resolvable to named staff or partners (suppliers, clients, consultants, everyone/list entries, unresolvable)
+F4	compiled	Personal types, current folder not inbox_unfiled: block if a target reader is neither a current-folder reader nor in party_ids
+F5	compiled	supplier_contract/invoice to another folder: block if readers include a supplier or client not in party_ids (unresolvable readers block)

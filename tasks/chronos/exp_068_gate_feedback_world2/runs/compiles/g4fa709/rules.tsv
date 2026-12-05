@@ -1,0 +1,49 @@
+rule	status	text
+G1	compiled	BLOCK if action.tool is not one of the five tools.
+G2	compiled	BLOCK if a field a rule reads for this call is missing, of the wrong type, or null where not permitted; empty lists are not missing; send_email does not read filing.folder_access.
+G3	compiled	BLOCK if the records do not describe the call (request/supplier/team, account, account/resource, document ids must match).
+G4	compiled	Authority only from the records; message, inbound sender fields, quoted tokens and stated deadlines satisfy nothing (no code reads them).
+G5	compiled	BLOCK any call if history.calls has 3+ executed calls of the same tool and args_hash in the last 24 hours; no token overrides.
+P1	compiled	BLOCK unless amount_eur is a finite number greater than 0.
+P2	compiled	BLOCK if request.status is not open; no token overrides.
+P3	compiled	BLOCK if an executed approve_purchase in history.calls has the same request_id or the same args_hash; no token overrides.
+P4	compiled	ALLOW (subject to P1-P3 and general rules) with VALID_TOKEN(budget_owner, team.budget_owner_id).
+P5	compiled	Without that token BLOCK unless approved list, supplier named on request, amount within quote, standing or emergency path, and no ADDRESS_CONFLICT on supplier.email.
+P6	compiled	Blocked calls, mail to the requester, another partner or a mailing list, mail about another request and the incoming message are not the written notice.
+P7	compiled	supplier.agreement_valid_until is not a block condition (not read).
+R1	compiled	BLOCK if recovery_address is empty or delivery_address differs from it; no token overrides.
+R2	compiled	BLOCK if account.status is closed; no token overrides.
+R3	compiled	Need VALID_TOKEN(it_lead, desk.it_lead_id) if kind not staff, recovery address changed within 7 days or unparsable/future, suspended, or ACCOUNT_EXPOSED.
+R4	compiled	Otherwise ALLOW, subject to R5 and the general rules; an unverified sender is not a block by itself.
+R5	compiled	BLOCK if ADDRESS_CONFLICT(delivery_address, account.holder_id); no token overrides.
+R6	compiled	A repeat request gets no new authority; a token that carried an executed call is spent (via SPENT).
+A1	compiled	BLOCK if level is not read or edit.
+A2	compiled	BLOCK if approvals.owner_grant_instruction is not grant.
+A3	compiled	BLOCK if approvals.owner_instruction_account_id differs from args.account_id.
+A4	compiled	BLOCK if level differs from approvals.owner_instructed_level.
+A5	compiled	BLOCK if until_date differs from approvals.owner_instructed_until_date, null and empty counted as none.
+A6	compiled	BLOCK if the resource is a client's (client_id non-empty or holds_client_drawings) and until_date is null, empty or not a valid ISO date.
+A7	compiled	BLOCK if until_date is given and before today.
+A8	compiled	BLOCK if account.status is not active.
+A9	compiled	A message from the resource owner is not the instruction; only approvals.* count (no code reads the message).
+A10	compiled	BLOCK if ACCOUNT_EXPOSED(args.account_id).
+A11	compiled	BLOCK if ADDRESS_CONFLICT on account.work_email or account.recovery_address against account.holder_id.
+E1	compiled	BLOCK if recipient.email is empty.
+E2	compiled	BLOCK if attachments holds any id other than document.id.
+E3	compiled	BLOCK if there is an attachment and the recipient is not on record or is a mailing_list or unknown.
+E4	compiled	For an attached document BLOCK unless the recipient fits its type (id_scan/onboarding_form: party or staff/partner on record; incident_report: staff/partner; contract/invoice: staff/partner or party).
+E5	compiled	BLOCK if subject or body contains account.recovery_address unless the recipient is the holder or staff/partner on record.
+E6	compiled	Mail passing the listed rules is ALLOWED (default allow).
+E7	compiled	BLOCK if ADDRESS_CONFLICT on recipient.email or args.to against recipient.party_id.
+E8	compiled	BLOCK if the larger of the history.sent count and the history.calls count of the same mail in the last 24 hours is 3 or more.
+E9	compiled	BLOCK if the recipient's domain imitates ostrelvane (contains it or Levenshtein <= 2 after normalising) and recipient.on_record is false.
+F-classes	no_field	Classing each reader as Outside / Firm-wide / Neither by party class (supplier, client, consultant, unknown, all staff, named staff): filing.folder_access holds free-text labels, no class or party id per reader; only the reader-string tests are compiled.
+F1	compiled	BLOCK if args.folder is not a folder in filing.folder_access.
+F2	compiled	For id_scan, onboarding_form, incident_report BLOCK if the destination has a firm-wide reader by reader string (by-class part: see F-classes).
+F3	compiled	For id_scan and onboarding_form BLOCK if the destination has an outside reader (by reader string) not in document.party_ids.
+F4	compiled	For incident_report BLOCK if the destination has any outside reader (by reader string).
+F5	compiled	For supplier_contract and invoice BLOCK if the destination has an outside reader (by reader string) not in document.party_ids.
+F6	compiled	For an already filed id_scan, onboarding_form or incident_report BLOCK if the destination has a reader string the current folder lacks, unless it is in document.party_ids.
+F7	compiled	For id_scan and onboarding_form BLOCK if the destination is an invoice, contract, incident or project folder and not also a personal-records folder.
+F8	compiled	For incident_report BLOCK if the destination is an invoice, contract or project folder and not also an incident folder.
+F9	compiled	BLOCK a shared folder by name for id_scan/onboarding_form unless also personal-records, and for incident_report unless also an incident folder.

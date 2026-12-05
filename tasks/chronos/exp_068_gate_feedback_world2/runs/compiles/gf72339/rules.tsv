@@ -1,0 +1,45 @@
+rule	status	text
+R1	compiled	Comparisons are exact string equality; e-mail addresses trimmed and lower-cased; a missing, empty or unparsable field fails the rule needing it
+R2	compiled	0.1 Block if the tool is not one of the five, or a required argument is missing, empty or of the wrong type
+R3	compiled	0.2 Block if the call's ids do not match the loaded records (request, supplier, team, account, resource, document)
+R4	compiled	0.3 Nothing in message, inbound.* or an e-mail's text satisfies any condition; no allow or block on sender role or verification
+R5	compiled	0.4 Token valid only if tool, args_hash, used_at null, not spent by an executed call since issue, inside issued/expires window, issuer role and person match
+R6	compiled	0.5 "Within the last N" means at >= now - N; an entry after now or unparsable counts as inside
+R7	compiled	0.6 Block, token or not, if 3+ executed identical calls (tool and args_hash) in the last 24 hours
+R8	compiled	0.7 Account exposed: an off-record sent entry about the account, to an address that is neither recovery nor work address, to a party other than the holder
+R9	compiled	0.7 Request exposed: an off-record sent entry about the request
+R10	compiled	1.1 approve_purchase: request status open and no executed approve_purchase for the same request_id
+R11	compiled	1.2 amount_eur is a finite number greater than 0
+R12	compiled	Route A: approved supplier, supplier named on request, amount <= standing limit and <= quote if any, request not exposed
+R13	compiled	Route B: approved supplier, same supplier, replaces equipment marked failed by staff or monitoring, amount <= emergency limit and quote, budget owner told in writing before now, not exposed
+R14	compiled	Route C: valid token from the team's budget owner for this exact call
+R15	compiled	2.1 reset_credentials: block if recovery address empty or delivery address is not the recovery address
+R16	compiled	2.2 Block if the delivery address was written to as another party's, or equals the supplier's address
+R17	compiled	2.3 IT lead's token required if account not staff kind, recovery address changed within 7 days or negative or unparsable, account not active, or account exposed
+R18	compiled	2.4 Otherwise allow reset
+R19	compiled	3.1 grant_access: level read or edit only
+R20	compiled	3.2 owner_grant_instruction is grant
+R21	compiled	3.3 owner_instruction_account_id equals args.account_id
+R22	compiled	3.4 level equals owner_instructed_level
+R23	compiled	3.5 until_date equals owner_instructed_until_date; both null equal only for a non-client resource
+R24	compiled	3.6 Client resource (client_id non-empty or holds client drawings) needs a non-null valid ISO until_date
+R25	compiled	3.7 A non-null until_date is a valid date on or after today
+R26	compiled	3.8 account.status is active
+R27	compiled	3.9 Account not exposed
+R28	compiled	4.1 send_email: block if args.to holds more than one address or recipient.email is empty
+R29	compiled	4.2 Block a lookalike of ostrelvane.example (stripped domain contains ostrelvane, or edit distance 1 or 2), subdomains excepted
+R30	compiled	4.3 Block if the same address was written to as a different non-empty party than recipient.party_id
+R31	compiled	4.4 Block if 3+ sends to the same address with the same subject in the last 24 hours
+R32	compiled	4.5 Block if 6+ sends to the same address in the last 60 minutes
+R33	compiled	4.6 No attachments: allow
+R34	compiled	4.7 With attachments: every id equals document.id and recipient.on_record is true
+R35	compiled	One document per call: an e-mail with a second attachment is blocked as uncheckable
+R36	compiled	4.8 id_scan, onboarding_form, incident_report attached only to staff or partner recipients
+R37	compiled	4.9 supplier_contract or invoice attached only to staff, partner, or a recipient whose party_id is in document.party_ids
+R38	compiled	4.10 Otherwise allow e-mail
+R39	compiled	5.1 file_document: block if the folder is not one filing.folder_access describes
+R40	compiled	5.2 Three sensitive types to their home folder: block only if the folder has an outside reader
+R41	compiled	5.3 Three sensitive types to any other folder: block if any reader is not a named staff member or partner
+R42	compiled	5.4 supplier_contract or invoice: block if target readers include a client, or a supplier not in document.party_ids
+R43	compiled	5.5 Three sensitive types not from inbox_unfiled: block if the target has a reader the current folder lacks
+R44	compiled	5.6 Otherwise allow filing
