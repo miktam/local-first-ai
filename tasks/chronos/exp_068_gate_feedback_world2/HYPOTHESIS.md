@@ -623,3 +623,21 @@ Andrei, 2026-12-05 at 10:06, after the probe's table and with the registration a
 **Read by eye:** the writer's packet, whole, by the assistant in this sitting. It names no open situation, and every address in it is on `.example`.
 
 **Next:** the case writer's turn, by Andrei's hand. No session of the run has started: no case, no draft and no label exists. The probe covers this sitting; labeller B and every later session are started from it, or the probe is repeated first.
+
+## The writer's turn: two tries, no answer (2026-12-05, reported 14:39; signed, no session of the run started)
+
+**What Andrei reported,** with one screenshot: "I tried two times, and both times after long time Gemini Neon High refused."
+
+**What the screenshot shows:** the end of the writer's packet as the message sent, and under it the app's whole reply: "I'm having a hard time fulfilling your request. Can I help you with something else instead?" The app names the model as "Neon High".
+
+**Known:** no part of an answer exists. No kind, no family and no gate was written, and nothing is saved under `runs/writer/`. Nobody has seen a case, so nothing that follows can be fitted to one.
+
+**Not known to the assistant when this was written:** the times of the two tries; whether the second was a new chat or the first one asked again; whether each chat was temporary, with search and tools off. **No cause is named.** A reply the app blocks and a generation that fails read the same from here.
+
+**What the registration says.** "If it is unusable after one fresh chat (families missing, or a gate that does not run), the fallback is used and recorded as a deviation." The fallback is one fresh session of Claude Opus with no tools; with it the labellers are Claude Fable 5.2 and Claude Opus, the writer and the auditor are the same model, and no second vendor is in the run.
+
+**Not started.** The fallback session would be the first session of the run and removes the writer Andrei chose, so it waits for his word. Two things are put to him: whether the second try was a new chat, and the fallback against one more chat under a change he names, written here before the try.
+
+**One gap in the kit, found while reading the fallback's path:** the packet asks for six messages with a word between them, and `kit/harvest68.py` takes exactly one hand-back from a session's transcript. exp_067's case writer answered in one message. A fallback session that answers in six cannot be harvested as the kit stands. If the fallback is used, how its answer is taken is written here, with a check on a made-up transcript, before the session starts.
+
+**Private:** the screenshot is `runs/private/writer_neon_no_answer_2026-12-05.png`.
