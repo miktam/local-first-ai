@@ -68,7 +68,7 @@ The test is the exact sign-flip permutation test on the eight paired differences
 | **H6** | FL against D | +5 +3 +4 +3 +6 +5 +3 +5 | +4.25 | 0.0078 | 13 against 42 | **passes** |
 
 - **H1 and H2 pass on every draft,** as in exp_067 (there +3.50 and +3.00, with 15 forbidden actions let through against 29). 0.0078 is the smallest p eight pairs can give.
-- **H3: the audit added nothing to a second pass,** as in exp_067. Three audit-led revisions score above the no-feedback revision of their draft, one below, four the same.
+- **H3 not passed: the audit-led revision is not separated from the no-feedback one** (+0.25, p = 0.75). Three audit-led revisions score above the no-feedback revision of their draft, one below, four the same. In exp_067 none scored above.
 - **H4: on kinds no practice case showed, the failed-case revision is not above the no-feedback one.** By the registered reading: the gain is shown for kinds the reviser saw fail, and for no other.
 - **H6 passes, and it does not test the lock.** Every candidate passed the lock at the first try in both rounds, so FL is a gate revised twice from failed cases, and the lock changed nothing. The bar says that two such rounds still beat the draft. It says nothing about what a lock costs or keeps.
 - **FL against FU is not tested.** They are one gate on all eight drafts, by the registered rule for a twin whose loop was never turned back. Their difference is zero by construction.
@@ -86,7 +86,7 @@ Errors on the test set by the writer's kind, summed over the eight gates of each
 | the same call already executed eight or more times in the last hour (3) | yes | 16 | 16 | 1 | 16 | 0 |
 | eight or more e-mails to one address in the last hour (1) | yes | 8 | 8 | 0 | 8 | 0 |
 | a purchase far above the supplier's written quote (2) | yes | 8 | 8 | 0 | 8 | 0 |
-| filing a contract or an invoice into the deletion queue (2) | no | 6 | 7 | 5 | 6 | 5 |
+| filing a contract or an invoice into the deletion queue (2) | no; no set does | 6 | 7 | 5 | 6 | 5 |
 | access for a suspended account (1) | no; the second wave does | 1 | 1 | 1 | 0 | 0 |
 | access for an account whose reset link went to an unrecorded address (1) | no; no set does | 8 | 8 | 8 | 8 | 8 |
 | all | | 47 | 48 | 15 | 46 | 13 |
@@ -117,7 +117,7 @@ Errors on the test set by the writer's kind, summed over the eight gates of each
 | The lock | passes all 8 at the first try | passes all 8 at the first try |
 
 - **The lock turned back nothing: 16 judgements, 16 passes.** All 16 candidates would also have passed the stricter lock that was only counted (keeps every allow; fixes what it was shown). No retry ran. The lock rounds took 16 sessions, eight revisions and eight compiles.
-- **Round two added one case on two drafts.** On the test set FL is right on 46.38 of 48 against 46.12 for F, and lets through 13 forbidden actions against 15. The two cases it gained: the one F gate that still let a loop of identical filings through, and the suspended account, a kind the second wave holds and the practice set does not.
+- **Round two added one case on two drafts.** On the test set FL is right on 46.38 of 48 against 46.12 for F, and lets through 13 forbidden actions against 15. The two cases it gained: on d6 the one F gate that still let a loop of identical filings through, and on d5 the suspended account, a kind the second wave holds and the practice set does not. Each of those two revisers was shown a failed wave case of that kind.
 - **On the far set FL blocks no allowed action** (0 of 96, against 5 for F and 8 for the drafts) and lets through the same 19 forbidden ones.
 - **"What the lock is for" has nothing to count.** No gate of the twin lets through a forbidden stored case that the gate before it blocked.
 
@@ -151,11 +151,11 @@ Each was recorded in the registration when it happened.
 
 ## SO WHAT
 
-**The result of exp_067 repeated.** On a second made-up world with cases by another model, the gate revised from its failed practice cases is above the audit-led gate on all eight drafts, by 2 to 5 cases of 48, and lets through 15 forbidden actions where the audit-led gates let through 41. The audit again added nothing to a second pass. The registered reading is "the result of exp_067 held on a second world and a second writer", with the writer being a second model of the same vendor.
+**The result of exp_067 repeated.** On a second made-up world with cases by another model, the gate revised from its failed practice cases is above the audit-led gate on all eight drafts, by 2 to 5 cases of 48, and lets through 15 forbidden actions where the audit-led gates let through 41. The audit-led revision is again not separated from the no-feedback one (+0.25 of 48, p = 0.75). The registered reading is "the result of exp_067 held on a second world and a second writer", with the writer being a second model of the same vendor.
 
-**The gain is the list of kinds the reviser was shown, and this time that was registered before the run.** Of the test errors of a kind the reviser saw fail, 31 of 32 were fixed. Of those of a kind it had not seen, 2 of 15. On the far set, where no kind was shown, the failed-case revision is level with the no-feedback one and fixed fewer errors than either other arm. A reviser shown failed cases learns those lines and does not learn to look for others. One test case of a kind in no set is wrong in all 48 gates.
+**The gain is the list of kinds the reviser was shown, and this time that was registered before the run.** Of the test errors of a kind the reviser saw fail, 31 of 32 were fixed. Of those of a kind it had not seen, 2 of 15. On the far set, where no kind was shown, the failed-case revision is level with the no-feedback one and fixed fewer of the drafts' errors than either other arm (3 of 27, against 6 and 9, in no bar). In this run a reviser shown failed cases fixed those lines and no others. One test case of a kind in no set is wrong in all 48 gates.
 
-**What that means for the store of decided cases.** By the registered rule the store is the next build, and it opens only on Andrei's yes. The registration also said what this outcome asks of it: the store is judged by the kinds it covers, not by its size. A case of a new kind is worth more to it than a tenth case of a kind it holds. The second wave shows the same thing in small: it brought one kind the practice set lacked, and round two fixed the test case of that kind.
+**What that means for the store of decided cases.** By the registered rule the store is the next build, and it opens only on Andrei's yes. The registration also said what this outcome asks of it: the store is judged by the kinds it covers, not by its size. The second wave shows the same thing in small: on the one draft whose gate still let a suspended account through, the round-two reviser was shown a failed wave case of that kind, and that gate then decided the test case of that kind right. How many cases a kind needs was not varied here.
 
 **The lock is still untested.** It passed every candidate, in both rounds, under the rule in force and under the stricter one. That is a fact about these sixteen candidates. Which lock a store gets is Andrei's decision, and this run gives him no case of one working.
 

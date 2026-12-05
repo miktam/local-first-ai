@@ -1267,3 +1267,14 @@ Neither the ceiling nor the floor applies: the drafts score 40 to 44. No flag wa
 **Sessions of the run, counted:** 106. One case writer, two labellers, five probes, two smokes, eight drafts, eight audits, 24 revisions, 40 compiles, and 16 in the lock rounds. The registration expected between 100 and 148 with the writer and one labeller by hand; the fallback added the writer's session and one labeller's, and the restarts and compactions added four probes.
 
 **Not done, and Andrei's:** the push; whether the store of decided cases opens; which lock it gets.
+
+## After a re-read of the result (2026-12-05 22:15; no score, bar or table changed)
+
+**The bars and the tables were remade from the committed tree alone,** in a fresh copy of commit `652ff59` in a scratch folder. `kit/summary68.py` gives `runs/summary.json` byte for byte. `kit/tables68.py` stopped: it reads the kinds from `runs/private/`, which is not in the repository. With the released copy put there (`runs/released/kinds_private.json`, the same bytes as the registered hash) it gives `runs/tables.json` and `runs/tables.md` byte for byte. The copy step is now in the folder's README. No kit code was changed after the scores.
+
+**Wording of the result, corrected in the same hour** (the first text is commit `652ff59`):
+
+- **H3.** The result file, the index row, the scientific log and the public log line said the audit "added nothing to a second pass", exp_067's sentence. There no audit-led gate scored above its no-feedback twin; here three do, by one, one and two cases, and on the far set the audit-led arm fixed the most of the drafts' errors. The registered verdict is "not passed", and the texts now say: not separated from the no-feedback revision (+0.25, p = 0.75).
+- **Two sentences of the SO WHAT went past what was measured** and are cut or narrowed: that a case of a new kind is worth more than a tenth case of a kind already held (the number of cases per kind was not varied), and that a reviser shown failed cases "does not learn to look for others" (now: in this run it fixed those lines and no others).
+- **One sentence was wrong.** It said the second wave brought one kind the practice set lacked. By code it holds nine such kinds, six of them also in the test set. What stands, checked against the round-two plans: on d5, the one draft whose arm F gate let the suspended account through on the test set, the reviser was shown a failed wave case of that kind, and on d6 a failed wave case of the loop of identical calls; those are the two test cases round two gained.
+- **One table label:** the kind "filing into the deletion queue" is held by no stored set, and its row now says so.
