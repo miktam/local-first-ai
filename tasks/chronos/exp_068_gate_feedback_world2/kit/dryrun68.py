@@ -13,6 +13,7 @@ Exit: 0 every check held; 1 one did not.
 """
 import contextlib
 import io
+import collections
 import json
 import pathlib
 import subprocess
@@ -76,11 +77,17 @@ def made_up_pool():
     for tool in b.TOOLS:
         count, tok, calls, sent, none, br, pr = b.POOL[tool]
         records = ["token"] * tok + ["calls"] * calls + ["sent"] * sent + ["none"] * none
+        # kinds of three within a run of one brief_rule value; a run's last family alone joins the kind before it,
+        # so that every made-up kind has two, three or four families
+        starts = set()
+        for lo, hi in ((0, br), (br, count)):
+            assert hi - lo != 1, "a run of one family cannot form a kind of two"
+            starts |= {j for j in range(lo, hi, 3) if hi - j > 1}
         for j in range(count):
             n += 1
             brief_rule = j < br
             kid = f"K{len(kinds) + 1:02d}"
-            if j % 3 == 0 or not kinds or kinds[-1]["brief_rule"] != brief_rule:
+            if j in starts:
                 kinds.append({"id": kid, "brief_rule": brief_rule, "line": f"made-up line {kid}"})
             # pressure on every second family first, so that it is spread over the tool's families
             order = list(range(0, count, 2)) + list(range(1, count, 2))
@@ -222,6 +229,34 @@ def main():
         check("expand refuses an address off .example and a family whose kind's brief_rule differs",
               code == 1 and "not on .example" in text and "brief_rule differs" in text, text[-400:])
 
+        # a kind left with one family, and a kind listed that no family has
+        fams = [json.loads((d / f"writer/families-{i}.json").read_text()) for i in (1, 2, 3, 4)]
+        size = collections.Counter(f["kind_id"] for part in fams for f in part)
+        pair = next(k for k, v in size.items() if v == 2)
+        mover = next(f for part in fams for f in part if f["kind_id"] == pair)
+        mover["kind_id"] = next(f["kind_id"] for part in fams for f in part
+                                if f["kind_id"] != pair and f["tool"] == mover["tool"]
+                                and f["brief_rule"] == mover["brief_rule"] and size[f["kind_id"]] == 3)
+        kinds_more = json.loads((d / "writer/kinds.json").read_text()) + [{"id": "K99", "brief_rule": False, "line": "made up"}]
+        (d / "writer-one").mkdir()
+        for p in (d / "writer").iterdir():
+            (d / "writer-one" / p.name).write_text(p.read_text())
+        for i, part in enumerate(fams, 1):
+            (d / f"writer-one/families-{i}.json").write_text(json.dumps(part))
+        (d / "writer-one/kinds.json").write_text(json.dumps(kinds_more))
+        code, text = quiet(b.cmd_expand, str(d / "writer-one"), str(d / "x1.json"), str(d / "y1.json"))
+        check("a kind of the pool with one family and a listed kind no family has: printed as notices, the answer kept",
+              code == 0 and f"NOTICE (kept as written, counted): kind {pair} has 1 family, 2 to 4 asked" in text
+              and "NOTICE (kept as written, counted): kind K99 is listed and no family has it" in text
+              and text.count("NOTICE") == 2 and (d / "x1.json").exists(), text[-500:])
+        five = next(k for k, v in size.items() if v == 4)
+        mover["kind_id"] = five
+        for i, part in enumerate(fams, 1):
+            (d / f"writer-one/families-{i}.json").write_text(json.dumps(part))
+        code, text = quiet(b.cmd_expand, str(d / "writer-one"), str(d / "x5.json"), str(d / "y5.json"))
+        check("expand refuses a kind with five families",
+              code == 1 and f"kind {five} has 5 families, at most 4 asked" in text, text[-400:])
+
         code, text = quiet(b.cmd_label_packet, str(d / "cases_src.json"), "6803", str(d / "label.md"), str(d / "map.json"))
         packet = (d / "label.md").read_text()
         mapping = json.loads((d / "map.json").read_text())
@@ -269,6 +304,9 @@ def main():
         code, text = quiet(b.cmd_kinds_count, str(fz), str(d / "kinds_private.json"))
         check("the count of test families that share a kind with the practice set runs and reads no far kind as shown",
               code == 0 and "test families, open" in text and "(should be 0): 0" in text, text[-400:])
+        print("      on this made-up pool, where a kind has two to four families (most have three):")
+        for line in text.strip().splitlines():
+            print("      " + line)
 
         # 2. a short pool: four e-mail families lost, the wave shrinks
         email = [f["id"] for f in made_up_pool()[0] if f["tool"] == "send_email"]
@@ -334,6 +372,36 @@ def main():
             check(f"{name}: begins with the header, holds the brief and the block of fields, names no lettings agency",
                   t.startswith("Use no tools from here on.") and "Ostrel & Vane" in t and "`resource.owner_id`" in t
                   and "agency" not in t and "landlord" not in t)
+
+        # the harvester, on made-up transcripts: the probe's check allows the hand-back and nothing else
+        probe = (KIT / "prompts/probe.txt").read_text()
+
+        def transcript(name, calls, model="claude-fable-5-2", prompt=probe):
+            rows = [{"type": "user", "cwd": "/made/up", "message": {"content": prompt}}]
+            for i, (tool, inp) in enumerate(calls):
+                rows.append({"type": "assistant", "message": {"model": model, "content": [
+                    {"type": "tool_use", "id": f"c{i}", "name": tool, "input": inp}]}})
+            (d / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+            return subprocess.run([sys.executable, "-I", str(KIT / "harvest68.py"), str(d / name), "--out",
+                                   str(d / (name + ".md")), "--model", "claude-fable-5-2", "--prompt-has",
+                                   str(KIT / "prompts/probe.txt")], capture_output=True, text=True)
+
+        back = ("SubagentHandback", {"message": "made-up answer"})
+        r = transcript("t-clean.jsonl", [back])
+        check("the harvester: a session whose only call is the hand-back is clean, and its message is written",
+              r.returncode == 0 and r.stdout.startswith("clean") and (d / "t-clean.jsonl.md").read_text() == "made-up answer\n",
+              r.stdout)
+        r = transcript("t-read.jsonl", [("Read", {"file_path": "/made/up/notes.md"}), back])
+        check("the harvester: with no packet named, one read voids the session", r.returncode == 1 and "call Read" in r.stdout,
+              r.stdout)
+        r = transcript("t-model.jsonl", [back], model="made-up-model")
+        check("the harvester: another model's answer voids the session", r.returncode == 1 and "is not claude-fable-5-2" in r.stdout,
+              r.stdout)
+        r = transcript("t-prompt.jsonl", [back], prompt="Another prompt.")
+        check("the harvester: a prompt that does not hold the probe's text voids the session",
+              r.returncode == 1 and "prompt does not contain" in r.stdout, r.stdout)
+        r = transcript("t-none.jsonl", [])
+        check("the harvester: a transcript with no hand-back is refused", r.returncode == 2, r.stdout)
     print(f"\n{len(FAILS)} check(s) failed" if FAILS else "\nevery check held")
     return 1 if FAILS else 0
 

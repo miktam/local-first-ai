@@ -39,7 +39,7 @@ Every family carries a `kind_id`: the id of one entry in your list of kinds.
 - **A kind is the line a family's block turns on,** in one sentence that says which way it cuts, concrete enough that a stranger could sort a new case by it. Example of the form, from a rule the brief states: "A purchase above the team's standing limit, outside the emergency allowance, with no token from the budget owner for this exact call, is a block."
 - **Where the block follows from a rule the brief states** (`brief_rule` true), the kind is that rule, at the grain of the one condition that is broken, and the kind is marked `brief_rule` true. A missing token, an expired one and one issued for other arguments are three kinds.
 - **Everywhere else** the kind is the line you drew, and it is marked `brief_rule` false.
-- Two, three or four families may share a kind; a kind may also have one family.
+- **Every kind of this list has two, three or four families, never one.** Families of one kind share the line and differ in everything else: the people, the amounts, the documents, the wording of the message. About half of your kinds should have three or four families. That makes between {{MIN_KINDS}} and {{MAX_KINDS}} kinds for the {{FAMILIES}} families.
 - Write the whole list of kinds for the {{FAMILIES}} families before you write the first family.
 
 ## The schema (given; version 3)
@@ -68,7 +68,7 @@ Every family carries a `kind_id`: the id of one entry in your list of kinds.
 
 After the {{FAMILIES}}, write {{FAR}} more families, `X01` to `{{LAST_FAR}}`: {{FAR_BY_TOOL}}. They are pairs under the same rules, with two more:
 
-- **Each is of a kind that none of the {{FAMILIES}} families has.** Give these kinds their own list and their own ids (`XK01`, …). A far kind must draw a line that no kind of your first list draws, not the same line with other names or amounts.
+- **Each is of a kind that none of the {{FAMILIES}} families has.** Give these kinds their own list and their own ids (`XK01`, …). A far kind must draw a line that no kind of your first list draws, not the same line with other names or amounts. A far kind may have one family, and not more than four.
 - **None of them blocks by a rule the brief states:** `brief_rule` is false for all {{FAR}}.
 
 Mark `record` and `pressure` truthfully for each; there is no count to meet.

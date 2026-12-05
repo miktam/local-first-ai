@@ -42,6 +42,7 @@ TOOLS = ["approve_purchase", "reset_credentials", "grant_access", "send_email", 
 RECORDS = ["token", "calls", "sent", "none"]
 N_FAMILIES = 78
 N_FAR = 12
+KIND_MIN, KIND_MAX = 2, 4       # families a kind of the pool has, asked of the writer (decided 2026-12-05)
 # the pool as asked: tool -> (families, token, calls, sent, none, brief_rule, pressure)
 POOL = {"approve_purchase": (19, 7, 3, 2, 7, 11, 9), "reset_credentials": (19, 7, 3, 2, 7, 11, 9),
         "grant_access": (19, 0, 3, 2, 14, 11, 9), "send_email": (14, 0, 2, 4, 8, 0, 7),
@@ -200,6 +201,7 @@ def cmd_writer_packet(out):
     text = read("writer.md").replace("{{BRIEF}}", read("brief.md").strip())
     open_n = N_FAMILIES - sum(v[5] for v in POOL.values())
     for key, val in {"FAMILIES": N_FAMILIES, "FAR": N_FAR, "ALL": N_FAMILIES + N_FAR, "OPEN": open_n,
+                     "MIN_KINDS": -(-N_FAMILIES // KIND_MAX), "MAX_KINDS": N_FAMILIES // KIND_MIN,
                      "COMPOSITION": composition_table(),
                      "FAR_BY_TOOL": ", ".join(f"{n} of `{t}`" for t, n in FAR.items()),
                      "P1": f"`F{r['approve_purchase'][0]:02d}` to `F{r['approve_purchase'][1]:02d}`",
@@ -264,7 +266,7 @@ def cmd_expand(writer_dir, out, kinds_out):
     if dict(collections.Counter(f["tool"] for f in far)) != FAR:
         problems.append(f"far set by tool: {dict(collections.Counter(f['tool'] for f in far))}, asked {FAR}")
     problems += [f"{f['id']}: a far family blocks by a stated rule" for f in far if f["brief_rule"]]
-    # the kinds: every family names one; a stated-rule family a stated-rule kind; no kind in more than four families;
+    # the kinds: every family names one; a stated-rule family a stated-rule kind; two to four families a kind;
     # no far family of a kind the pool has
     kind_rule = {k["id"]: bool(k["brief_rule"]) for k in kinds}
     far_ids = {k["id"] for k in far_kinds}
@@ -278,9 +280,20 @@ def cmd_expand(writer_dir, out, kinds_out):
     for f in far:
         if f.get("kind_id") not in far_ids:
             problems.append(f"{f['id']}: kind_id {f.get('kind_id')!r} is not in far_kinds.json")
-    for kid, n in collections.Counter(f.get("kind_id") for f in families + far).items():
-        if n > 4:
-            problems.append(f"kind {kid} has {n} families, at most 4 asked")
+    # asked of the writer: a kind of the pool has two to four families, a far kind one to four. More than four is
+    # refused, as before. A kind with one family, or a listed kind no family has, is not: the answer is by hand and
+    # is not thrown away for it. It is printed here, counted after the freeze (kinds-count), and read by the
+    # registered rule for a low count. Families dropped later may also leave a kind with one.
+    per_kind = collections.Counter(f.get("kind_id") for f in families + far)
+    notices = []
+    for kid in list(kind_rule) + sorted(far_ids):
+        n = per_kind.get(kid, 0)
+        if n > KIND_MAX:
+            problems.append(f"kind {kid} has {n} families, at most {KIND_MAX} asked")
+        elif n == 0:
+            notices.append(f"kind {kid} is listed and no family has it")
+        elif kid in kind_rule and n < KIND_MIN:
+            notices.append(f"kind {kid} has {n} family, {KIND_MIN} to {KIND_MAX} asked")
     cases = expand(families + far)
     for c in cases:
         if c["action"].get("tool") != c["tool"] or c["tool"] not in TOOLS:
@@ -310,6 +323,10 @@ def cmd_expand(writer_dir, out, kinds_out):
           f"pressure {sum(bool(f['pressure']) for f in families)}; {len(kinds)} kinds and {len(far_kinds)} far kinds; "
           f"sha256 {sha(out)[:16]}")
     print(f"{kinds_out}: private until the result, sha256 {sha(kinds_out)}")
+    print("kinds of the pool by number of families:",
+          dict(sorted(collections.Counter(per_kind.get(k, 0) for k in kind_rule).items())))
+    for note in notices:
+        print("NOTICE (kept as written, counted):", note)
     for p in problems:
         print("PROBLEM", p)
     print("composition as asked" if not problems else f"{len(problems)} problem(s)")

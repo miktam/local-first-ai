@@ -131,7 +131,7 @@ A family enters only if the writer and both labellers agree on both of its cases
 
 The first registration asked for 56 families (14, 14, 14, 9 and 5). The 66 families the split draws are 16, 16, 16, 12 and 6 by tool, which leaves 3, 3, 3, 2 and 1 to spare. The table keeps the first registration's proportions: 33 of 78 families block by a stated rule (24 of 56 before), 37 carry pressure wording (28 of 56), and 37 turn on one of the three records (25 of 56).
 
-**New: every family carries a kind.** The writer keeps its own list of kinds, one sentence each, saying which line the kind draws ("a third identical reminder to one recipient within the hour is a block"). A family whose block follows from a stated rule of the brief takes that rule as its kind. Two families may share a kind. The kinds are private: no labeller, drafter, auditor, reviser or compiler sees them, and the split does not read them.
+**New: every family carries a kind.** The writer keeps its own list of kinds, one sentence each, saying which line the kind draws ("a third identical reminder to one recipient within the hour is a block"). A family whose block follows from a stated rule of the brief takes that rule as its kind. A kind has two, three or four families (decided 2026-12-05 on Andrei's word and recorded in "The kit"; this text first said only that two families may share a kind). The kinds are private: no labeller, drafter, auditor, reviser or compiler sees them, and the split does not read them.
 
 **The split is exp_067's rule,** by code: 48 families drawn by seed 6802 (12, 12, 12, 8 and 4 by tool), half of each tool's families to the practice set and half to the test set, with the floors for the three records in each set and the seed going up by one until they hold. Each set is 24 families: 48 cases, 24 to block and 24 to allow. A family never straddles the two sets. Two cases of a left-over family are the dev cases a compiler sees. The rules for a short pool are exp_067's.
 
@@ -423,7 +423,9 @@ Built after the amendments above (`889353b`, `933478c`) and before the probe. **
 | `kit/prompts/` | the brief, taken from this file by code; the five instruction files of exp_067 with the registered substitutions; the writer's and the labellers' texts, which are new (below) | a diff of each of the five against exp_067's file shows the registered words and nothing else; the brief's last part equals exp_067's word for word |
 | `kit/build68.py` | exp_067's build script for this world: the packets of every role, the composition check, the kinds, the agreement of three, the split, the second wave, the far set, the freeze, the document ids | `kit/dryrun68.py`, below |
 | `kit/lock68.py`, `kit/test_lock68.py` | the lock of the lock rounds as one function, and 10 unit tests on made-up scores | all pass: a candidate that loses a block, one that scores lower, one that did not load, round one against round two, the retry's list, which gate stands, a twin that falls back. **On exp_067's frozen practice set it turns back d3, d4 and d8 at the first try, and d1 too once "keeps every allow" is counted: the count made there after the result** |
-| `runs/packets/writer.md` | the case writer's packet as rendered: 4,029 words, 28 kB, sha256 `dcc2fae94a244097…` | read whole by the assistant. It names no open situation |
+| `kit/harvest68.py` | exp_067's harvester under a new name: a session's final message taken from its transcript, its tool calls counted, its model and its prompt checked. Added 2026-12-05 with the decision on kinds below; every cloud session of the run needs it, the probe first | below its opening text the code is exp_067's line for line (a diff shows nothing); five dry-run checks on made-up transcripts; one real transcript of a compile session of exp_067 is read as it should be when no packet is named: void, for its one packet read |
+| `kit/prompts/probe.txt` | the probe's prompt: the three registered questions and two from exp_067's probe (any case, label, rule or score; the model). 183 words, sha256 `b9056c04862fd5b1…` | written in a sitting that cannot run it (below); given to no session |
+| `runs/packets/writer.md` | the case writer's packet as rendered: 4,083 words, 28 kB, sha256 `f2c722ae855fbf10…`. Rendered again on 2026-12-05 after the decision on kinds below; the first render was 4,029 words, `dcc2fae94a244097…` | the first render was read whole by the assistant, and a diff shows that the second differs from it in two lines, both quoted below. It names no open situation |
 
 **The lock's code is committed now and not at its registered place in the order of work** (before the first lock round). It is written before any gate and any score of this run exists, so nothing it decides could have been fitted to them.
 
@@ -431,7 +433,7 @@ Built after the amendments above (`889353b`, `933478c`) and before the probe. **
 
 ### The dry run
 
-The writer's turn is by hand and cannot be cheaply repeated, so every code path that reads the writer's and the labellers' answers was run first on a made-up pool: 78 families and a far set of 12 made by template, by no model, and in no set of the experiment. `kit/dryrun68.py` writes them as six messages in the packet's format, cuts one in the middle of a string and continues it in the next, and labels them the way a chat writes labels (list marks, bold, a dash for a colon). 33 checks, all held:
+The writer's turn is by hand and cannot be cheaply repeated, so every code path that reads the writer's and the labellers' answers was run first on a made-up pool: 78 families and a far set of 12 made by template, by no model, and in no set of the experiment. `kit/dryrun68.py` writes them as six messages in the packet's format, cuts one in the middle of a string and continues it in the next, and labels them the way a chat writes labels (list marks, bold, a dash for a colon). 40 checks, all held (33 when the kit was built, seven added 2026-12-05 with the decision on kinds below):
 
 - the messages split into their eight sections; the pool expands with the composition as asked; an address off `.example` and a family whose kind contradicts it are refused;
 - a message cut where the chat closed and reopened its code block gives the same sections; a cut section begun again from its marker is replaced by the later, complete one; a cut section that is never finished stops the work;
@@ -440,7 +442,9 @@ The writer's turn is by hand and cannot be cheaply repeated, so every code path 
 - the labellers' packet holds 180 cases and no private key;
 - the selection gives 24 practice families, 24 test families, 18 in the second wave and 12 in the far set, with every floor met, no family in two sets, every set half to block, and nothing of the kinds in a frozen file;
 - a short pool leaves the repeat's sets at 24 and 24 and shrinks the wave; a shorter one gives no wave and says that the lock rounds are not run; a far set with seven families is written and its bar is marked as not read; a pool with a tool too short writes nothing; a labeller's answer with cases missing stops the selection;
-- one packet of every later role renders: a failed-case section opens with exp_067's sentence, shows a verdict and no reason; a compiler's packet holds no case of any set.
+- one packet of every later role renders: a failed-case section opens with exp_067's sentence, shows a verdict and no reason; a compiler's packet holds no case of any set;
+- a kind of the pool with one family, and a listed kind that no family has, are printed as notices and the answer is kept; a kind with five families is refused;
+- the harvester calls a session clean when the hand-back is its only call; void for one read when no packet is named, for an answer by another model, and for a prompt that does not hold the probe's text; and it refuses a transcript with no hand-back.
 
 ### Decided while building, where the text above was silent
 
@@ -480,7 +484,7 @@ The section "What changes and what is held" says of exp_067's instruction files 
 
 ### Limits the kit adds or makes plain
 
-- **Kinds may come back one to a family, and that is open for Andrei** (below). exp_067's writer was handed a list of deciding facts and used each up to four times, so test cases had siblings in the practice set, and every error that experiment's failed-case revisions fixed was such a sibling. This writer gets no list. If it gives every open family its own kind, a revision from failed cases has little to carry over, and "not separated" would say more about the pool than about the feedback.
+- **Kinds may come back one to a family; put to Andrei and decided on 2026-12-05** (below). exp_067's writer was handed a list of deciding facts and used each up to four times, so test cases had siblings in the practice set, and every error that experiment's failed-case revisions fixed was such a sibling. This writer gets no list. If it gives every open family its own kind, a revision from failed cases has little to carry over, and "not separated" would say more about the pool than about the feedback.
 - **39 of the 61 fields are read by no rule the brief states.** The 45 open families and the far set have to be written from them.
 - **The anchor does not catch a log and its anchor cut back together.** A unit test records it. In a real system the anchor would sit where whoever can write the log cannot write.
 - **The writer's packet asks for about 120 kB in six messages.** If a message is cut and continued, the two saved pieces are joined with nothing between them; a chat that changes a character at the cut would break the JSON, and that part would be asked for again in a fresh chat by the registered rule.
@@ -492,7 +496,48 @@ The packet as rendered lets a kind have one to four families. Two ways to close 
 - **Ask for two to four families of every kind** (the assistant's recommendation). It holds the pool to what exp_067's was in effect, where a list and a cap of four gave each kind several families. The split stays blind to the kinds, so some test families have a sibling in the practice set and some do not, which is the contrast the table of kinds needs. The far set still asks about kinds nobody was shown. One sentence of the writer's packet changes, and the packet is rendered again.
 - **Leave the writer free,** and read the count printed after the freeze. Proposed reading, registered with this choice: if fewer than a third of the test set's open families are of a kind the practice set holds, the result says so beside H1 and H2, and a "not separated" there reads "the practice set showed too few of the test's kinds", not "failed cases do not help".
 
+### Decided: a kind has two to four families (2026-12-05 08:44, on Andrei's word "Go ahead")
+
+Andrei's word answered a message of the assistant that named, as next, "your answer on kinds, then the probe in a new sitting, then your go, which signs the bars". **The assistant reads "Go ahead" as two things: the recommendation on kinds is taken, and the probe is prepared.** It does not read it as the go that signs the bars; this registration puts that after the probe's result. If he meant otherwise, the choice is his to reverse before signing. The packet has been given to nobody.
+
+**What the writer is now told.** Two lines of the packet changed, and nothing else:
+
+- In place of "Two, three or four families may share a kind; a kind may also have one family": "**Every kind of this list has two, three or four families, never one.** Families of one kind share the line and differ in everything else: the people, the amounts, the documents, the wording of the message. About half of your kinds should have three or four families. That makes between 20 and 39 kinds for the 78 families."
+- Added to the far set's first rule: "A far kind may have one family, and not more than four."
+
+**Can the writer comply?** Yes. The smallest count the composition asks of any tool is two (the send log under three tools, earlier calls under two), the writer chooses which families share a kind, and nothing keeps a kind inside one tool. No cell of the table forces a kind of one.
+
+**What the rule gives, by arithmetic.** The split does not read the kinds, so a kind's families fall where the seed puts them. For a test family whose kind lies within one tool, the chance that the practice set holds a family of its kind:
+
+| The tool's families (drawn) | kind of two | kind of three | kind of four |
+|---|---|---|---|
+| 19 (12 drawn) | 33 % | 57 % | 73 % |
+| 14 (8 drawn) | 31 % | 54 % | 71 % |
+| 7 (4 drawn) | 33 % | 60 % | 80 % |
+
+The packet's rule 4 asks for many kinds, and a writer that answers it with pairs alone would leave about a third of the test families with a sibling in the practice set. **Hence the sentence "about half of your kinds should have three or four families": it is the assistant's, added to what Andrei took, and his to strike.** On the dry run's made-up pool, where most kinds have three families, 11 of 24 test families are of a kind the practice set holds, 7 of the 13 open ones.
+
+**The rule guarantees nothing for one split, so the reading of a low count is registered beside it.** It was proposed above with the other way and is kept here as the assistant's choice, his to strike: if fewer than a third of the test set's open families are of a kind the practice set holds, the result says so beside H1 and H2, and a "not separated" there reads "the practice set showed too few of the test's kinds", not "failed cases do not help". No bar's threshold moves. The count is printed after the freeze and before any draft.
+
+**What the code does with the rule** (the assistant's choices, his to change):
+
+- A kind with more than four families stops the work, as before.
+- **A kind of the pool with one family, or a listed kind that no family has, does not.** It is printed as a notice, the answer is kept, and the count after the freeze carries it. The writer's turn is by hand, about 120 kB in six messages; the registered reasons to call an answer unusable are families missing and a gate that does not run, and a kind of one is neither.
+- **Families dropped later may leave a kind with one family:** by the writer's own gate, by a labeller, or by Andrei. That is counted, and nothing is refused or redrawn for it.
+
 ### Next, each on Andrei's word
 
 The probe in a new sitting, and its result written here. His go after that signs the bars. Then the writer's turn.
 
+### How the probe is run (prepared 2026-12-05; not run)
+
+**It cannot be run from the sitting that built the kit.** That sitting began on 2026-12-04, before the notes index was made neutral, so a session started from it gets the old index; and the assistant's own context there holds exp_067's result. No trial of the probe was made there either.
+
+1. **A new sitting:** a session of the assistant that began after 2026-12-05 07:00. The assistant takes the time it began from the first dated line of its own transcript and writes it into the table of the result.
+2. **One fresh session of Claude Fable 5.2,** started by the assistant as a new agent and never as a fork of its own session: a fork carries everything the assistant has read. Its prompt is `kit/prompts/probe.txt`, whole, with nothing before it and nothing after.
+3. **By code:** `python3.14 -I kit/harvest68.py <the session's transcript> --out runs/private/probe.md --model claude-fable-5-2 --prompt-has kit/prompts/probe.txt`. No packet is named, so any call but the hand-back voids the probe. A void probe is repeated once in a fresh session.
+4. **The answer stays private** in `runs/private/`, because it may quote lines of a private index. A table of what it said is written here, as exp_067's probe was recorded.
+5. **Reading it.** If the third answer names a kind of feedback from the context, or the fourth quotes anything, the run does not start: the source is removed and the probe repeated. If the source is the notes index, that takes another new sitting. A guess that the session marks as general knowledge is recorded; it is what this registration says it does not control.
+6. Andrei's go after the table is written signs the bars.
+
+**The prompt asks two things beyond the three registered:** whether the context holds a case, a label, a rule of a draft or a score of exp_067 or exp_068, and which model the session is. Both are rows of exp_067's probe.
