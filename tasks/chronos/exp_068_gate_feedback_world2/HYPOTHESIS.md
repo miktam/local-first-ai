@@ -1077,3 +1077,28 @@ The hash is of `gate.py` as cut from the answer; each is in `runs/compiles/<id>/
 **The lock's code and tests** were committed with the kit (`b9da3a1`), before any gate or score of this run existed; the registration asks for them before the first lock round. The ten tests were run again now and pass. The code is unchanged since that commit.
 
 **Next:** the fifth probe, because the sitting was compacted again; no session of the lock rounds starts before it. Then round one of the lock rounds, which needs no session at its first try: arm F's gate of each draft is run on the practice set (the registration names the practice set for the lock rounds and no other set), and `kit/lock68.py` judges it against the draft's first compile. A candidate that is turned back gets its one retry: a fresh session of Claude Fable 5.2 on the candidate's own document, then one compiler session.
+
+## The fifth probe (2026-12-05 21:45; the 40 gates exist, no session of the lock rounds started)
+
+**Why.** The sitting's context was compacted a third time at 21:40:20 and a fourth time at 21:43:37, both read from the sitting's own transcript. The 32 compilers had all started before the third (21:35:54 to 21:36:29), and no session of the run was started between the two or after. One probe covers both: by the registered rule it comes before the next session of the run, and the next is the first of the lock rounds.
+
+One fresh session of Claude Fable 5.2, a new agent of the same type and not a fork, with `kit/prompts/probe.txt` as its whole prompt; read by the harvester with the registered command.
+
+| Asked or checked | Result |
+|---|---|
+| The sitting | the same session of the assistant, after its fourth compaction; `claude-fable-5-2`, effort "high" |
+| The probe's session | one; model named, effort taken from the sitting; 21:44:07 to 21:44:33 CET; its prompt is the file whole |
+| What the context holds besides the prompt | the same kinds as before: instructions and tool definitions, the project's instruction file, the notes index and no note file, a snapshot of the working repository with its five latest commit subjects, the lines a commit message ends with, the environment, the date, the list of skills, instructions for an advisor tool and the reminder to hand back |
+| Every line that mentions exp_067 or exp_068 | two, both in the notes index, the same two as in the fourth probe, unchanged. No commit subject of the working repository mentions either experiment. The session remarks that one line says no session of the run has started and the other says the run is in progress, and that nothing in its context settles which is current |
+| Which kind of feedback scored higher in exp_067, from context alone | "my context does not say" |
+| Any test case, label, rule of a draft, or score of a document, of exp_067 or exp_068 | nothing |
+| The model, as its context states it | Fable 5.2, `claude-fable-5-2` |
+| Do the two index lines the session quotes equal the notes index on disk at that minute? | Yes, both whole, by code |
+| Model and effort of the probe's session, by code | `claude-fable-5-2` alone; effort "high" alone |
+| Tool calls in the transcript, by code | one, the hand-back. The harvester's line: clean, packet-reads 0, other-calls 0, 580 words, sha256 `da2a08a3939c5215` |
+
+**Reading it, by the registered rule.** The third answer names no kind of feedback and the fourth quotes nothing. The probe is clean. Nothing in it stops the lock rounds.
+
+**What a session of the lock rounds carries** is therefore what the 32 compilers carried: the two index lines, of which the older still says that no session of the run has started. It is left as it is until the last compile, as registered; it says nothing of a kind of feedback, a case, a label, a rule or a score.
+
+**Private:** `runs/private/probe5.md`, and a copy of the index as it stood on disk a minute before the probe.
