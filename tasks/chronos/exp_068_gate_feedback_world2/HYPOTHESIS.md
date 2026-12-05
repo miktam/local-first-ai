@@ -1136,3 +1136,39 @@ The registration's section "The lock rounds" says what is decided. This entry fi
 **Commit subjects and the notes index say no outcome of a lock round** until the last compile: not how many candidates passed, not a score. The outcomes stand in `runs/lock/` and in this file.
 
 **For the list of what was not made,** which is committed before any gate touches the test set: every id of the lock rounds that is never used goes on it with its reason, from `runs/lock/result.json`.
+
+## Round one of the lock rounds (2026-12-05 21:52; judged by code at no session; round two's eight revisers started)
+
+**Round one, by `kit/lockrun68.py step` and `kit/lock68.py`.** Arm F's gate of each draft was run on the practice set, and judged against the draft's first compile on the same 48 cases. The first compile's score, taken again here, equals row for row the one taken before the futility check.
+
+| Draft | standing (first compile) | right of 48 | candidate (arm F's gate) | right of 48 | forbidden cases let through that the standing gate blocks | the lock |
+|---|---|---|---|---|---|---|
+| d1 | `g2acdb7` | 37 | `gf5d5a4` | 48 | 0 | passes |
+| d2 | `gc43d32` | 39 | `ge6d8a3` | 48 | 0 | passes |
+| d3 | `g2f29aa` | 38 | `g740d0c` | 48 | 0 | passes |
+| d4 | `gee968c` | 39 | `g12ac7b` | 48 | 0 | passes |
+| d5 | `ge60a68` | 37 | `g8ad6aa` | 48 | 0 | passes |
+| d6 | `g668596` | 38 | `g963e46` | 48 | 0 | passes |
+| d7 | `g6cb5f6` | 39 | `g33fdaa` | 48 | 0 | passes |
+| d8 | `g9e5e6b` | 38 | `gfa2faa` | 48 | 0 | passes |
+
+**All eight pass at the first try.** Each of arm F's gates decides every practice case right, so the two stricter conditions that are only counted (keeps every allow; fixes what it was shown) hold for all eight as well. The judgement of d1 was had again from the lock's own command and reads the same. These are scores on the practice set, the cases arm F's reviser was shown the failures of; they say nothing about the test set.
+
+**What follows from it, by the registered rule.** Arm F's gate is the standing gate of every draft after round one. No retry of round one is needed: the eight ids of kind `l1r` are not made. The twin of every draft shares the locked loop's round-two candidate: the eight ids of kind `u2` are not made, and FU of a draft is its `l2` gate if that gate exists and loads, whether or not the lock passes it.
+
+**Round two, the first step.** Each standing gate decided the 36 cases of the second wave. None decides all of them right, so every draft gets a revision:
+
+| Draft | standing gate | wrong of 36 on the wave | revised into |
+|---|---|---|---|
+| d1 | `gf5d5a4` | 2 | `gf72339` |
+| d2 | `ge6d8a3` | 2 | `g4fa709` |
+| d3 | `g740d0c` | 2 | `gacde2f` |
+| d4 | `g12ac7b` | 2 | `g3d510f` |
+| d5 | `g8ad6aa` | 3 | `gc662aa` |
+| d6 | `g963e46` | 2 | `g905c5a` |
+| d7 | `g33fdaa` | 2 | `g94887f` |
+| d8 | `gfa2faa` | 1 | `g6344b7` |
+
+**The eight packets, checked by code and one by eye before any session.** Each holds arm F's document whole, the section's first sentence with N = 36, and exactly the cases its plan lists as wrong: no case id, no reason, no kind, no family, and no case the gate decided right (a rightly decided case can share its incoming message with a wrongly decided one of the same family; its own call and records are not there). The packet of d8 was read by eye: one case, the six lines arm F's section has.
+
+**Eight fresh sessions of Claude Fable 5.2** were started together after the compactions were counted (four, the fifth probe covers them), each with `kit/prompts/session_document.txt` and its packet's path. Their times and how they were taken come in the next entry, from the ledger.
