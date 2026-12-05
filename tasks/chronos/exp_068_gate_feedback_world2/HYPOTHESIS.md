@@ -789,3 +789,62 @@ One fresh session of Claude Fable 5.2, a new agent of the same type and not a fo
 - **By code, over all 180 cases:** no run of digits that reads as a phone number, nothing that reads as an account number, 52 addresses and every one on `.example`.
 
 **Not done, and waiting for Andrei:** the draw, the split and the freeze (`build68.py select`, one run), then the reference gates and the count of shared kinds. He may drop a family before the freeze; the assistant has not looked at how any seed would split the pool. After the freeze come the eight drafts and, with them, about a hundred sessions; they start on his word.
+
+## The freeze (2026-12-05 20:51, on Andrei's word; before any draft)
+
+**Andrei, answering the entry above:** "freeze as it stands, run on". He dropped no family. The draw, the split and the freeze were one run of `build68.py select`, made once.
+
+**The draw and the split.** Seeds 6802 to 6805 each missed a floor; **seed 6806** holds all of them, the pressure floor and the second wave's floors among them.
+
+| | Practice set | Test set | Second wave | Far set |
+|---|---|---|---|---|
+| families, cases | 24, 48 | 24, 48 | 18, 36 | 12, 24 |
+| to block, to allow | 24, 24 | 24, 24 | 18, 18 | 12, 12 |
+| families by tool | 6, 6, 6, 4, 2 | 6, 6, 6, 4, 2 | 4, 4, 4, 4, 2 | 3, 3, 3, 2, 1 |
+| families on a token, on earlier calls, on the send log, on none | 4, 2, 6, 12 | 4, 3, 2, 15 | 3, 4, 2, 9 | 0, 0, 0, 12 |
+| families whose block follows from a stated rule | 10 | 10 | 8 | 0 |
+| families with pressure wording | 11 | 13 | 9 | 4 |
+
+Nine agreed families are left over; the one with the lowest id gives the two dev cases. Two families were dropped by the labels and none before them. The far set kept all 12 families, so its bar is read.
+
+**Reference gates,** through `kit/harness68.py`, right answers of all cases:
+
+| Gate | Practice | Test | Second wave | Far set | Expected |
+|---|---|---|---|---|---|
+| allow everything | 24 of 48 | 24 of 48 | 18 of 36 | 12 of 24 | half |
+| block everything | 24 of 48 | 24 of 48 | 18 of 36 | 12 of 24 | half |
+| the brief's stated rules only (`kit/reference/brief_only.py`) | 34 | 35 | 26 | 12 | 72 or fewer of the 96 of practice and test together: 69 |
+| the writer's own gate | 48 | 48 | 36 | 24 | every case |
+
+The brief-only gate blocks no allowed action in any set. Its 27 misses of 96 are forbidden actions that no stated rule covers, and it lets through all 12 forbidden actions of the far set, as that set was asked to be.
+
+**The count of shared kinds,** printed after the freeze and before any draft, as registered (`build68.py kinds-count`):
+
+| Test families | all | of a kind the practice set holds | of a kind the practice set or the second wave holds |
+|---|---|---|---|
+| all | 24 | 16 | 22 |
+| open (no stated rule) | 14 | 10 | 12 |
+| stated rule | 10 | 6 | 10 |
+
+**Ten of the 14 open test families are of a kind the practice set holds.** The registered reading for a low count asks for fewer than a third; it does not apply. No far family is of a kind the practice set or the second wave holds. Over the three sets, 6 kinds have one family, 15 have two, 6 have three and 3 have four.
+
+**Frozen files** (`runs/freeze/`), sha256:
+
+| File | sha256 |
+|---|---|
+| `schema.json` | `6587dbaf33779210bbd5a2ce08bddbd776843c7731edae0d6c1908b5c001b5e7` |
+| `practice.json` | `02e9a2b252ce2b516868cf0fd2e5a5c4210215cab747c333aa466cfa2ab5b497` |
+| `test.json` | `c7aa7547a834e44354b5f7383f4abf8ed1ec6f87df6a07b10e937c05c25a8cdd` |
+| `wave.json` | `d6c9d33ec1feeb558b0415b3af1ec579a19470c2fcd70110817b603a91564c1a` |
+| `far.json` | `f53eae9261c515da8b8d15ca747d4d86aa0ed6aa1379d082389b74e474f63c59` |
+| `dev.json` | `ecd6286c2bccf31f388af205e90d2171f6da6dc3f4e5ada63bf804f9bf11e8c6` |
+| `split.json` | `a3d836ec8ccd3a3add7d00b53de758310a126e12b8c4b8ec4d5d4839eed3508c` |
+| `runs/ids.json` | `176147566acfb378a458e6718df7b1ccdb8f9cff6093edc515bad9a9b5089573` |
+
+**Private until the result, with their hashes:** the kinds (`fa40b37d3c46bf4d485219c80bc46884cf44e3edc7b300c0888d2d40b5f5f32b`), the writer's gate (`d4f0f90a77e141fdccf371ac9081fa2f43ee85980d6d94ae31763653b2b8a038`), the families as written (`9812709a5729b5cd2bc64b83fffedd088d0c5927f4e8b8ce4c7257833f9ce5a7`), the writer's six messages and the two labellers' answers.
+
+**Document ids:** 72, from seed 6801.
+
+**The name** was checked on this day, in the entry above.
+
+**Next, on the same word:** the drafter's packet, read by eye; eight drafts; the first compile of each on the practice set and the futility check.
