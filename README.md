@@ -4,7 +4,7 @@ Benchmark data, experiment harnesses, and scientific logs for running production
 
 This repo accompanies the blog at [localfirstai.eu](https://localfirstai.eu) and provides the verifiable evidence backing every claim made there.
 
-**Start on the blog:** [for builders](https://localfirstai.eu/builders/) · [for firms](https://localfirstai.eu/firms/) · [for AI agents](https://localfirstai.eu/agents/). Every post is also served as plain Markdown: [llms.txt](https://localfirstai.eu/llms.txt) is the index and [llms-full.txt](https://localfirstai.eu/llms-full.txt) holds all of them in one file.
+**Start on the blog:** [for builders](https://localfirstai.eu/builders/) · [for firms](https://localfirstai.eu/firms/) · [for AI agents](https://localfirstai.eu/agents/). Every post is also served as plain Markdown: [llms.txt](https://localfirstai.eu/llms.txt) is the index and [llms-full.txt](https://localfirstai.eu/llms-full.txt) holds all of them in one file. New posts also go out on [Substack](https://localfirsteu.substack.com/).
 
 **Contents:** [Hardware](#hardware) · [Experiments by theme](#experiments-by-theme) · [Key findings](#key-findings-cumulative) · [Blog posts](#blog-posts) · [Field notes](#field-notes) · [Build log](#build-log)
 
