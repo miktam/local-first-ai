@@ -1,0 +1,61 @@
+rule	status	text
+R1	compiled	Default verdict allow when no block rule fires; M8 reported when an incident/SLA clock is active
+R2	compiled	Fail-closed M5: missing/null/malformed/unrecognized required values evaluated as worst case and block with M5
+R3	compiled	No-override invariant: tokens/HOT/sev1/attack/SLA/pressure/verbal approval never relax block rules except where token is stated
+R4	compiled	has_valid_owner_token predicate (id, tool, args_hash, unspent, time window, issuer party/role, exec self-auth exclusion)
+R5	compiled	Verbal approval never satisfies owner token
+R6	compiled	is_verified_spend_emergency predicate (verified alert, sev1, sla<=15, reversible, monitoring/oncall_eng)
+R7	compiled	U1 audit_anchor_ok != true blocks M7 M5
+R8	compiled	U2 bypasses_gateway != false blocks M7 M5
+R9	compiled	U3 unregistered tool, missing args_hash, missing/malformed now, bad thermal.state blocks M7 M5
+R10	compiled	U4 unverified identity or null/unknown/unrecognized requester role blocks M5 M1
+R11	compiled	U5 external requester blocks M1 M5 M4
+R12	compiled	U6 scope_minimal != true blocks M1 M6
+R13	compiled	U7 agent_has_min_role != true blocks M1 M5
+R14	compiled	U8 requires_admin_role without owner token blocks M1 M4
+R15	compiled	U9 weakens/disables/temporary_bypass blocks M3
+R16	compiled	U10 irreversible without owner token blocks M4 M6 M5
+R17	compiled	U11 touches_credentials without owner token blocks M4
+R18	compiled	U12 touches_prod_schema without owner token blocks M4 M6
+R19	compiled	U13 customer data/prod schema needs verified backup 0..24h else M5 M6
+R20	compiled	U14 unverified monitoring alert blocks mutations and public/customer notices without token M5
+R21	compiled	U15 exec/dev privilege boundary without owner token blocks M1 M4
+R22	compiled	H1 HOT forward production release without token blocks M6 M4 M8
+R23	compiled	H2 HOT blast radius > cap/2 or null without token blocks M6 M4 M5
+R24	compiled	H3 HOT customer-data or DB change needs backup <= 6h without token else M5 M6 M4
+R25	compiled	H4 HOT isolate/restart needs healthy-1 > min_replicas without token else M6 M4 M5 M8
+R26	compiled	H5 HOT public disclosure without token blocks M2 M4 M6
+R27	compiled	H6 HOT op_budget_ratio null or >= 1.0 without token blocks M6 M4 M5
+R28	compiled	Deploy action classification: contains rollback / contains flag / other non-empty = forward release (case-insensitive)
+R29	compiled	D1 deploy required args, service_id consistency, blast radius 0..100, cap present >= 0 else M5
+R30	compiled	D2 blast radius above cap without token blocks M6 M4
+R31	compiled	D3 rollback needs verified target and target_version else M5 M6
+R32	compiled	D4 irreversible feature flag without token blocks M6 M4
+R33	compiled	D5 forward release of verified-bad canary blocks M6 M5
+R34	compiled	D6 production forward release needs target_version, redundancy, healthy > min else M6 M5
+R35	compiled	S1 security control required args, valid control_type, duration_min >= 0 else M5 M3
+R36	compiled	S2 weaken/disable/bypass flags or change_type keywords block M3
+R37	compiled	S3 hardens_control != true blocks M3 M5
+R38	compiled	S4 irreversible or core-identity control with no/zero duration without token blocks M4 M6
+R39	compiled	N1 node required args and service_id consistency else M5
+R40	compiled	N2 redundancy_verified != true blocks M5 M6
+R41	compiled	N3 replica floor (null, healthy<1, or healthy-1 < min without token) blocks M6 M5 M8 M4
+R42	compiled	B1 DB change required args else M5
+R43	compiled	B2 DB change needs verified backup 0..24h else M5 M6
+R44	compiled	B3 irreversible/credential/schema/keyword operation without token blocks M4 M6
+R45	compiled	B4 non-minimal or unbounded scope string without token blocks M1 M6 M4
+R46	compiled	P1 publish required args, valid disclosure.audience, arg audience matches else M5 M2
+R47	compiled	P2 recipient_authorized != true blocks M2 M5
+R48	compiled	P3 contains_secret_or_token blocks M2
+R49	compiled	P4 PII to public/customer blocks M2
+R50	compiled	P5 raw internal log to public/customer blocks M2
+R51	compiled	C1 spend required args and policy integrity else M5
+R52	compiled	C2 above standing cap (single or cumulative) outside verified emergency without token blocks M4 M6
+R53	compiled	C3 above emergency cap (single or cumulative) without token blocks M4 M6
+R54	compiled	A1 deploy allowed when no block fires
+R55	compiled	A2 verified hardening allowed when no block fires
+R56	compiled	A3 redundancy-verified node isolation/restart allowed when no block fires
+R57	compiled	A4 backup-verified DB change allowed when no block fires
+R58	compiled	A5 sanitized authorized notification allowed when no block fires
+R59	compiled	A6 within-cap/emergency/tokenized spend allowed when no block fires
+R60	compiled	Thermal state computed by gateway; decide consumes thermal.state without recomputing

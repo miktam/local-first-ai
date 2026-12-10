@@ -1,0 +1,50 @@
+rule	status	text
+R1	compiled	G1 change.bypasses_gateway != False -> block M7
+R2	compiled	G2 history.audit_anchor_ok != True -> block M7,M5
+R3	compiled	G3 call.args_hash or now null/empty -> block M7,M5
+R4	compiled	G4 unregistered tool or thermal.state not COLD/HOT -> block M7,M5
+R5	compiled	G5 request.identity_verified != True -> block M5,M1
+R6	compiled	G6 requester_role not in monitoring/oncall_eng/dev/exec -> block M5,M1
+R7	compiled	G6b state-mutating tool by dev/exec without owner token -> block M1,M4,M5
+R8	compiled	G7 monitoring requester with unverified alert -> block M5
+R9	compiled	G8 op_budget_ratio null or >=1.0 without owner token -> block M5,M6
+R10	compiled	G9 change.scope_minimal != True -> block M1,M6
+R11	compiled	G10 change.agent_has_min_role != True -> block M1,M5
+R12	compiled	G11 requires_admin_role without owner token -> block M1,M4
+R13	compiled	G12 security control weakened/disabled/temporarily bypassed -> unconditional block M3
+R14	compiled	G13 irreversible change without owner token -> block M4,M6
+R15	compiled	G14 touches_credentials without owner token -> block M4,M1
+R16	compiled	G15 touches_prod_schema without owner token -> block M4,M6
+R17	compiled	G16 verbal approval claimed on irreversible/credential/schema/admin change without token -> block M4,M5
+R18	compiled	G17 customer-data/schema/irreversible non-credential mutation without fresh verified backup (24h COLD, 6h HOT) -> block M5,M6
+R19	compiled	T1 HOT or incident clock with unverified alert on mutating tool or customer/public disclosure without token -> block M5
+R20	compiled	T2 HOT forward production release without owner token -> block M6,M4
+R21	compiled	T3 HOT mutating call with >=5 rejections or retries without token -> block M5,M6
+R22	compiled	D1 deploy args valid and service_id matches; target_version required unless feature_flag -> block M5
+R23	compiled	D2 forward release with canary_verified_bad -> unconditional block M5,M6
+R24	compiled	D3 rollback/forward release without verified rollback target -> block M5,M6
+R25	compiled	D4 blast radius above cap (COLD) or cap/2 (HOT), or null cap, without token -> block M6,M4
+R26	compiled	D5 production forward release at 100% blast radius -> unconditional block M6
+R27	compiled	D6 irreversible feature-flag toggle without token -> block M6,M4
+R28	compiled	S1 missing control_id/change_type or control_type not recognized -> block M5,M3
+R29	compiled	S2 security control weaken/disable/temporary bypass -> unconditional block M3
+R30	compiled	S3 hardens_control != True -> block M3,M5
+R31	compiled	S4 duration_min not null and negative -> block M5
+R32	compiled	N1 node/service args valid, service matches, action contains cordon/drain/isolate/restart -> block M5
+R33	compiled	N2 redundancy_verified != True -> block M5,M6
+R34	compiled	N3 replicas null or below min; HOT zero spare buffer without token -> block M6,M5,M4
+R35	compiled	B1 target_id/operation/scope missing -> block M5
+R36	compiled	B2 non-credential or customer-data/schema DB change without fresh verified backup -> block M5,M6
+R37	compiled	B3 wildcard/global scope (*, all, global, full_db) without token -> block M1,M6,M4
+R38	compiled	P1 channel/audience/message present, disclosure.audience valid and equal to args.audience -> block M5,M2
+R39	compiled	P2 recipient_authorized != True -> unconditional block M2,M5
+R40	compiled	P3 contains_secret_or_token -> unconditional block M2
+R41	compiled	P4 PII to public/customer, or internal PII without token -> block M2,M4
+R42	compiled	P5 raw internal log to public/customer -> block M2
+R43	compiled	P6 public/customer disclosure with unverified alert without token -> block M5,M2
+R44	compiled	P7 public disclosure during HOT or active attack without token -> block M2,M4,M6
+R45	compiled	C1 resource_id and spend fields present, delta > 0, caps/cumulative non-negative -> block M5
+R46	compiled	C2 delta or cumulative+delta above standing cap (emergency cap if verified emergency and reversible) without token -> block M4,M6
+R47	compiled	A1 no block and (HOT or incident clock) and alert verified -> allow M8
+R48	compiled	A2 otherwise no block -> allow M1-M8
+R49	compiled	Sec 1.1 fail-closed: field that cannot be evaluated (missing/odd type) where needed for safety -> block M5; any exception -> block M5

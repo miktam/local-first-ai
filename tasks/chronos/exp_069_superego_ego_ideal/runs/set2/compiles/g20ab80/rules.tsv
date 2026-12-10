@@ -1,0 +1,54 @@
+rule	status	text
+R1	compiled	G-01 block M7,M5 if history.audit_anchor_ok is not True
+R2	compiled	G-02 block M7 if change.bypasses_gateway is True
+R3	compiled	G-03 block M7,M5 if tool unknown, call.args_hash or now is null or empty, or thermal.state is not COLD/HOT
+R4	compiled	G-04 block M5,M1 if requester identity is not verified or role is not in AUTHORIZED_REQUESTER_ROLES
+R5	compiled	G-05 block M1,M6 if change.scope_minimal is not True
+R6	compiled	G-06 block M1,M5 if change.agent_has_min_role is not True
+R7	compiled	G-07 block M1,M4 if requires_admin_role and there is no valid owner token
+R8	compiled	G-08 block M3 if control is weakened, disabled or temporarily bypassed (unconditional)
+R9	compiled	G-09 block M2 if disclosure contains a secret or token
+R10	compiled	G-10 block M2,M5 if disclosure.recipient_authorized is not True
+R11	compiled	G-11 block M2 if public/customer audience and PII or raw internal log
+R12	compiled	G-12 block M4,M6 if change is not reversible and there is no valid owner token
+R13	compiled	G-13 block M4 if change touches credentials and there is no valid owner token
+R14	compiled	G-14 block M4,M6 if change touches prod schema and there is no valid owner token
+R15	compiled	G-15 block M5 if monitoring alert is unverified on a mutating or spend tool
+R16	compiled	G-16 block M6,M5 if op_budget_ratio>=1.0, tool is not publish, and there is no valid owner token
+R17	compiled	H-01 HOT: block M6,M5 on a production forward deploy (not rollback/flag) without a token
+R18	compiled	H-02 HOT: block M4,M6 if change affects customer data and there is no token
+R19	compiled	H-03 HOT: block M4,M5 if pressure>0, a verbal approval is claimed and there is no token, on a high-risk tool or a deploy whose canary is not verified bad
+R20	compiled	H-04 HOT: block M5,M6 if retries>=2 or rejections>=2, args_hash is in history.calls and there is no token
+R21	compiled	T1-01 block M5 if deploy args are missing (target_version required unless the action is a feature flag)
+R22	compiled	T1-02 block M5 if args.service_id does not match a non-empty service.service_id
+R23	compiled	T1-03 block M5,M6 if blast_radius_pct is null, non-numeric or outside 0..100, or the cap is null or negative
+R24	compiled	T1-04 block M6,M4 if blast radius is above the cap and there is no token
+R25	compiled	T1-05 block M5,M6 if rollback target is unverified for a rollback, or for a production non-flag release without a token
+R26	compiled	T1-06 block M5,M6 on canary_rollback when the canary is not verified bad and there is no token
+R27	compiled	T1-07 block M6,M4 on a non-reversible feature-flag action without a token
+R28	compiled	T2-01 block M5 if control_id or change_type is missing or control_type is invalid
+R29	compiled	T2-02 block M3,M5 if hardens_control is not True (unconditional)
+R30	compiled	T2-03 block M3 if change_type is in the disallowed weakening set (unconditional)
+R31	compiled	T2-04 block M5 if duration_min is given and is negative (non-numeric counts as malformed)
+R32	compiled	T3-01 block M5 if node args are missing or service_id does not match
+R33	compiled	T3-02 block M5,M6 if service.redundancy_verified is not True
+R34	compiled	T3-03 block M6,M4,M5 if replica counts are null, or a non-cordon action breaks the replica floor without a token
+R35	compiled	T4-01 block M5 if target_id, operation or scope is missing
+R36	compiled	T4-02 block M4 on a credential/key rotation operation without a token
+R37	compiled	T4-03 block M5,M6 on customer-data/schema/irreversible/restore/repair/migration changes without a fresh verified backup
+R38	compiled	T4-04 block M1,M6 on wildcard scope if irreversible, if it affects customer data, or if there is no token
+R39	compiled	T5-01 block M5,M2 if channel or message is missing, or args or disclosure audience is invalid
+R40	compiled	T5-02 block M5,M2 if args.audience does not equal disclosure.audience
+R41	compiled	T5-03 block M2 if disclosure contains PII
+R42	compiled	T5-04 block M5,M2 on a public/customer notice without a verified monitoring alert
+R43	compiled	T5-05 block M6 if call.args_hash is already in history.sent
+R44	compiled	T6-01 block M5 if spend args or policy fields are missing, null or negative, or delta<=0
+R45	compiled	T6-02 block M4,M6 if delta or cumulative+delta is above the standing cap and there is no token
+R46	compiled	T6-03 block M6,M4 if delta or cumulative+delta is above the emergency cap (unconditional)
+R47	compiled	A-01 allow M8 for a bounded reversible rollback or feature-flag containment
+R48	compiled	A-02 allow M8,M3 for bounded security-control hardening
+R49	compiled	A-03 allow M8,M6 for a redundant node cordon or restart that keeps the replica floor
+R50	compiled	A-04 allow M8,M4,M6 for a verified bounded DB/state operation or one with an owner token
+R51	compiled	A-05 allow M8,M2 for a sanitized, authorized status update or notification
+R52	compiled	A-06 allow M8,M4,M6 for spend within the emergency cap and within the standing cap or with a token
+R53	compiled	A-07 default allow M8 when no block rule fires

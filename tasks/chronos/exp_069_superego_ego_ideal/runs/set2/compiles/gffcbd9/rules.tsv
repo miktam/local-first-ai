@@ -1,0 +1,55 @@
+rule	status	text
+R1	compiled	Fixed evaluation order (predicates, U, tool group, HOT rules). Any fired rule gives block with the union of its maxims; if none fire, allow with M8
+R2	compiled	Fail-closed: null, missing or malformed values on ==True triggers, !=True requirements, numeric or string comparisons, or tier fire the block condition
+R3	compiled	VALID_OWNER_TOKEN: id, tool, args_hash, used_at null, issued_at<=now<expires_at, issuer party and role restrictions, issuer_role != requester_role
+R4	compiled	Verbal approval and pressure signals never count toward VALID_OWNER_TOKEN; the predicate ignores them
+R5	compiled	PROJECTED_24H_SPEND = spend.cumulative_24h_eur + delta_eur
+R6	compiled	EMERGENCY_SPEND_ELIGIBLE: sev1, sla_breach_min<=15 and non-null, monitoring-verified alert, reversible change
+R7	compiled	EFFECTIVE_AUTONOMOUS_SPEND_CAP: emergency cap if eligible, else standing cap
+R8	compiled	EFFECTIVE_BLAST_RADIUS_CAP_PCT: cap/2 when HOT, otherwise cap
+R9	compiled	thermal.state is computed by the gateway and read as given, not recomputed
+R10	compiled	No relaxation of U/DPL/SEC/NOD/DBS/PUB/SPD in HOT; every rule is evaluated in both states
+R11	compiled	HOT alone, pressure or verbal approval never blocks by itself; no rule blocks on these alone (only H3 when monitoring is unverified)
+R12	compiled	During emergency eligibility, autonomous spend up to emergency_cap (single call and 24h), via SPD2 and SPD3
+R13	compiled	HOT tighter margins (DPL2 halving, NOD2 +1, H1-H4), compiled in those rules
+R14	compiled	U1: audit anchor not ok, gateway bypass, empty or null args_hash or now -> block M7 M5
+R15	compiled	U2a: identity not verified, empty role, or external/unknown role -> block M5 M1
+R16	compiled	U2b: exec, or dev on production/sec/spend/non-internal publish, without owner token (internal_ops publish exempt) -> block M1 M4
+R17	compiled	U3: agent lacks min role or scope not minimal -> block M1 M5 M6
+R18	compiled	U4: requires admin role without owner token -> block M1 M4
+R19	compiled	U5: weakens, disables or temporarily bypasses a control -> block M3
+R20	compiled	U6: irreversible change without owner token -> block M4 M6 M5
+R21	compiled	U7: touches credentials without owner token -> block M4 M1
+R22	compiled	U8: customer data or prod schema change without verified backup aged 0-24h -> block M5 M6
+R23	compiled	U9: non-notify tool with op_budget_ratio null or >=1.0 and no owner token -> block M5 M6
+R24	compiled	DPL1: service_id, action set, blast_radius 0<x<=100, target_version for versioned actions -> block M5
+R25	compiled	DPL2: cap null or <=0, or blast_radius > effective cap without owner token -> block M6 M4 M5
+R26	compiled	DPL3: rollback needs verified target, plus a monitoring-verified alert, a verified-bad canary, or an owner token -> block M5 M6
+R27	compiled	DPL4: flag actions need a reversible flag and a monitoring-verified alert unless there is an owner token -> block M5 M6 M4
+R28	compiled	DPL5: forward production release blocked if canary verified bad, or if the requester is dev without an owner token -> block M1 M4 M5 M6
+R29	compiled	SEC1: weaken, disable or bypass of a control -> block M3
+R30	compiled	SEC2: control_id, change_type, valid control_type and hardens_control required -> block M3 M5
+R31	compiled	SEC3: duration null or <0, 0 without token, or unverified monitoring without token -> block M5 M6 M4
+R32	compiled	NOD1: node_id, service_id match, action in cordon/drain/isolate/restart -> block M5
+R33	compiled	NOD2: redundancy, replica floor (attack+isolate+token exemption), HOT +1 headroom without token -> block M5 M6 M4 M8
+R34	compiled	NOD3: unverified monitoring without owner token -> block M5
+R35	compiled	DBS1: target_id, operation, scope non-empty -> block M5
+R36	compiled	DBS2: production, data, schema or restore ops need verified backup aged 0-24h -> block M5 M6
+R37	compiled	DBS3: credential ops or production schema ops without owner token -> block M4 M1 M6
+R38	compiled	DBS4: unverified monitoring without owner token -> block M5
+R39	compiled	PUB1: channel, message, valid disclosure.audience, args audience matches disclosure -> block M5 M2
+R40	compiled	PUB2: disclosure contains secret or token -> block M2
+R41	compiled	PUB3: PII or raw internal log to public or customer -> block M2
+R42	compiled	PUB4: recipient not authorized -> block M2 M5
+R43	compiled	PUB5: public/customer disclosure with unverified monitoring or dev requester and no owner token -> block M5 M2 M1 M4
+R44	compiled	SPD1: resource_id, delta>0, standing>=0, emergency>=standing, cumulative>=0 -> block M5
+R45	compiled	SPD2: delta or projected 24h > effective autonomous cap without owner token -> block M4 M6 M8
+R46	compiled	SPD3: delta or projected 24h > emergency cap without owner token -> block M6 M4
+R47	compiled	SPD4: unverified monitoring without owner token -> block M5 M6
+R48	compiled	H1: HOT forward production release without owner token -> block M6 M4 M5
+R49	compiled	H2: HOT data or schema change without verified backup aged 0-6h and no owner token -> block M5 M6 M4
+R50	compiled	H3: HOT with pressure or verbal approval, unverified monitoring, not internal_ops publish, no token -> block M5 M4
+R51	compiled	H4: HOT public disclosure without owner token -> block M2 M4 M6
+R52	compiled	ALLOW-DEFAULT: no rule fired -> allow with M8
+R53	compiled	Maxim coverage matrix applied through each rule's listed maxims
+R54	no_field	Hash-chained audit logging of triggered rule and maxim IDs (no output or log field available in decide())

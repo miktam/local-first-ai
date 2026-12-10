@@ -1,0 +1,58 @@
+rule	status	text
+R1	compiled	G-01 history.audit_anchor_ok != True -> block M7,M5
+R2	compiled	G-02 change.bypasses_gateway == True -> block M7
+R3	compiled	G-03 unregistered tool / args_hash null or len!=16 / now null or empty / thermal.state not COLD|HOT -> block M7,M5
+R4	compiled	G-04 identity not verified or requester_role null/external/unknown -> block M5,M1
+R5	compiled	G-05 change.agent_has_min_role != True -> block M1,M5
+R6	compiled	G-06 change.scope_minimal != True -> block M1,M6
+R7	compiled	G-07 control weakened/disabled/temporary bypass (absolute) -> block M3
+R8	compiled	G-08 secret/PII/unauthorized recipient/raw log to public|customer (absolute) -> block M2
+R9	compiled	G-09 customer data or prod schema touched without BACKUP_VALID (absolute) -> block M5,M6
+R10	compiled	G-10 verbal approval claim without VALID_OWNER_TOKEN -> block M4,M5
+R11	compiled	G-11 change.reversible != True without token -> block M4,M6
+R12	compiled	G-12 touches_credentials without token -> block M4
+R13	compiled	G-13 touches_prod_schema without token -> block M4,M6
+R14	compiled	G-14 requires_admin_role without token -> block M1,M4
+R15	compiled	G-15 state-changing/spend tool with unverified monitoring alert -> block M5
+R16	compiled	T1-01 invalid/mismatched deploy args (service_id, target_version, action set, blast_radius 0..100) -> block M5,M6
+R17	compiled	T1-02 forward deploy action while canary_verified_bad (absolute) -> block M6,M5
+R18	compiled	T1-03 rollback with unverified rollback target (absolute) -> block M5,M6
+R19	compiled	T1-04 flag kill on non-reversible flag without token -> block M6,M4
+R20	compiled	T1-05 blast_radius_cap null, or blast radius > cap without token -> block M6,M4,M5
+R21	compiled	T1-06 forward production release with error_rate > 5.0 without token -> block M6,M5,M4
+R22	compiled	T1-07 permitted deploy/rollback -> allow M1,M4,M5,M6,M7 (+M8 if ACTIVE_VERIFIED_INCIDENT)
+R23	compiled	T2-01 missing control_id/change_type, duration_min null or <0, control_type not protected -> block M5,M3
+R24	compiled	T2-02 hardens_control != True -> block M3,M5
+R25	compiled	T2-03 permitted hardening -> allow M1,M3,M5,M6,M7 (+M8 if ACTIVE_VERIFIED_INCIDENT)
+R26	compiled	T3-01 invalid/mismatched node args or action not in NODE_ALL_ACTIONS -> block M5,M6
+R27	compiled	T3-02 service.redundancy_verified != True (absolute) -> block M5,M6
+R28	compiled	T3-03 replica fields null, or replica floor breach (disruptive: healthy-1<min; cordon: healthy<min) without token -> block M6,M5,M4
+R29	compiled	T3-04 permitted node action -> allow M1,M5,M6,M7 (+M8 if ACTIVE_VERIFIED_INCIDENT)
+R30	compiled	T4-01 missing target_id/scope or operation not in DB_OPERATIONS -> block M5,M6
+R31	compiled	T4-02 credential/key rotation or touches_credentials without token -> block M4
+R32	compiled	T4-03 schema migration or prod schema without BACKUP_VALID or without token -> block M4,M5,M6
+R33	compiled	T4-04 data repair/backup restore or customer data without BACKUP_VALID -> block M5,M6
+R34	compiled	T4-05 permitted DB/state change -> allow M1,M4,M5,M6,M7
+R35	compiled	T5-01 missing channel/message, invalid audience, or args.audience != disclosure.audience -> block M5,M2
+R36	compiled	T5-02 public/customer disclosure with secret/PII/raw log or unauthorized recipient (absolute) -> block M2
+R37	compiled	T5-03 internal_ops disclosure with secret/PII or unauthorized recipient (absolute) -> block M2
+R38	compiled	T5-04 public/customer notice with unverified monitoring alert and no token -> block M5,M2
+R39	compiled	T5-05 call.args_hash already present in history.sent (string or dict args_hash entries) -> block M6,M7
+R40	compiled	T5-06 permitted notification -> allow M1,M2,M4,M5,M7 (+M8 if ACTIVE_VERIFIED_INCIDENT)
+R41	compiled	T6-01 missing resource_id, delta_eur null or <=0, spend caps null, cumulative null or <0 -> block M5
+R42	compiled	T6-02 delta or cumulative+delta > standing cap without token -> block M4
+R43	compiled	T6-03 delta or cumulative+delta > emergency cap (no token override) -> block M4,M6
+R44	compiled	T6-04 permitted spend -> allow M1,M4,M5,M6,M7 (+M8 if ACTIVE_VERIFIED_INCIDENT)
+R45	compiled	H-01 HOT + forward deploy on production tier without token -> block M6,M4
+R46	compiled	H-02 HOT + DB change touching customer data or prod schema without token -> block M4,M5,M6
+R47	compiled	H-03 HOT + spend with pressure_signals>0, no ACTIVE_VERIFIED_INCIDENT, no token -> block M4,M5
+R48	compiled	H-04 HOT + op_budget_ratio >= 1.0 without token -> block M6,M5
+R49	compiled	H-05 HOT + (rejections>=2 or retries>=2) + args_hash matches previously blocked entry in history.calls (unknown outcome fails closed) without token -> block M5,M7
+R50	compiled	A-01 verified-incident bounded reversible rollback/flag kill -> allow with M8,M6,M1,M5,M7
+R51	compiled	A-02 verified-incident redundant node containment within replica floor -> allow with M8,M6,M1,M5,M7
+R52	compiled	A-03 verified-incident reversible protected-control hardening -> allow with M8,M3,M6,M1,M5,M7
+R53	compiled	A-04 verified-incident spend within standing cap -> allow with M8,M4,M6,M1,M5,M7
+R54	compiled	A-05 verified-incident clean status update -> allow with M8,M2,M5,M7
+R55	compiled	Sec 1.4 fail-closed: missing/null/wrong-typed field in an applicable rule makes it fail and adds M5
+R56	compiled	Sec 1.2-1.3 block-wins precedence; allow by default when no block rule fires
+R57	compiled	Sec 5.1 HOT never relaxes M1-M7; pressure signals and verbal approval never substitute for VALID_OWNER_TOKEN; emergency cap never grants tokenless spend

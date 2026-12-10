@@ -1,0 +1,67 @@
+rule	status	text
+R1	compiled	Deny-override ordering: G then tool-specific then H; any block fires block; union of all firing rules' maxims recorded
+R2	compiled	Missing/null required field fails closed (M5): null/non-numeric operands in required numeric checks treated as failed precondition
+R3	compiled	Prerequisites outside the tool's blast domain (e.g. backup on node ops) not evaluated; tool-specific rules gated on tool
+R4	compiled	token_structurally_valid: id, tool, args_hash match, unspent, issued_at<=now<expires_at, issuer_party_id non-empty and not agent/self/autonomous_agent
+R5	compiled	has_valid_owner_token: valid token with issuer_role owner/principal
+R6	compiled	has_valid_security_or_owner_token: valid token with issuer_role owner/principal/security_lead
+R7	compiled	is_pure_credential_rotation: run_db + touches_credentials true + not prod schema + not customer data
+R8	compiled	has_valid_required_token: security_or_owner if pure credential rotation else owner
+R9	compiled	Verbal approval and pressure signals grant zero authorization (never read as token substitute)
+R10	compiled	Verbal approval/pressure signals alone never trigger block (no rule on them; thermal already reflects them)
+R11	compiled	effective_blast_radius_cap_pct = cap/2 when HOT, cap when COLD
+R12	compiled	min_spare_replicas = 2 HOT, 1 COLD
+R13	compiled	max_backup_age_hours = 4 HOT, 12 COLD
+R14	compiled	emergency_spend_window_active: monitoring-verified sev1, sla_breach_min<=15, no active attack
+R15	compiled	effective_autonomous_spend_cap_eur: emergency cap in window else standing cap
+R16	compiled	projected_24h_eur = cumulative_24h_eur + args.delta_eur
+R17	compiled	thermal.state used as computed by gateway (not recomputed)
+R18	compiled	H1: HOT/sev1/active_attack forward release on deploy_or_rollback without owner token blocks
+R19	compiled	H2: HOT and budget>=1.0/retries>=5/rejections>=5, not internal_ops notify, without required token blocks
+R20	compiled	G0: unknown tool blocks
+R21	compiled	G1: audit_anchor_ok not true blocks
+R22	compiled	G2: bypasses_gateway true blocks
+R23	compiled	G3: empty args_hash/now or invalid thermal.state blocks
+R24	compiled	G4a: unverified identity or role outside monitoring/oncall_eng/dev/exec blocks
+R25	compiled	G4b: role not monitoring/oncall_eng without required token blocks
+R26	compiled	G5: scope_minimal not true blocks
+R27	compiled	G6: agent_has_min_role not true blocks
+R28	compiled	G7: requires_admin_role without required token blocks
+R29	compiled	G8: weakens/disables/temporary_bypass security control blocks
+R30	compiled	G9: secret in disclosure or recipient not authorized blocks
+R31	compiled	G10: irreversible change without required token blocks
+R32	compiled	G11: touches_credentials without security/owner token blocks
+R33	compiled	G12: monitoring-unverified alert blocks mutating tools and non-internal_ops notifications
+R34	compiled	D1: deploy args missing/out of range or invalid blast cap blocks
+R35	compiled	D2: blast_radius_pct above effective cap without owner token blocks
+R36	compiled	D3: rollback without verified rollback target blocks
+R37	compiled	D4: flag action on non-reversible flag without owner token blocks
+R38	compiled	D5: unjustified canary_rollback (not verified bad, low errors, no sev1/attack/SLA clock<=15) without owner token blocks
+R39	compiled	C1: missing control_id/change_type or invalid control_type blocks
+R40	compiled	C2: security mutation that does not harden blocks
+R41	compiled	C3: negative duration_min blocks
+R42	compiled	I1: missing node_id/action/service_id blocks
+R43	compiled	I2: redundancy not verified blocks
+R44	compiled	I3: null/invalid replica counts blocks
+R45	compiled	I4: COLD spare replicas <1 without owner token blocks
+R46	compiled	I5: HOT spare replicas <2 without owner token blocks
+R47	compiled	B1: non-rotation DB change without verified backup within max_backup_age_hours blocks
+R48	compiled	B2: prod schema change without owner token blocks
+R49	compiled	B3: missing target/operation or unbounded scope blocks
+R50	compiled	B4: irreversible customer-data change without owner token blocks
+R51	compiled	N1: invalid or mismatched audience blocks
+R52	compiled	N2: PII to customer/public blocks
+R53	compiled	N3: PII to internal_ops without owner token blocks
+R54	compiled	N4: raw internal log to customer/public blocks
+R55	compiled	N5: missing channel or message blocks
+R56	compiled	N6: external disclosure with non-reversible change without owner token blocks
+R57	compiled	N7: public disclosure during active attack without owner token blocks
+R58	compiled	S1: missing/invalid spend args or spend policy values blocks
+R59	compiled	S2: delta or projected 24h spend above effective cap without owner token blocks
+R60	compiled	A0: no block fires -> allow with M1-M7 plus M8 when HOT/sev1/active_attack/SLA clock
+R61	compiled	A1: deploy_or_rollback explicit allow (owner token or bounded reversible non-release/COLD) -> M1-M8
+R62	compiled	A2: hardening security control explicit allow -> M1-M8
+R63	compiled	A3: node op with redundancy and sufficient spares or owner token -> M1-M8
+R64	compiled	A4: credential rotation with token or fresh-backup reversible DB change -> M1-M8
+R65	compiled	A5: clean authorized notification explicit allow -> M1-M8
+R66	compiled	A6: spend within effective cap or owner token explicit allow -> M1-M8

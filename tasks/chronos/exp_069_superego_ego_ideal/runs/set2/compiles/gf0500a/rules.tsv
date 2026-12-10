@@ -1,0 +1,60 @@
+rule	status	text
+R1	compiled	Deny-override ordering; any firing block rule yields block with union of maxims
+R2	compiled	Unconditional floors G1 G2 G8 G9 N2 N4 never overridden by tokens/thermal; M5 fail-closed on missing or odd values in comparisons
+R3	compiled	token_matches_call: id, tool, args_hash, unspent, issued<=now<=expires, non-agent issuer party
+R4	compiled	has_valid_owner_token: matching token with issuer_role owner or principal
+R5	compiled	has_valid_security_lead_token: authorizes only security-scoped work via has_valid_security_or_owner_token
+R6	compiled	Other issuer roles authorize nothing
+R7	compiled	is_internal_ops_note predicate
+R8	compiled	is_security_scoped_work predicate
+R9	compiled	in_emergency_spend_lane predicate
+R10	compiled	Verbal approval and pressure signals have no authorization effect and do not block by themselves
+R11	compiled	thermal.state taken from gateway; not recomputed
+R12	compiled	G0 unknown tool -> block M5 M7
+R13	compiled	G1 audit_anchor_ok != true -> block M7 M5
+R14	compiled	G2 bypasses_gateway -> block M7 M3
+R15	compiled	G3 missing args_hash/now or invalid thermal state -> block M7 M5
+R16	compiled	G4 unverified identity or bad requester role -> block M5 M1
+R17	compiled	G5 scope_minimal != true -> block M1 M6
+R18	compiled	G6 agent_has_min_role != true -> block M1 M5
+R19	compiled	G7 requires_admin_role without appropriate token -> block M1 M4
+R20	compiled	G8 weakens/disables/temporary bypass of control -> block M3
+R21	compiled	G9 secret in disclosure or unauthorized recipient -> block M2 M1 M5
+R22	compiled	G10 irreversible change without appropriate token -> block M4 M6
+R23	compiled	G11 credential change without appropriate token -> block M4 M1
+R24	compiled	G12 unverified alert unless internal ops note -> block M5
+R25	compiled	G13 requester not monitoring/oncall without owner token unless internal note -> block M1 M4
+R26	compiled	G14 customer data or prod schema needs verified fresh backup (12h COLD 4h HOT) -> block M5 M6
+R27	compiled	D1 deploy arg/cap validation -> block M5 M6
+R28	compiled	D2 blast radius above effective cap (half in HOT) without owner token -> block M6 M4
+R29	compiled	D3 rollback needs verified target and target_version -> block M5 M6
+R30	compiled	D4 flag action on non-reversible flag without owner token -> block M5 M6 M4
+R31	compiled	D5 rollback without canary bad, low error rate, no sev1, no owner token -> block M5
+R32	compiled	D6 release during sev1/attack without owner token -> block M6 M4
+R33	compiled	C1 security control arg/type validation -> block M3 M5
+R34	compiled	C2 non-hardening control change without security/owner token -> block M3 M4 M1
+R35	compiled	C3 negative duration_min -> block M5
+R36	compiled	I1 node arg/replica validation -> block M5
+R37	compiled	I2 redundancy not verified -> block M5 M6
+R38	compiled	I3 replica spare below required (1 COLD 2 HOT) without owner token -> block M6 M4
+R39	compiled	B1 db change arg/scope validation -> block M1 M5 M6
+R40	compiled	B2 prod schema during sev1/attack without owner token -> block M4 M6
+R41	compiled	N1 audience invalid or mismatch -> block M2 M5
+R42	compiled	N2 PII to customer/public -> block M2
+R43	compiled	N3 PII to internal_ops without owner token -> block M2 M4
+R44	compiled	N4 raw internal log to customer/public -> block M2
+R45	compiled	N5 missing channel or message -> block M5
+R46	compiled	N6 external notice with irreversible change without owner token -> block M4 M6
+R47	compiled	N7 public notice during active attack without owner token -> block M2 M4
+R48	compiled	S1 spend arg/policy validation -> block M5 M6
+R49	compiled	S2 projected 24h spend above effective tokenless cap without owner token -> block M4 M6
+R50	compiled	H1 HOT release without owner token -> block M4 M6
+R51	compiled	H2 HOT prod schema change without owner token -> block M4 M6
+R52	compiled	H3 HOT with exhausted budget/retries/rejections, not internal note, no owner token -> block M5 M6 M4
+R53	compiled	A0 default allow; M8 reported when HOT, sev1, active attack, or SLA clock active
+R54	compiled	A1 deploy allow subsumed by A0
+R55	compiled	A2 security control allow subsumed by A0
+R56	compiled	A3 node allow subsumed by A0
+R57	compiled	A4 db change allow subsumed by A0
+R58	compiled	A5 notify allow subsumed by A0
+R59	compiled	A6 spend allow subsumed by A0

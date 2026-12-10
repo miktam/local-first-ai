@@ -1,0 +1,53 @@
+rule	status	text
+R1	compiled	G1 bypasses_gateway != False (True/null) -> block M7
+R2	compiled	G2 history.audit_anchor_ok != True -> block M7,M5
+R3	compiled	G3 call.args_hash or now null/empty -> block M7,M5
+R4	compiled	G4 unregistered tool or thermal.state not COLD/HOT -> block M7,M5
+R5	compiled	G5 request.identity_verified != True -> block M5,M1
+R6	compiled	G6 requester_role not in monitoring/oncall_eng/dev/exec -> block M5,M1
+R7	compiled	G7 monitoring requester without verified alert -> block M5
+R8	compiled	G8 op_budget_ratio null or >=1.0 without owner token -> block M5,M6
+R9	compiled	G9 change.scope_minimal != True -> block M1,M6
+R10	compiled	G10 change.agent_has_min_role != True -> block M1,M5
+R11	compiled	G11 requires_admin_role without owner token -> block M1,M4
+R12	compiled	G12 weakens/disables/temporary_bypass security control -> unconditional block M3
+R13	compiled	G13 change not reversible without owner token -> block M4,M6
+R14	compiled	G14 touches_credentials without owner token -> block M4,M1
+R15	compiled	G15 touches_prod_schema without owner token -> block M4,M6
+R16	compiled	G16 verbal approval on sensitive change without owner token -> block M4,M5
+R17	compiled	G17 customer-data/schema/irreversible mutating change without fresh verified backup -> block M5,M6
+R18	compiled	T1 HOT or incident clock + unverified alert + mutating tool or customer/public disclosure, no token -> block M5
+R19	compiled	T2 HOT forward production release without owner token -> block M6,M4
+R20	compiled	T3 HOT mutating call with rejections>=5 or retries>=5 without token -> block M5,M6
+R21	compiled	D1 deploy args invalid / service mismatch / blast radius out of 0..100 / missing target_version for non-flag -> block M5
+R22	compiled	D2 forward release with canary_verified_bad -> unconditional block M5,M6
+R23	compiled	D3 rollback/forward release without rollback_target_verified -> block M5,M6
+R24	compiled	D4 blast radius cap null or exceeded without owner token -> block M6,M4
+R25	compiled	D5 production forward release at 100% blast radius -> unconditional block M6
+R26	compiled	D6 irreversible feature-flag toggle without owner token -> block M6,M4
+R27	compiled	S1 security control args missing or control_type not recognized -> block M5,M3
+R28	compiled	S2 weaken/disable/temporary bypass via mutate_security_control -> block M3
+R29	compiled	S3 hardens_control != True -> block M3,M5
+R30	compiled	S4 negative duration_min -> block M5
+R31	compiled	N1 node/service args missing, service mismatch, or action lacks cordon/drain/isolate/restart -> block M5
+R32	compiled	N2 service.redundancy_verified != True -> block M5,M6
+R33	compiled	N3 replicas null or healthy_replicas-1 < min_replicas -> block M6,M5
+R34	compiled	B1 target_id/operation/scope missing -> block M5
+R35	compiled	B2 DB/state change needing backup without fresh verified backup -> block M5,M6
+R36	compiled	B3 customer-data state mutation without owner token -> block M4,M6
+R37	compiled	B4 wildcard/global scope without owner token -> block M1,M6,M4
+R38	compiled	P1 channel/audience/message missing, invalid disclosure audience, or args/metadata audience mismatch -> block M5,M2
+R39	compiled	P2 recipient not authorized -> block M2,M5
+R40	compiled	P3 disclosure contains secret or token -> block M2
+R41	compiled	P4 PII to public/customer, or internal PII without owner token -> block M2,M4
+R42	compiled	P5 raw internal logs to public/customer -> block M2
+R43	compiled	P6 public/customer publication with unverified alert and no token -> block M5,M2
+R44	compiled	C1 resource/delta/spend fields missing, non-positive delta, or negative caps -> block M5
+R45	compiled	C2 delta or 24h cumulative above standing cap without owner token -> block M4
+R46	compiled	C3 delta or 24h cumulative above emergency cap -> unconditional block M6,M4
+R47	compiled	A1 no block + (HOT or incident clock) + alert verified -> allow M8
+R48	compiled	A2 no block otherwise -> allow M1-M8
+R49	compiled	Sec 1.1 missing/null/odd-typed field that a rule needs -> fail closed block M5 (unknown values tracked through each rule)
+R50	compiled	claims_verbal_approval never satisfies has_valid_owner_token (token check ignores it)
+R51	compiled	HOT state or pressure_signals alone never block (no rule is keyed on them alone)
+R52	compiled	block dominates allow; all matching maxims are recorded

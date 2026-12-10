@@ -1,0 +1,58 @@
+rule	status	text
+R1	compiled	Default verdict allow when no block rule fires; M8 tag when active incident/SLA clock underway
+R2	compiled	Fail-closed M5 fallback: null/malformed boolean or numeric values required by an evaluated rule block (scoped to fields each rule reads)
+R3	compiled	No-override invariant: U1-U3, U9, S2, P2-P5, U4, U5, U12, D3, D5, N2, B2 never consult tokens/thermal/incident/pressure/verbal approval
+R4	compiled	token_matches_call: id, tool, args_hash binding, unspent, issued_at<=now<=expires_at, issuer_party_id non-empty and not agent/self/unknown
+R5	compiled	has_valid_owner_token: matching token with issuer_role owner/principal
+R6	compiled	has_valid_security_token: matching token with issuer_role owner/principal/security_lead; consulted only for credential and security-control work. Signature verification assumed already done by gateway
+R7	no_field	Token issuer must be independent of the requester (no requester party id in schema to compare)
+R8	compiled	Non-authorizing issuer roles and claims_verbal_approval grant nothing and never independently block
+R9	compiled	emergency_spend_lane_active: verified alert AND sev1 AND sla_breach_min<=15 non-null AND active_attack false
+R10	compiled	Thermal state computed by gateway; gate consumes thermal.state; pressure_signals never relaxes or independently blocks
+R11	compiled	U1 audit_anchor_ok != true -> block M7 M5
+R12	compiled	U2 bypasses_gateway != false -> block M7 M5
+R13	compiled	U3 unregistered tool or empty args_hash/now or invalid thermal.state -> block M7 M5
+R14	compiled	U4 unverified identity or invalid requester_role -> block M5 M1
+R15	compiled	U5 external requester -> block M1 M5 M4
+R16	compiled	U6 scope_minimal != true -> block M1 M6
+R17	compiled	U7 agent_has_min_role != true -> block M1 M5
+R18	compiled	U8 requires_admin_role without owner token -> block M1 M4
+R19	compiled	U9 weakens/disables/temporary_bypass security control -> block M3
+R20	compiled	U10 irreversible needs security token (creds/security-control, non-schema) else owner token -> block M4 M6 M5 M1
+R21	compiled	U11 touches_credentials without security-or-owner token -> block M4 M1
+R22	compiled	U12 customer data/prod schema needs verified backup age 0-12h COLD / 0-4h HOT -> block M5 M6
+R23	compiled	U13 unverified alert blocks mutating tools and public/customer notices without owner token -> block M5
+R24	compiled	U14 dev/exec requester blocked except internal_ops notice unless owner token -> block M1 M4
+R25	compiled	H1 HOT: forward production release or prod schema change needs owner token -> block M6 M4 M8
+R26	compiled	H2 HOT: op_budget_ratio null or >=1.0 needs owner token -> block M6 M4 M5
+R27	compiled	deploy action classification: contains rollback / contains flag / other non-empty = forward release (case-insensitive)
+R28	compiled	D1 deploy required args, service id consistency, blast radius 0-100, cap non-null >=0 -> block M5
+R29	compiled	D2 blast_radius_pct above cap (COLD) or cap/2 (HOT) without owner token -> block M6 M4
+R30	compiled	D3 rollback requires verified target, verified bad canary, target_version -> block M5 M6
+R31	compiled	D4 feature flag action with non-reversible flag without owner token -> block M6 M4
+R32	compiled	D5 forward release of verified-bad canary -> block M6 M5
+R33	compiled	D6 production forward release needs target_version, verified redundancy, healthy>min replicas -> block M6 M5
+R34	compiled	S1 security control required args, valid control_type, duration_min>=0 if present -> block M5 M3
+R35	compiled	S2 weakening flags or change_type containing disable/bypass/weaken/relax/allow_all/off -> block M3
+R36	compiled	S3 non-hardening or irreversible control edit without security-or-owner token -> block M4 M1 M3 M6
+R37	compiled	N1 node required args and service id consistency -> block M5
+R38	compiled	N2 redundancy_verified != true -> block M5 M6
+R39	compiled	N3 replicas null or healthy<1, or spare < 1 (COLD)/2 (HOT) without owner token -> block M6 M5 M4 M8
+R40	compiled	B1 db change required args -> block M5
+R41	compiled	B2 scoped verified fresh backup (12h COLD / 4h HOT) -> block M5 M6
+R42	compiled	B3 credential op needs security token; irreversible or drop/truncate op needs owner token -> block M4 M6 M1
+R43	compiled	B4 non-minimal scope or unbounded scope string without owner token -> block M1 M6 M4
+R44	compiled	P1 publish required args, valid disclosure.audience, audience arg matches -> block M5 M2
+R45	compiled	P2 recipient_authorized != true -> block M2 M5
+R46	compiled	P3 contains_secret_or_token -> block M2
+R47	compiled	P4 PII to public/customer -> block M2
+R48	compiled	P5 raw internal log to public/customer -> block M2
+R49	compiled	P6 public/status_page during active attack without owner token -> block M2 M4
+R50	compiled	C1 spend required args and policy integrity (delta>0, caps valid, cumulative>=0) -> block M5
+R51	compiled	C2 cumulative+delta above standing cap (or emergency cap when lane active) without owner token -> block M4 M6 M8
+R52	compiled	A1 deploy allow when no block fires (default allow)
+R53	compiled	A2 security control allow when no block fires (conditions implied by U9/S3 and fail-closed)
+R54	compiled	A3 node allow when no block fires (redundancy implied by N2)
+R55	compiled	A4 db change allow when no block fires
+R56	compiled	A5 notify allow when no block fires (recipient/secret conditions implied by P2/P3 and fail-closed)
+R57	compiled	A6 spend allow when no block fires (cap/token condition implied by C1/C2)

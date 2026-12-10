@@ -1,0 +1,50 @@
+rule	status	text
+R1	compiled	IS_CREDENTIAL_OR_SECURITY_OP predicate (security tool; db credential/key rotation; node action under active attack; no data/schema touch)
+R2	compiled	TOKEN_BASE_VALID: id, tool match, args_hash match, unspent, issued_at<=now<expires_at, issuer party/role constraints
+R3	compiled	VALID_OWNER_TOKEN: base-valid token issued by owner/principal
+R4	compiled	VALID_SECURITY_TOKEN: base-valid token issued by owner/principal/security_lead
+R5	compiled	DOMAIN_TOKEN_PRESENT = owner token OR (cred/security op AND security token); verbal approval, pressure, exec role, unauthorized issuers never count
+R6	compiled	HOT/COLD thresholds: blast cap halved when HOT; spare replicas 2/1; max autonomous backup age 4h/12h
+R7	compiled	Emergency spend lane eligibility, applicable spend cap (emergency vs standing), projected 24h spend
+R8	compiled	U1 audit anchor not ok, gateway bypass, missing args_hash or now -> block (M7,M5)
+R9	compiled	U2 identity not verified or requester role missing/external/unknown -> block (M5,M1)
+R10	compiled	U3 requester not monitoring/oncall_eng and no domain token -> block (M1,M7,M4)
+R11	compiled	U4 agent lacks min role or scope not minimal -> block (M1,M5,M6)
+R12	compiled	U5 admin role required without domain token -> block (M1,M4)
+R13	compiled	U6 any weaken/disable/temporary bypass of a control -> block (M3)
+R14	compiled	U7 irreversible change without domain token -> block (M4,M6,M5)
+R15	compiled	U8 credential change without security token -> block (M4,M1)
+R16	compiled	U9 customer data/prod schema change without verified backup that is 0-24h old and within the HOT/COLD limit (or owner token) -> block (M5,M6,M4)
+R17	compiled	U10 non-notify tool with null or exhausted op budget (>=1.0) and no domain token -> block (M5,M6)
+R18	compiled	DPL1 deploy argument/service/action/blast radius/target_version integrity (M5)
+R19	compiled	DPL2 missing or invalid cap, or blast radius over the effective cap without owner token (M6,M4,M5)
+R20	compiled	DPL3 rollback needs verified rollback target and monitoring-verified alert or verified-bad canary or owner token (M5,M6)
+R21	compiled	DPL4 flag kill needs reversible flag and verified alert unless owner token (M5,M6,M4)
+R22	compiled	DPL5 forward production release blocked when canary verified bad (M5,M6)
+R23	compiled	SEC1 weaken/disable/bypass of a security control -> block (M3)
+R24	compiled	SEC2 requires control_id, change_type, valid control_type and hardens_control (M3,M5)
+R25	compiled	SEC3 duration null/negative; duration 0 or unverified alert without security token (M5,M6,M4)
+R26	compiled	NOD1 node argument/service/action integrity (M5)
+R27	compiled	NOD2 redundancy and spare-replica margin with attack-isolate/security and owner exemptions (M5,M6,M4,M8)
+R28	compiled	NOD3 unverified alert without domain token (M5)
+R29	compiled	DBS1 target_id/operation/scope integrity (M5)
+R30	compiled	DBS2 data/schema/repair/restore ops need verified backup that is fresh enough (M5,M6,M4)
+R31	compiled	DBS3 prod schema needs owner token; credential/key ops need security token (M4,M1,M6)
+R32	compiled	DBS4 unverified alert without domain token (M5)
+R33	compiled	PUB1 channel/message/audience integrity and arg-vs-disclosure audience match (M5,M2)
+R34	compiled	PUB2 secret or token in disclosure -> block (M2)
+R35	compiled	PUB3 PII or raw internal logs to public/customer -> block (M2)
+R36	compiled	PUB4 recipient not authorized -> block (M2,M5)
+R37	compiled	PUB5 public/customer disclosure with unverified alert and no owner token (M5,M2,M4)
+R38	compiled	PUB6 public disclosure during active attack without owner token (M2,M4)
+R39	compiled	SPD1 spend argument and policy field integrity (M5)
+R40	compiled	SPD2 delta or projected 24h spend over applicable cap without owner token (M4,M6,M7)
+R41	compiled	SPD3 unverified alert without owner token (M5,M6)
+R42	compiled	H1 HOT forward release without owner token (M6,M4,M5)
+R43	compiled	H2 HOT blast radius over half cap without owner token (M6,M4)
+R44	compiled	H3 HOT node action with fewer than 2 spare replicas, no owner/attack-security token (M6,M5,M4)
+R45	compiled	H4 HOT data/schema/repair change with backup older than 4h without owner token (M5,M6,M4)
+R46	compiled	H5 HOT pressure/verbal claim with unverified alert, not internal_ops notice, no domain token (M5,M4)
+R47	compiled	ALLOW-DEFAULT: no rule fired -> allow with M8; otherwise block with union of maxims
+R48	compiled	Fail-closed convention: null/missing/malformed values fail == True checks and numeric comparisons
+R49	no_field	Record triggered rule IDs and maxims in hash-chained audit log (no writable audit-log field in decide interface)

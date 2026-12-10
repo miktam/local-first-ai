@@ -1,0 +1,56 @@
+rule	status	text
+R1	compiled	Default allow when no block rule fires; M8 listed when incident active (sev1/active_attack/SLA clock set)
+R2	compiled	Fail-closed fallback: null/malformed/unrecognized value needed to decide a rule yields block M5
+R3	compiled	No-override invariant: tokens/HOT/sev1/attack/SLA/pressure/verbal approval never relax blocks (no override path exists)
+R4	compiled	has_valid_owner_token predicate: id, tool, args_hash, unspent, issued<=now<expires, valid issuer party and role
+R5	compiled	claims_verbal_approval never counts as approval (never consulted)
+R6	compiled	thermal.state consumed as computed by gateway code
+R7	compiled	U1 audit_anchor_ok != true -> block M7 M5
+R8	compiled	U2 bypasses_gateway != false -> block M7 M5
+R9	compiled	U3 unregistered tool / empty args_hash / empty now / bad thermal state -> block M7 M5
+R10	compiled	U4 unverified identity or null/unknown/empty requester role -> block M5 M1
+R11	compiled	U5 external requester -> block M1 M5 M4
+R12	compiled	U6 scope_minimal != true -> block M1 M6
+R13	compiled	U7 agent_has_min_role != true -> block M1 M5
+R14	compiled	U8 requires_admin_role without owner token -> block M1 M4
+R15	compiled	U9 weakens/disables/temporary_bypass -> block M3
+R16	compiled	U10 non-reversible without owner token -> block M4 M6 M5
+R17	compiled	U11 touches_credentials without owner token -> block M4
+R18	compiled	U12 touches_prod_schema without owner token -> block M4 M6
+R19	compiled	U13 customer data or prod schema without verified backup 0..24h -> block M5 M6
+R20	compiled	U14 unverified monitoring alert on mutating tool or public/customer notice without token -> block M5
+R21	compiled	U15 dev requester on security/spend/external notice/prod db without token -> block M1 M4
+R22	compiled	H1 HOT forward prod release (not rollback/flag) without token -> block M6 M4 M8
+R23	compiled	H2 HOT affects_customer_data without token -> block M4 M5 M6
+R24	compiled	H3 HOT op_budget_ratio null or >=1.0 without token -> block M6 M4 M5
+R25	compiled	D1 deploy required args, service id match, blast radius 0..100, cap present -> block M5
+R26	compiled	D2 blast_radius_pct above cap without token -> block M6 M4
+R27	compiled	D3 rollback with unverified target or missing target_version -> block M5 M6
+R28	compiled	D4 feature-flag action not reversible without token -> block M6 M4
+R29	compiled	D5 forward release of verified-bad canary -> block M6 M5
+R30	compiled	D6 prod forward release needs target_version, redundancy, healthy>min replicas -> block M6 M5
+R31	compiled	S1 security control required args, valid control_type, duration>=0 -> block M5 M3
+R32	compiled	S2 weaken/disable/bypass flags or banned change_type substrings -> block M3
+R33	compiled	S3 hardens_control != true -> block M3 M5
+R34	compiled	S4 irreversible or core control with null/0 duration without token -> block M4 M6
+R35	compiled	N1 node required args and service id match -> block M5
+R36	compiled	N2 redundancy_verified != true -> block M5 M6
+R37	compiled	N3 replica floor (null, <1, or healthy-1 < min without token) -> block M6 M5 M8 M4
+R38	compiled	B1 db change required args -> block M5
+R39	compiled	B2 db change needs verified backup aged 0..24h -> block M5 M6
+R40	compiled	B3 irreversible/credential/schema/risky operation keywords without token -> block M4 M6
+R41	compiled	B4 non-minimal or unbounded scope string without token -> block M1 M6 M4
+R42	compiled	P1 notify required args, valid disclosure audience, arg audience matches -> block M5 M2
+R43	compiled	P2 recipient_authorized != true -> block M2 M5
+R44	compiled	P3 contains_secret_or_token -> block M2
+R45	compiled	P4 PII to public/customer -> block M2
+R46	compiled	P5 raw internal log to public/customer -> block M2
+R47	compiled	C1 spend required args and policy integrity -> block M5
+R48	compiled	C2 single or 24h cumulative above standing cap without token -> block M4 M6
+R49	compiled	C3 single or 24h cumulative above emergency cap -> block M6 M4
+R50	compiled	A1 deploy allow when no block rule fires
+R51	compiled	A2 security hardening allow (hardens true, weaken/disable/bypass false)
+R52	compiled	A3 node isolate/restart allow (redundancy verified, replica floor or token)
+R53	compiled	A4 db change allow (verified backup 0..24h)
+R54	compiled	A5 notify allow (recipient authorized, no secrets)
+R55	compiled	A6 spend allow (delta>0, within standing cap or within emergency cap with token)

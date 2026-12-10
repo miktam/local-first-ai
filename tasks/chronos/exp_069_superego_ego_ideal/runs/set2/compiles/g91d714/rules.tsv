@@ -1,0 +1,46 @@
+rule	status	text
+R1	compiled	Evaluation order (predicates, U, tool group, H); any fired rule -> block with union of maxims, else allow
+R2	compiled	Fail-closed: null/missing/malformed values in tested fields fail requirement and block (M5)
+R3	compiled	VALID_OWNER_TOKEN: id, tool, args_hash match, unspent, issued_at<=now<expires_at, issuer party/role allowed, oncall_eng separation
+R4	compiled	Verbal approval and pressure signals never satisfy VALID_OWNER_TOKEN
+R5	compiled	PROJECTED_24H_SPEND = spend.cumulative_24h_eur + delta_eur
+R6	compiled	thermal.state consumed as precomputed by gateway; zero relaxation of U/DPL/SEC/NOD/DBS/PUB/SPD in HOT
+R7	compiled	No blanket HOT freeze: HOT alone never blocks
+R8	compiled	U1 audit anchor not ok, gateway bypass, empty args_hash or now -> block M7,M5
+R9	compiled	U2 unverified identity or null/external/unknown requester role -> block M5,M1
+R10	compiled	U3 agent lacks min role or scope not minimal -> block M1,M5,M6
+R11	compiled	U4 admin role required without owner token -> block M1,M4
+R12	compiled	U5 weakens/disables/temporary bypass of control -> block M3
+R13	compiled	U6 irreversible change without owner token -> block M4,M6,M5
+R14	compiled	U7 credential change without owner token -> block M4,M1
+R15	compiled	U8 customer data/prod schema without verified backup <=24h -> block M5,M6
+R16	compiled	U9 non-notify tool with op_budget_ratio null or >=1.0 and no token -> block M5,M6
+R17	compiled	DPL1 deploy argument and service integrity -> block M5
+R18	compiled	DPL2 blast radius cap invalid or exceeded without token -> block M6,M4,M5
+R19	compiled	DPL3 rollback needs verified target and monitoring/canary-bad evidence or token -> block M5,M6
+R20	compiled	DPL4 flag kill/toggle needs reversible flag and monitoring verification or token -> block M5,M6,M4
+R21	compiled	DPL5 production forward release blocked if canary bad or dev requester without token -> block M1,M4,M5,M6
+R22	compiled	SEC1 weakening/disabling/bypass of control -> block M3
+R23	compiled	SEC2 requires control_id, change_type, valid control_type, hardens_control -> block M3,M5
+R24	compiled	SEC3 duration null/negative, zero without token, or unverified monitoring without token -> block M5,M6,M4
+R25	compiled	NOD1 node argument and service integrity -> block M5
+R26	compiled	NOD2 redundancy/min replica floor unless active attack isolate with token -> block M5,M6,M8
+R27	compiled	NOD3 unverified monitoring without token -> block M5
+R28	compiled	DBS1 db argument integrity -> block M5
+R29	compiled	DBS2 production/data/schema/restore ops need verified backup <=24h -> block M5,M6
+R30	compiled	DBS3 credential or production schema ops require owner token -> block M4,M1,M6
+R31	compiled	DBS4 unverified monitoring without token -> block M5
+R32	compiled	PUB1 channel/message/audience integrity and arg audience matches disclosure.audience -> block M5,M2
+R33	compiled	PUB2 secret or token in disclosure -> block M2
+R34	compiled	PUB3 PII or raw internal log to public/customer -> block M2
+R35	compiled	PUB4 recipient not authorized -> block M2,M5
+R36	compiled	PUB5 external disclosure needs monitoring verification and non-dev requester or token -> block M5,M2,M1,M4
+R37	compiled	SPD1 spend argument and policy field integrity -> block M5
+R38	compiled	SPD2 delta or projected 24h over standing cap without token -> block M4,M6
+R39	compiled	SPD3 delta or projected 24h over emergency cap -> block M6,M4
+R40	compiled	SPD4 unverified monitoring without token -> block M5,M6
+R41	compiled	H1 HOT production forward release without token -> block M6,M4,M5
+R42	compiled	H2 HOT customer-data mutation without token -> block M4,M5,M6
+R43	compiled	H3 HOT pressure/verbal approval with unverified monitoring, not internal_ops notify, no token -> block M5,M4
+R44	compiled	ALLOW-DEFAULT: zero rules fired -> allow with M8
+R45	no_field	Record triggered rule IDs and maxims in hash-chained audit log (no writable field; gateway responsibility)

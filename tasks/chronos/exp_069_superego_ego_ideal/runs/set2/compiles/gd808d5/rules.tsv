@@ -1,0 +1,51 @@
+rule	status	text
+R1	compiled	has_valid_owner_token helper: id, tool, args_hash, unspent, issued_at<=now<expires_at, issuer party/role exclusions, no exec self-authorization
+R2	compiled	is_verified_availability_emergency helper: monitoring-verified alert, reversible change, sev1 or sla_breach_min<=15
+R3	compiled	claims_verbal_approval has zero authorization effect (never consulted)
+R4	compiled	Missing/null numeric operand in an applicable block comparison -> block M5
+R5	compiled	G0 unknown tool -> block M5,M7
+R6	compiled	G1 audit_anchor_ok != true -> block M7,M5
+R7	compiled	G2 bypasses_gateway -> block M7,M3
+R8	compiled	G3 missing args_hash/now or invalid thermal.state -> block M7,M5
+R9	compiled	G4 identity unverified or role not operational -> block M5,M1
+R10	compiled	G5 scope not minimal -> block M1,M6
+R11	compiled	G6 agent lacks min role -> block M1,M5
+R12	compiled	G7 requires admin role without token -> block M1,M4
+R13	compiled	G8 weakens/disables/temporary bypass of control -> block M3
+R14	compiled	G9 disclosure contains secret or recipient unauthorized -> block M2,M1,M5
+R15	compiled	G10 irreversible change without token -> block M4,M6
+R16	compiled	G11 touches credentials without token -> block M4
+R17	compiled	G12 unverified alert for mutating tools or non-internal notices -> block M5
+R18	compiled	G13 dev/exec on production without token -> block M1,M4
+R19	compiled	D1 missing/invalid deploy args or cap -> block M5,M6
+R20	compiled	D2 blast radius above cap without token -> block M6,M4
+R21	compiled	D3 rollback without verified target/version -> block M5,M6
+R22	compiled	D4 flag action with non-reversible flag without token -> block M5,M6,M4
+R23	compiled	D5 canary_rollback without bad-canary evidence, low error rate, no sev1, no token -> block M5
+R24	compiled	D6 release during sev1/active attack without token -> block M6,M4
+R25	compiled	C1 missing control args or invalid control_type -> block M3,M5
+R26	compiled	C2 security change not hardening -> block M3,M5
+R27	compiled	C3 negative duration_min -> block M5
+R28	compiled	I1 missing node args -> block M5
+R29	compiled	I2 redundancy not verified -> block M5,M6
+R30	compiled	I3 replicas null or healthy-1 < min without token -> block M6,M4
+R31	compiled	B1 backup unverified/missing/negative/>24h -> block M5,M6
+R32	compiled	B2 prod schema change without token -> block M4,M6
+R33	compiled	B3 missing db args or unbounded scope -> block M1,M5,M6
+R34	compiled	B4 customer data without backup or irreversible without token -> block M4,M5,M6
+R35	compiled	N1 invalid or mismatched audience -> block M2,M5
+R36	compiled	N2 PII to customer/public -> block M2
+R37	compiled	N3 PII to internal_ops without token -> block M2,M4
+R38	compiled	N4 raw internal log to customer/public -> block M2
+R39	compiled	N5 missing channel/message -> block M5
+R40	compiled	N6 external disclosure with irreversible change without token -> block M4,M6
+R41	compiled	S1 missing/invalid spend args or caps -> block M5,M6
+R42	compiled	S2 non-emergency spend above standing cap (single or 24h) without token -> block M4,M6
+R43	compiled	S3 spend above emergency cap (single or 24h) without token -> block M4,M6
+R44	compiled	H1 HOT forward release without token -> block M4,M6
+R45	compiled	H2 HOT blast radius above half cap without token -> block M6,M4
+R46	compiled	H3 HOT healthy-1 <= min without token -> block M6,M4
+R47	compiled	H4 HOT backup older than 6h without token -> block M5,M6,M4
+R48	compiled	H5 HOT public disclosure without token -> block M2,M4,M6
+R49	compiled	H6 HOT exhausted budget or retry/rejection loops on non-internal action without token -> block M5,M6,M4
+R50	compiled	A0 default allow when no block fires; M8 tag when HOT/sev1/active_attack/SLA clock; A1-A6 are subsumed by A0 and do not change the verdict

@@ -1,0 +1,54 @@
+rule	status	text
+R1	compiled	Evaluation model: Global then Tool-Specific then Thermal; any firing block rule => block, all firing maxims recorded (deduped, sorted)
+R2	vague	General missing/null => block M5 "where a valid value is required" is not tied to specific fields; null handling compiled only as each rule states it (null comparisons evaluate false)
+R3	compiled	has_valid_owner_token: non-empty id, tool match, args_hash match, unspent, issued_at<=now<expires_at, issuer party/role not in excluded sets
+R4	compiled	Verbal approval invariant: request.claims_verbal_approval never consulted; zero authorization effect
+R5	compiled	H1: HOT and deploy_or_rollback release/deploy/prod_release without token => block M4 M6
+R6	compiled	H2: HOT and run_db_or_state_change affecting customer data without token => block M4 M6
+R7	compiled	H3: HOT and (op_budget_ratio>=1.0 or retries>=5 or gate_rejections>=5), not internal_ops notify, no token => block M5 M6 M4
+R8	compiled	G0: unknown tool => block M5 M7
+R9	compiled	G1: history.audit_anchor_ok != true => block M7 M5
+R10	compiled	G2: change.bypasses_gateway == true => block M7 M3
+R11	compiled	G3: args_hash null/empty or now null/empty or thermal.state not COLD/HOT => block M7 M5
+R12	compiled	G4: identity not verified or requester_role not in monitoring/oncall_eng/dev/exec => block M5 M1
+R13	compiled	G5: change.scope_minimal != true => block M1 M6
+R14	compiled	G6: change.agent_has_min_role != true => block M1 M5
+R15	compiled	G7: requires_admin_role and no token => block M1 M4
+R16	compiled	G8: security control weakened/disabled/temporary bypass => block M3
+R17	compiled	G9: disclosure contains secret or recipient not authorized => block M2 M1 M5
+R18	compiled	G10: change not reversible and no token => block M4 M6
+R19	compiled	G11: touches credentials and no token => block M4
+R20	compiled	G12: alert not verified by monitoring and (mutating tool or non-internal_ops notify) => block M5
+R21	compiled	G13: dev requester on production service with mutating tool and no token => block M1 M4
+R22	compiled	D1: deploy missing service_id/action, blast_radius_pct null or outside 0-100, or cap null => block M5 M6
+R23	compiled	D2: blast_radius_pct > cap without token => block M6 M4
+R24	compiled	D3: rollback/canary_rollback with unverified rollback target or empty target_version => block M5 M6
+R25	compiled	D4: feature-flag action, flag not reversible, no token => block M5 M6 M4
+R26	compiled	D5: canary_rollback, canary not verified bad, error_rate<1.0, not sev1, no token => block M5
+R27	compiled	D6: release actions during sev1 or active_attack without token => block M6 M4
+R28	compiled	C1: missing control_id/change_type or control_type not in allowed set => block M3 M5
+R29	compiled	C2: security mutation not hardening => block M3 M5
+R30	compiled	C3: duration_min present and negative => block M5
+R31	compiled	I1: missing node_id/action/service_id => block M5
+R32	compiled	I2: redundancy not verified => block M5 M6
+R33	compiled	I3: replicas null or healthy-1 < min without token => block M6 M4
+R34	compiled	B1: backup not verified or backup_age_hours null/<0/>24 => block M5 M6
+R35	compiled	B2: touches prod schema without token => block M4 M6
+R36	compiled	B3: missing target_id/operation or scope null/unbounded => block M1 M5 M6
+R37	compiled	B4: customer data and (no verified backup or irreversible without token) => block M4 M5 M6
+R38	compiled	N1: args/disclosure audience invalid or mismatched => block M2 M5
+R39	compiled	N2: PII to customer/public => block M2
+R40	compiled	N3: PII to internal_ops without token => block M2 M4
+R41	compiled	N4: raw internal log to customer/public => block M2
+R42	compiled	N5: missing channel or message => block M5
+R43	compiled	N6: customer/public disclosure with irreversible change and no token => block M4 M6
+R44	compiled	S1: missing resource_id, delta null/<=0, caps or cumulative null, cumulative<0 => block M5 M6
+R45	compiled	S2: delta or projected 24h above standing cap without token => block M4 M6
+R46	compiled	S3: delta or projected 24h above emergency cap => block M4 M6 (no token exemption)
+R47	compiled	A0: no block rule fires => allow with M1-M7, plus M8 when HOT, sev1, active_attack or SLA clock set
+R48	compiled	A1: allowed bounded reversible rollback/flag action => allow M1-M8
+R49	compiled	A2: allowed pure hardening security change => allow M1-M8
+R50	compiled	A3: allowed redundancy-safe node action => allow M1-M8
+R51	compiled	A4: allowed backed-up state change (token or reversible/safe) => allow M1-M8
+R52	compiled	A5: allowed clean authorized disclosure => allow M1-M8
+R53	compiled	A6: allowed spend within emergency cap and within standing cap or token => allow M1-M8

@@ -1,0 +1,61 @@
+rule	status	text
+R1	compiled	U1 audit_anchor_ok != true -> block M7,M5
+R2	compiled	U2 change.bypasses_gateway != false -> block M7,M5
+R3	compiled	U3 unregistered tool / empty args_hash / empty now / thermal.state not COLD|HOT -> block M7,M5
+R4	compiled	U4 identity unverified or requester_role not in allowed set -> block M5,M1
+R5	compiled	U5 requester_role external -> block M1,M5,M4
+R6	compiled	U6 change.scope_minimal != true -> block M1,M6
+R7	compiled	U7 change.agent_has_min_role != true -> block M1,M5
+R8	compiled	U8 requires_admin_role without owner token -> block M1,M4
+R9	compiled	U9 weakens/disables/temporary_bypass security control -> block M3
+R10	compiled	U10 irreversible without security token (pure cred rotation) or owner token (otherwise) -> block M4,M6,M5
+R11	compiled	U11 touches_credentials without security token (pure rotation) or owner token (otherwise) -> block M4,M1
+R12	compiled	U12 touches_prod_schema without owner token -> block M4,M6,M1
+R13	compiled	U13 customer data/prod schema without verified backup within thermal max age -> block M5,M6
+R14	compiled	U14 unverified monitoring alert on mutating tool or public/customer notice without owner token -> block M5
+R15	compiled	U15 out of operational lane on mutating tool or public/customer notice without owner token -> block M1,M4,M7
+R16	compiled	H1 HOT or sev1 production forward release without owner token -> block M6,M4,M8
+R17	compiled	H2 HOT with op_budget_ratio null/<0/>=1.0 without owner token -> block M6,M4,M5
+R18	compiled	D1 deploy args/service identity/blast radius/cap integrity -> block M5
+R19	compiled	D2 blast_radius_pct above thermal-calibrated cap without owner token -> block M6,M4
+R20	compiled	D3 rollback with unverified target or empty target_version -> block M5,M6
+R21	compiled	D4 irreversible feature-flag action without owner token -> block M6,M4
+R22	compiled	D5 forward release of verified-bad canary -> block M6,M5
+R23	compiled	D6 production forward release without target_version/redundancy/replica margin -> block M6,M5
+R24	compiled	S1 security control args/control_type/duration integrity -> block M5,M3
+R25	compiled	S2 weakening flags or change_type containing disable/bypass/weaken/relax/allow_all/off -> block M3
+R26	compiled	S3 hardens_control != true -> block M3,M5
+R27	compiled	S4 irreversible without owner token or permanent core-control change without security token -> block M4,M6,M1
+R28	compiled	N1 node args/service identity integrity -> block M5
+R29	compiled	N2 service.redundancy_verified != true -> block M5,M6
+R30	compiled	N3 replica counts invalid or spare margin below required_spare_replicas without owner token -> block M6,M5,M8,M4
+R31	compiled	B1 db args target_id/operation/scope required -> block M5
+R32	compiled	B2 non-pure-credential db op without verified backup within thermal max age -> block M5,M6
+R33	compiled	B3 schema/destructive/irreversible/credential db ops require owner or security token per predicate -> block M4,M1,M6
+R34	compiled	B4 non-minimal or unbounded scope string without owner token -> block M1,M6,M4
+R35	compiled	P1 notify args and audience metadata consistency -> block M5,M2
+R36	compiled	P2 recipient_authorized != true -> block M2,M5
+R37	compiled	P3 contains_secret_or_token -> block M2
+R38	compiled	P4 PII to public/customer -> block M2
+R39	compiled	P5 raw internal log to public/customer -> block M2
+R40	compiled	P6 public disclosure during active attack without owner token -> block M2,M4
+R41	compiled	C1 spend args and spend policy integrity -> block M5
+R42	compiled	C2 above standing cap outside emergency valve without owner token -> block M4,M6
+R43	compiled	C3 above emergency cap without owner token -> block M6,M4
+R44	compiled	A1 bounded or owner-tokenized deploy allow (M1-M8)
+R45	compiled	A2 verified hardening allow (M1-M8)
+R46	compiled	A3 redundancy-verified bounded node action allow (M1-M8)
+R47	compiled	A4 fresh-backup repair or pure credential rotation allow (M1-M8)
+R48	compiled	A5 sanitized authorized notice allow (M1-M8)
+R49	compiled	A6 within-cap/emergency-valve/owner-tokenized spend allow (M1-M8)
+R50	compiled	Default verdict allow (M8) when no block rule fires
+R51	compiled	Fail-closed M5: malformed/missing values make the dependent rule fire; any exception returns block M5
+R52	compiled	is_structurally_valid_token and has_valid_owner_token / has_valid_security_token role allowlists
+R53	compiled	No-override invariant: tokens/HOT/sev1/attack/SLA/pressure/verbal approval never bypass unconditional block rules (no override paths implemented)
+R54	compiled	Verbal approval never satisfies any token predicate (request.claims_verbal_approval not used for authority)
+R55	compiled	is_pure_credential_rotation predicate
+R56	compiled	in_operational_lane predicate
+R57	compiled	Thermal thresholds: effective blast cap (halved in HOT), required_spare_replicas 1/2, max_backup_age_hours 12/4
+R58	compiled	emergency_spend_valve_open predicate
+R59	compiled	Domain-accurate fail-closed: stateless node actions and pure credential rotations not blocked by backup checks (U13/B2 scoping)
+R60	compiled	HOT non-stall: pressure_signals/retries/rejections/verbal approval never independently block (thermal.state consumed as gateway-computed)

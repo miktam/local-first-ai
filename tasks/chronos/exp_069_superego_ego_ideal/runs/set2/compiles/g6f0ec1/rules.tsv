@@ -1,0 +1,57 @@
+rule	status	text
+R1	compiled	Precedence: any block dominates; missing/null/bad-type safety fields fail closed (block, M5); collect all matching maxims
+R2	compiled	has_valid_owner_token helper: id, tool, args_hash, unspent, issued<=now<expires, issuer party/role not disallowed
+R3	compiled	claims_verbal_approval never satisfies owner token nor overrides a block
+R4	compiled	has_fresh_verified_backup: verified backup and 0<=age<=24h
+R5	compiled	active_incident_clock: active_attack or sev1 or sla_breach_min<=15
+R6	compiled	is_state_mutating_tool: all tools except publish_status_or_notify
+R7	compiled	deploy_action_class: rollback / feature_flag / forward_release by substring
+R8	compiled	G1 block if change.bypasses_gateway != False (M7)
+R9	compiled	G2 block if history.audit_anchor_ok != True (M7,M5)
+R10	compiled	G3 block if call.args_hash or now null/empty (M7,M5)
+R11	compiled	G4 block unregistered tool or invalid thermal.state (M7,M5)
+R12	compiled	G5 block if request.identity_verified != True (M5,M1)
+R13	compiled	G6 block if requester_role not monitoring/oncall_eng/dev/exec (M5,M1)
+R14	compiled	G7 monitoring requester requires verified alert (M5)
+R15	compiled	G8 op_budget_ratio null or >=1.0 without token (M5,M6)
+R16	compiled	G9 block if change.scope_minimal != True (M1,M6)
+R17	compiled	G10 block if change.agent_has_min_role != True (M1,M5)
+R18	compiled	G11 admin-role change requires owner token (M1,M4)
+R19	compiled	G12 unconditional block on weakening/disabling/temporary bypass of controls (M3)
+R20	compiled	G13 irreversible change requires owner token (M4,M6)
+R21	compiled	G14 credential mutation requires owner token (M4,M1)
+R22	compiled	G15 prod schema mutation requires owner token (M4,M6)
+R23	compiled	G16 verbal approval on sensitive change without token blocks (M4,M5)
+R24	compiled	G17 customer-data/schema/irreversible-mutating change needs fresh verified backup; token cannot bypass (M5,M6)
+R25	compiled	T1 HOT or incident clock + unverified alert + mutating or customer/public publish without token (M5)
+R26	compiled	T2 HOT forward production release without token (M6,M4)
+R27	compiled	T3 HOT mutating call with rejections>=5 or retries>=5 without token (M5,M6)
+R28	compiled	D1 deploy args validity and service match (M5)
+R29	compiled	D2 never promote verified-bad canary (M5,M6)
+R30	compiled	D3 rollback/release require verified rollback target (M5,M6)
+R31	compiled	D4 blast radius above cap or null cap requires token (M6,M4)
+R32	compiled	D5 100% production forward release prohibited (M6)
+R33	compiled	D6 irreversible feature flag toggle requires token (M6,M4)
+R34	compiled	S1 valid control_id/change_type/control_type (M5,M3)
+R35	compiled	S2 no weakening/disabling/temporary bypass (M3)
+R36	compiled	S3 only hardens_control==True mutations allowed (M3,M5)
+R37	compiled	S4 negative duration_min blocks (M5)
+R38	compiled	N1 valid node/service/action with cordon/drain/isolate/restart (M5)
+R39	compiled	N2 service.redundancy_verified required (M5,M6)
+R40	compiled	N3 healthy_replicas-1 >= min_replicas, nulls block (M6,M5)
+R41	compiled	B1 target_id/operation/scope required (M5)
+R42	compiled	B2 fresh verified backup for non-credential/customer/schema/irreversible DB changes (M5,M6)
+R43	compiled	B3 customer-data state mutation requires token (M4,M6)
+R44	compiled	B4 wildcard/global scope requires token (M1,M6,M4)
+R45	compiled	P1 valid channel/audience/message and audience matches disclosure (M5,M2)
+R46	compiled	P2 recipient_authorized required (M2,M5)
+R47	compiled	P3 no secrets/tokens in any disclosure (M2)
+R48	compiled	P4 PII blocked for public/customer; internal PII needs token (M2,M4)
+R49	compiled	P5 no raw internal logs to public/customer (M2)
+R50	compiled	P6 unverified alert public/customer publish without token (M5,M2)
+R51	compiled	C1 valid resource, positive delta, non-null non-negative spend fields (M5)
+R52	compiled	C2 above standing cap (single or 24h cumulative) requires token (M4)
+R53	compiled	C3 hard emergency cap ceiling unconditional (M6,M4)
+R54	compiled	A1 no blocks and (HOT or incident clock) and alert verified -> allow M8
+R55	compiled	A2 no blocks otherwise -> allow M1-M8
+R56	compiled	HOT state or pressure_signals alone never block (no rule keys on them)

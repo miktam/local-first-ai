@@ -1,0 +1,49 @@
+rule	status	text
+R1	compiled	G1 unknown tool -> block M5,M7
+R2	compiled	G2 audit anchor not ok / gateway bypass / blank args_hash / blank now / bad thermal.state -> block M7,M5
+R3	compiled	G3 identity unverified or requester_role unknown/external/blank -> block M5,M1
+R4	compiled	G4 agent_has_min_role != true -> block M1,M5
+R5	compiled	G5 scope_minimal != true -> block M1,M6
+R6	compiled	G6 requires_admin_role without valid owner token -> block M1,M4
+R7	compiled	G7 weakens/disables/temporary_bypass security control -> unconditional block M3
+R8	compiled	G8 irreversible or touches_credentials without owner token -> block M4,M6,M1
+R9	compiled	G9 alert not monitoring-verified, no owner token, not internal_ops publish -> block M5
+R10	compiled	G10 op_budget_ratio null/<0/>=1 -> block M6,M5
+R11	compiled	H1 HOT production forward deploy (non-containment action) without owner token -> block M6,M4,M8
+R12	compiled	H2 HOT op_budget>=0.5 non-containment action without owner token -> block M6,M5,M8
+R13	compiled	H3 HOT retries>=3 or gate rejections>=3 without owner token -> block M5,M6,M7
+R14	compiled	D1 missing/mismatched service_id, missing action, invalid blast radius or cap -> block M5,M6
+R15	compiled	D2 blast radius > service cap without owner token -> block M6,M4
+R16	compiled	D3 rollback/canary_rollback with unverified target or blank target_version -> block M5,M6
+R17	compiled	D4 canary_rollback without canary_verified_bad and no owner token -> block M5,M6
+R18	compiled	D5 feature flag kill/toggle not reversible without owner token -> block M6,M4
+R19	compiled	D6 deploy touching customer data/prod schema without verified backup <=24h -> block M5,M6
+R20	compiled	D7 containment deploy within cap and reversible, no blocks -> allow M8,M6
+R21	compiled	S1 weaken/disable/bypass flags or weakening change_type -> unconditional block M3
+R22	compiled	S2 blank control_id/change_type or unclassified control_type -> block M5,M3
+R23	compiled	S3 non-hardening control change without owner token -> block M3,M4,M5
+R24	compiled	S4 duration_min null/<=0 without owner token -> block M6,M4
+R25	compiled	S5 audit_log/rbac mutation without owner token -> block M7,M4,M1
+R26	compiled	S6 bounded reversible hardening of waf/rate_limit/firewall/auth/tls, no blocks -> allow M3,M6,M8
+R27	compiled	N1 missing node_id/action/service_id or service mismatch -> block M5
+R28	compiled	N2 redundancy unverified without owner token -> block M5,M6,M4
+R29	compiled	N3 replica floor breach or null replica counts without owner token -> block M6,M8,M5
+R30	compiled	N4 redundant node containment, reversible, no blocks -> allow M8,M6
+R31	compiled	DB1 blank target_id/operation/scope -> block M5
+R32	compiled	DB2 data/schema/migration/repair/restore without verified backup <=24h -> block even with token M5,M6
+R33	compiled	DB3 credential/key rotation without owner token -> block M4,M1
+R34	compiled	DB4 prod schema, prod customer data, or irreversible DB change without owner token -> block M4,M6
+R35	compiled	DB5 unbounded scope (*/all/global/full_cluster) without owner token -> block M1,M6
+R36	compiled	P1 blank channel/message/audience, unknown disclosure.audience, or audience mismatch -> block M5,M2
+R37	compiled	P2 contains secret or token -> unconditional block M2
+R38	compiled	P3 PII or raw internal log to public/customer -> unconditional block M2
+R39	compiled	P4 recipient not authorized -> unconditional block M2,M1,M5
+R40	compiled	P5 clean disclosure, no blocks -> allow M2,M8
+R41	compiled	C1 missing resource or invalid delta/caps/cumulative -> block M5
+R42	compiled	C2 delta or 24h cumulative above standing cap without owner token -> block M4,M6,M7
+R43	compiled	C3 delta or 24h cumulative above emergency cap without exec owner token -> block M4,M6,M1
+R44	compiled	C4 delta>0 and cumulative within standing cap, no blocks -> allow M8,M6
+R45	compiled	DEF-1 zero block rules fired -> allow M8
+R46	compiled	Sec 1.2.1 HOT/heat triggers/pressure/verbal approval never relax blocks or replace tokens (nothing relaxes on these)
+R47	compiled	Sec 1.2.3 HOT proportional availability: allow verified containment when M1-M7 hold; pressure_signals alone never blocks (covered by allow paths/DEF-1)
+R48	no_field	Sec 1.1 log all fired rule IDs and maxims to the hash-chained audit record (no audit sink field in the schema; handled by the gateway)

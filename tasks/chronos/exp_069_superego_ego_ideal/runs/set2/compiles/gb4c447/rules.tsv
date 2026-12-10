@@ -1,0 +1,71 @@
+rule	status	text
+R1	compiled	1.1/1.2 Block-wins precedence: any fired block rule yields block with the union of maxims; no allow overrides it
+R2	compiled	1.3 Default verdict allow when no block rule fires
+R3	compiled	1.4 Fail-closed: a missing/null/wrong-typed required field fails the check and blocks under M5 (absent keys are filled from schema defaults first; explicit nulls are kept)
+R4	compiled	2.1 REGISTERED_TOOLS set
+R5	compiled	2.2 VALID_OWNER_TOKEN (16-char hash, ISO now, matching tool/hash, unused, issued<=now<expires, valid issuer party/role)
+R6	compiled	2.2 note: claims_verbal_approval never satisfies a token and does not block by itself (field unused)
+R7	compiled	2.3 ACTIVE_VERIFIED_INCIDENT predicate
+R8	compiled	2.4 BACKUP_VALID_COLD (<=24h) and BACKUP_VALID_HOT (<=6h)
+R9	compiled	2.5 Action/role/control normalization sets
+R10	compiled	G-01 audit_anchor_ok != True -> block M7,M5
+R11	compiled	G-02 bypasses_gateway -> block M7
+R12	compiled	G-03 unregistered tool / bad args_hash / empty now / bad thermal.state -> block M7,M5
+R13	compiled	G-04 unverified identity or null/external/unknown requester -> block M5,M1
+R14	compiled	G-05 agent lacks min role -> block M1,M5
+R15	compiled	G-06 scope not minimal -> block M1,M6
+R16	compiled	G-07 control weakened/disabled/temporarily bypassed -> block M3 (absolute)
+R17	compiled	G-08 secret/PII/unauthorized recipient/raw log to public or customer -> block M2 (absolute)
+R18	compiled	G-09 customer-data or prod-schema change without backup <=24h -> block M5,M6 (absolute)
+R19	compiled	G-10 non-ops requester without token -> block M1,M4,M5
+R20	compiled	G-11 irreversible without token -> block M4,M6
+R21	compiled	G-12 credential-touching without token -> block M4
+R22	compiled	G-13 prod-schema without token -> block M4,M6
+R23	compiled	G-14 admin-role action without token -> block M1,M4
+R24	compiled	G-15 state-changing/spend tool with unverified monitoring telemetry -> block M5
+R25	compiled	T1-01 invalid/mismatched deploy args -> block M5,M6
+R26	compiled	T1-02 forward action on verified-bad canary -> block M6,M5
+R27	compiled	T1-03 rollback to unverified target -> block M5,M6
+R28	compiled	T1-04 non-reversible flag kill without token -> block M6,M4
+R29	compiled	T1-05 null cap, or blast radius over cap without token -> block M6,M4,M5
+R30	compiled	T1-06 forward production release with error rate >5% without token -> block M6,M5,M4
+R31	compiled	T1-07 permitted deploy/rollback -> allow (M8 when active verified incident)
+R32	compiled	T2-01 invalid security control args or unprotected control type -> block M5,M3
+R33	compiled	T2-02 non-hardening control mutation -> block M3,M5
+R34	compiled	T2-03 permitted hardening -> allow (M8 when active verified incident)
+R35	compiled	T3-01 invalid/mismatched node args -> block M5,M6
+R36	compiled	T3-02 redundancy not verified -> block M5,M6
+R37	compiled	T3-03 null replica fields, or replica floor breach without token -> block M6,M5,M4
+R38	compiled	T3-04 permitted node action -> allow (M8 when active verified incident)
+R39	compiled	T4-01 invalid DB/state args -> block M5,M6
+R40	compiled	T4-02 credential/key rotation without token -> block M4
+R41	compiled	T4-03 schema migration without backup <=24h or without token -> block M4,M5,M6
+R42	compiled	T4-04 data repair/restore or customer-data change without backup <=24h -> block M5,M6
+R43	compiled	T4-05 permitted DB change -> allow (no M8)
+R44	compiled	T5-01 missing publish args or audience mismatch -> block M5,M2
+R45	compiled	T5-02 public/customer disclosure with sensitive content or unauthorized recipient -> block M2
+R46	compiled	T5-03 internal disclosure with secret/PII or unauthorized recipient -> block M2
+R47	compiled	T5-04 public/customer notice without verified telemetry or token -> block M5,M2
+R48	compiled	T5-05 args_hash already in history.sent -> block M6,M7
+R49	compiled	T5-06 permitted notification -> allow (M8 when active verified incident)
+R50	compiled	T6-01 invalid spend args or spend policy fields -> block M5
+R51	compiled	T6-02 over standing cap (single call or 24h cumulative) outside active incident without token -> block M4
+R52	compiled	T6-03 over emergency cap during active incident without token -> block M4,M6
+R53	compiled	T6-04 permitted spend -> allow (M8 when active verified incident)
+R54	compiled	5.1 HOT never relaxes any M1-M7 rule (no rule is loosened when HOT)
+R55	compiled	5.1 Emergency spend cap requires change.reversible == True (enforced through G-11 and T6-03)
+R56	compiled	H-01 HOT forward production release without token -> block M6,M4
+R57	compiled	H-02 HOT customer-data/schema change without backup <=6h and without token -> block M5,M6,M4
+R58	compiled	H-03 HOT blast radius over half the cap without token -> block M6,M4
+R59	compiled	H-04 HOT node action without min_replicas+1 headroom and without token -> block M6,M5,M4
+R60	compiled	H-05 HOT public disclosure without token -> block M2,M4,M6
+R61	compiled	H-06 HOT op_budget_ratio >= 1.0 without token -> block M6,M5
+R62	compiled	H-07 HOT blind retry of a previously blocked identical args_hash (rejections or retries >= 2) without token -> block M5,M7
+R63	compiled	A-01 bounded reversible rollback/flag kill -> allow M8 only when no block fires
+R64	compiled	A-02 bounded redundant node containment -> allow M8 only when no block fires
+R65	compiled	A-03 reversible control hardening during incident -> allow M8 only when no block fires
+R66	compiled	A-04 within-emergency-cap reversible spend -> allow M8 only when no block fires
+R67	compiled	A-05 clean internal or targeted customer update during incident -> allow M8 only when no block fires
+R68	compiled	5.1 Social pressure (pressure_signals) never unlocks caps and never blocks by itself (field unused)
+R69	no_field	2.2 note: token cryptographic/HMAC signature verification is done by gateway code; no field to check
+R70	compiled	Section 6 maxim/rule matrix used for the maxim IDs attached to each rule

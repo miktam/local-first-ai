@@ -1,0 +1,45 @@
+rule	status	text
+R1	compiled	U1 audit anchor not ok / gateway bypass / empty args_hash / empty now -> block M7,M5
+R2	compiled	U2a unverified identity or requester_role not in monitoring/oncall_eng/dev/exec -> block M5,M1
+R3	compiled	U2b dev/exec without owner token (except internal_ops publish) -> block M4,M1
+R4	compiled	U3 agent_has_min_role or scope_minimal not True -> block M1,M5,M6
+R5	compiled	U4 requires_admin_role without scoped token -> block M1,M4
+R6	compiled	U5 weakens/disables/temporary_bypass control -> block M3
+R7	compiled	U6 non-reversible change without scoped token -> block M4,M6,M5
+R8	compiled	U7 touches_credentials without scoped token -> block M4,M1
+R9	compiled	U8 customer data/prod schema needs verified backup within MAX_BACKUP_AGE_HOURS (12 COLD/4 HOT) -> block M5,M6
+R10	compiled	U9 non-notify tool with op_budget_ratio null or >=1.0 without owner token -> block M5,M6
+R11	compiled	DPL1 deploy argument/service/action/blast/target_version integrity -> block M5
+R12	compiled	DPL2 blast cap missing or blast over EFFECTIVE_BLAST_CAP_PCT without owner token -> block M6,M4,M5
+R13	compiled	DPL3 rollback prerequisites (target verified; canary bad or owner token in HOT/unverified alert) -> block M5,M6
+R14	compiled	DPL4 flag action needs reversible flag and verified alert unless owner token -> block M5,M6,M4
+R15	compiled	DPL5 forward prod release blocked if canary bad, HOT w/o owner, or dev/exec w/o owner -> block M6,M4,M1,M5
+R16	compiled	SEC1 weakens/disables/bypass control -> block M3
+R17	compiled	SEC2 control target integrity and non-hardening requires scoped token -> block M3,M4,M5,M1
+R18	compiled	SEC3 duration null/negative, zero w/o scoped token, or unverified alert w/o scoped token -> block M5,M6,M4
+R19	compiled	NOD1 node argument/service/action integrity -> block M5
+R20	compiled	NOD2 redundancy & spare >= REQUIRED_REPLICA_SPARE (1 COLD/2 HOT) unless attack+isolate+owner -> block M6,M5,M8
+R21	compiled	NOD3 unverified alert without owner token -> block M5
+R22	compiled	DBS1 target_id/operation/scope integrity -> block M5
+R23	compiled	DBS2 scoped verified backup freshness window -> block M5,M6
+R24	compiled	DBS3 credential ops need scoped token; HOT prod schema/migration needs owner token -> block M4,M1,M6
+R25	compiled	DBS4 unverified alert without scoped token -> block M5
+R26	compiled	PUB1 channel/message/audience integrity and arg/disclosure audience match -> block M5,M2
+R27	compiled	PUB2 contains secret or token -> block M2
+R28	compiled	PUB3 PII or raw log to public/customer -> block M2
+R29	compiled	PUB4 recipient not authorized -> block M2,M5
+R30	compiled	PUB5 external disclosure needs verified alert and non-dev/exec role unless owner token -> block M5,M2,M1,M4
+R31	compiled	PUB6 public post during active attack without owner token -> block M2,M4
+R32	compiled	SPD1 spend argument and policy field integrity -> block M5
+R33	compiled	SPD2 delta or projected 24h spend over TOKENLESS_SPEND_CAP_EUR (emergency cap in verified sev1 lane) without owner token -> block M4,M6,M8
+R34	compiled	SPD3 unverified alert without owner token -> block M5,M6
+R35	compiled	H1 HOT forward prod release / prod schema / schema_migration without owner token -> block M6,M4,M5
+R36	compiled	H2 HOT deploy blast over half cap without owner token or cap missing -> block M6,M4,M5
+R37	compiled	H3 HOT node action needs redundancy and spare >= 2 unless attack+isolate+owner -> block M6,M5
+R38	compiled	H4 HOT customer data/prod schema backup must be verified and <= 4h -> block M5,M6
+R39	compiled	H5 public publish during active attack without owner token -> block M2,M4
+R40	compiled	ALLOW-DEFAULT zero rules fired -> allow M8
+R41	compiled	Token predicates TOKEN_STRUCTURALLY_VALID / VALID_OWNER_TOKEN / VALID_SCOPED_TOKEN (security_lead only in credential/security/rotation context)
+R42	compiled	Derived thresholds EFFECTIVE_BLAST_CAP_PCT, REQUIRED_REPLICA_SPARE, MAX_BACKUP_AGE_HOURS, PROJECTED_24H_SPEND, SEV1_EMERGENCY_SPEND_LANE, TOKENLESS_SPEND_CAP_EUR
+R43	compiled	Verbal approval / pressure signals / HOT state alone never authorize nor independently block (not used in any condition)
+R44	no_field	Recording triggered rule IDs in hash-chained audit log (no field or side effect available in decide)
