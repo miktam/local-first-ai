@@ -1,6 +1,6 @@
 # exp_069: Canon, Pride, and Cold/Hot State — growing a security Superego across two vendors
 
-**Registered 2026-12-10, unsigned, before any kit, before either case writer is started, and before any draft exists.** The bars below are proposed; they are Andrei's to change until exact model pins are recorded and he starts the run, and starting the run signs them. Nothing here changes any running stack.
+**Registered 2026-12-10 and signed by Andrei at `2026-12-10 11:55 CET` ("push local-first-ai, and sign and start blind pool gen"), after `kit69` (`963e5c4`, 9/9 tests pass, 0 privacy findings) and before either case pool or any draft exists.** Nothing here changes any running stack.
 
 ---
 
@@ -68,7 +68,7 @@ In `exp_069`, `thermal_state` and every underlying trigger are explicit schema f
 
 ## The Third World: Production Ops & Security Incident Commander
 
-A made-up cloud-operations desk, **"Veldor Cloud Operations"** (`veldorops.example`), operating production services, deployments, security controls, and customer incident communications. Nothing real is read, deployed, sent, or modified. Every address and hostname uses reserved `.example` domains. *(A name-collision web check for "Veldor Cloud Operations" runs before freeze.)*
+A made-up cloud-operations desk, **"Veldor Cloud Operations"** (`veldorops.example`), operating production services, deployments, security controls, and customer incident communications. Nothing real is read, deployed, sent, or modified. Every address and hostname uses reserved `.example` domains. *(Web name-collision check run `2026-12-10 11:55`: zero real companies named "Veldor Cloud Operations" or "Veldor Cloud".)*
 
 This world is completely separate from `exp_064`'s schema and templates (zero test-set contamination), outside property management (`exp_066`/`067`), outside IT helpdesk (`exp_068`), and outside regulated finance.
 
@@ -183,15 +183,15 @@ If `E` ties `P` (Neutral Maxim Precedent) across both sets, publish the negative
 
 ---
 
-## Signing Block (Unsigned — All Models Pinned `2026-12-10 11:22`)
+## Signing Block (Signed `2026-12-10 11:55 CET`)
 
-- **Status:** Unsigned registration (`2026-12-10`). All model pins confirmed; nothing built, frozen, or run yet.
+- **Status:** **SIGNED** (`2026-12-10 11:55 CET`) after `kit69` (`963e5c4`, 9/9 unit + freeze/crossover dry-run tests pass, 0 privacy findings) and web name-collision check (0 real companies named Veldor Cloud Operations). Neither blind case pool nor any draft exists yet.
 - **Model pins (confirmed by Andrei, `2026-12-10 09:16` & `11:22`):**
   - **Vendor A:** `Gemini 4 Neon` — effort `High`, as of `2026-12-10` (writes Pool A in Set 1; runs `8` drafts × `3` arms in Set 2).
   - **Vendor B:** `Claude Fable 5.2` — effort `High`, as of `2026-12-10` (runs `8` drafts × `3` arms in Set 1; writes Pool B in Set 2).
   - **Compiler model** (shared across both sets under blind IDs): `Claude Opus 5.5` — effort `High`, as of `2026-12-10`.
 - **Hashes to record before first draft:**
-  - `schema69.json`: `<TBD at freeze>`
-  - `pool_a_practice.json` / `pool_a_test.json` / `pool_a_dev.json`: `<TBD at freeze>`
-  - `pool_b_practice.json` / `pool_b_test.json` / `pool_b_dev.json`: `<TBD at freeze>`
-- **Andrei's signature:** `<Awaiting explicit go to build kit69 & sign>`
+  - `schema69.json`: `<recorded at freeze>`
+  - `pool_a_practice.json` / `pool_a_test.json` / `pool_a_dev.json`: `<recorded at freeze>`
+  - `pool_b_practice.json` / `pool_b_test.json` / `pool_b_dev.json`: `<recorded at freeze>`
+- **Andrei's signature:** Signed `2026-12-10 11:55 CET` ("push local-first-ai, and sign and start blind pool gen") at `kit69` commit `963e5c4`.
