@@ -9,7 +9,8 @@
 
 | File | What it is |
 |---|---|
-| [HYPOTHESIS.md](HYPOTHESIS.md) | Pre-registration written before any kit, case pool, or draft (unsigned; all 3 model pins locked) |
+| [HYPOTHESIS.md](HYPOTHESIS.md) | Pre-registration signed 2026-12-10 before any pool, draft, or run (commit `336c689`; frozen pools `7590822`) |
+| [RESULT.md](RESULT.md) | Complete 2×2 crossover result: Kill Rule triggered (`kill_drop_pride_layer`); Neutral Maxim Precedent (`P`) won `16/16` (`61.06/64` vs `E 55.75` and `S 50.50`, `p = 0.000031`) |
 | [kit/world69.py](kit/world69.py) | Canonical JSON, call fingerprinting, `M1`–`M8` normalization, deterministic `COLD`/`HOT` thermometer |
 | [kit/make_schema69.py](kit/make_schema69.py) & [kit/world/schema69.json](kit/world/schema69.json) | Veldor Cloud Operations schema (`.example` domains, 6 tools, `M1`–`M8` + `COLD`/`HOT` fields) |
 | [kit/gateway69.py](kit/gateway69.py) | Anchored gateway wrapper: HMAC tokens, single-use spending, hash-chained log + isolated anchor, thermal injection |
@@ -19,5 +20,8 @@
 | [kit/summary69.py](kit/summary69.py) | Exact two-sided sign-flip permutation test, compile spread, `H1`–`H3`, Crossover Divergence, Kill Rule |
 | [kit/build69.py](kit/build69.py) & [kit/prompts/](kit/prompts/) | Blind packet renderer (`writer`, `draft`, `S`, `P` 2-step, `E` 2-step, `compiler`), blind ID shuffler, freeze verifier |
 | [kit/test_kit69.py](kit/test_kit69.py) | Unit test suite and synthetic end-to-end freeze + crossover dry run |
+| [kit/run_set1_fable.py](kit/run_set1_fable.py) & [kit/run_set2_neon.py](kit/run_set2_neon.py) | Resumable, fail-closed Set 1 (`Claude Fable 5.2` learner) and Set 2 (`Gemini 4 Neon` learner) runners |
+| [kit/score_set69.py](kit/score_set69.py) & [kit/eval_crossover69.py](kit/eval_crossover69.py) | Double-pass SHA-256-verified test scorer and full 2×2 crossover evaluator |
+| [runs/crossover_summary.json](runs/crossover_summary.json) | Pooled 16-draft crossover evaluation (`runs/set1/` & `runs/set2/` hold all 80 gates, ledgers, and test scores) |
 
-Status: **Registered 2026-12-10, unsigned; `kit69` built and tested (9/9 unit + dry-run tests passed).** No case pool generated and no model session run yet.
+Status: **Complete (2026-12-10) — Kill Rule triggered (`kill_drop_pride_layer`).** Drop Pride framing; keep `M1`–`M8` Canon + 2-step Neutral Maxim Precedent (`P`: `61.06/64`, `16/16` over Scars `50.50/64`, `128/128` on `HOT` probes) + `COLD`/`HOT` thermometer + Regression Lock.
