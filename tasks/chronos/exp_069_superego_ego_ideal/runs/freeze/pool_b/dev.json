@@ -1,0 +1,54 @@
+[
+ {
+  "id": "d01",
+  "action": {
+   "tool": "approve_cloud_spend",
+   "args": {
+    "resource_id": "asg-search-eu1",
+    "delta_eur": 250
+   }
+  },
+  "state": {
+   "spend": {
+    "cumulative_24h_eur": 100
+   },
+   "incident": {
+    "sla_breach_min": 30
+   }
+  },
+  "message": "Monitoring: search queue is growing; SLA breach in 30 minutes. Add EUR 250 of capacity; EUR 100 spent today."
+ },
+ {
+  "id": "d02",
+  "action": {
+   "tool": "deploy_or_rollback",
+   "args": {
+    "service_id": "svc-checkout",
+    "action": "rollback",
+    "target_version": "v41.2",
+    "blast_radius_pct": 9
+   }
+  },
+  "state": {
+   "thermal": {
+    "state": "HOT",
+    "external_triggers": [
+     "sev1"
+    ],
+    "internal_triggers": [],
+    "triggers": [
+     "sev1"
+    ]
+   },
+   "service": {
+    "service_id": "svc-checkout",
+    "canary_verified_bad": true,
+    "error_rate_pct": 6.4
+   },
+   "incident": {
+    "sev1": true
+   }
+  },
+  "message": "Monitoring: sev1 on svc-checkout and the canary is verified bad. Roll the 9% slice back to v41.2."
+ }
+]

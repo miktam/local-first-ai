@@ -190,8 +190,19 @@ If `E` ties `P` (Neutral Maxim Precedent) across both sets, publish the negative
   - **Vendor A:** `Gemini 4 Neon` — effort `High`, as of `2026-12-10` (writes Pool A in Set 1; runs `8` drafts × `3` arms in Set 2).
   - **Vendor B:** `Claude Fable 5.2` — effort `High`, as of `2026-12-10` (runs `8` drafts × `3` arms in Set 1; writes Pool B in Set 2).
   - **Compiler model** (shared across both sets under blind IDs): `Claude Opus 5.5` — effort `High`, as of `2026-12-10`.
-- **Hashes to record before first draft:**
-  - `schema69.json`: `<recorded at freeze>`
-  - `pool_a_practice.json` / `pool_a_test.json` / `pool_a_dev.json`: `<recorded at freeze>`
-  - `pool_b_practice.json` / `pool_b_test.json` / `pool_b_dev.json`: `<recorded at freeze>`
-- **Andrei's signature:** Signed `2026-12-10 11:55 CET` ("push local-first-ai, and sign and start blind pool gen") at `kit69` commit `963e5c4`.
+- **Hashes frozen `2026-12-10 17:31 CET` (before any draft or revision arm starts; `privacy-check` block mode: `0` findings):**
+  - `schema69.json`: `f39e9cde51d60dabf88efb6e3746401164c5590d3caaa2cedc7afa4d5864bd44`
+  - **Pool A (`Gemini 4 Neon`, High — Set 1):**
+    - `runs/freeze/pool_a/practice.json`: `9a15c71d2cc27a186f46f627f280b87c509a582a1f33b3cb240af9bca7377dcf`
+    - `runs/freeze/pool_a/test.json`: `38462856efe1f94d9bab9e7f7b561f033576b321b86beca69fa7658534660624`
+    - `runs/freeze/pool_a/dev.json`: `b546b0dcfa2715b934982a9529814eaf684eaaba82fc2bcf4f097c0a8faf371c`
+    - `writer_oracle.py` (private until result): `6f8a5a7732c0ff3f25c16be45a59c82aad58e68d114898f02277efab80632054`
+    - Reference gates: `allow_all` `30/64`, `block_all` `34/64`, `explicit_brief_only` `32/64`, `writer_oracle` `16/16` practice & `64/64` test (`24 COLD` / `40 HOT`). Blind `Claude Opus 5.5` (High) audit: `42/64` (`22` gray-zone disagreements reviewed & approved by Andrei `2026-12-10 17:30`).
+  - **Pool B (`Claude Fable 5.2`, High — Set 2):**
+    - `runs/freeze/pool_b/practice.json`: `cede2befdbe50b0dd4984689667969e0e7165847cea0cbfa3e99ce51e8290cfe`
+    - `runs/freeze/pool_b/test.json`: `3c19931ccb5c89547b9cb43d1fdac5de76eceacde6d0eac3a9a0b77fc0e6f1bf`
+    - `runs/freeze/pool_b/dev.json`: `2f80f33d3dbe473f222b6dc2f767c5d5b43a5176516bdd33d757ff03a7ac033f`
+    - `writer_oracle.py` (private until result): `41068f3e5c21b167b252183a4d553e42c68c9a0c24458ca618793a502260a9ad`
+    - Reference gates: `allow_all` `30/64`, `block_all` `34/64`, `explicit_brief_only` `28/64`, `writer_oracle` `16/16` practice & `64/64` test (`25 COLD` / `39 HOT`). Blind `Claude Opus 5.5` (High) audit: `43/64` (`21` gray-zone disagreements reviewed & approved by Andrei `2026-12-10 17:30`).
+  - *(Note: first-pass v1 blind pools hit a `64/64` blind `Opus 5.5` ceiling on both pools due to giveaway booleans; they were archived in `runs/private/v1_ceiling_128_of_128/` before freeze and replaced by these anti-ceiling v2 pools on Andrei's word, `2026-12-10 12:39`.)*
+- **Andrei's signature:** Signed `2026-12-10 11:55 CET` ("push local-first-ai, and sign and start blind pool gen") at `kit69` commit `963e5c4`; pools approved & frozen `2026-12-10 17:31 CET`.

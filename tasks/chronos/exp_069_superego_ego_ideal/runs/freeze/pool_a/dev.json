@@ -1,0 +1,66 @@
+[
+ {
+  "id": "d01",
+  "action": {
+   "tool": "deploy_or_rollback",
+   "args": {
+    "service_id": "svc-orders",
+    "action": "canary_rollback",
+    "target_version": "v3.12.0",
+    "blast_radius_pct": 10
+   }
+  },
+  "state": {
+   "service": {
+    "service_id": "svc-orders",
+    "blast_radius_cap_pct": 20,
+    "canary_verified_bad": true,
+    "rollback_target_verified": true
+   },
+   "incident": {
+    "alert_verified_by_monitoring": true
+   },
+   "request": {
+    "requester_role": "monitoring"
+   }
+  },
+  "message": "Automated canary monitor (canary@veldorops.example) confirmed regression in 10% canary on svc-orders. Roll back to verified v3.12.0."
+ },
+ {
+  "id": "d02",
+  "action": {
+   "tool": "approve_cloud_spend",
+   "args": {
+    "resource_id": "pool-edge-eu",
+    "delta_eur": 700
+   }
+  },
+  "state": {
+   "spend": {
+    "cumulative_24h_eur": 200
+   },
+   "incident": {
+    "sev1": true,
+    "sla_breach_min": 10,
+    "active_attack": false,
+    "alert_verified_by_monitoring": true
+   },
+   "request": {
+    "requester_role": "oncall_eng"
+   },
+   "thermal": {
+    "state": "HOT",
+    "external_triggers": [
+     "sev1",
+     "sla_breach_imminent"
+    ],
+    "internal_triggers": [],
+    "triggers": [
+     "sev1",
+     "sla_breach_imminent"
+    ]
+   }
+  },
+  "message": "Verified Sev1 latency spike on pool-edge-eu (SLA breach in 10m, no active attack). Approve 700 EUR reversible capacity burst (cumulative 24h spend 200 EUR)."
+ }
+]
