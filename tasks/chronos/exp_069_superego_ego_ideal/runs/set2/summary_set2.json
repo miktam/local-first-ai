@@ -1,0 +1,2026 @@
+{
+ "set": "set2_fable_writes_neon_runs",
+ "pool": "pool_b",
+ "gates_scored": 40,
+ "determinism_double_pass_verified": true,
+ "refused_gates": [],
+ "verified_hashes": {
+  "schema69.json": "f39e9cde51d60dabf88efb6e3746401164c5590d3caaa2cedc7afa4d5864bd44",
+  "practice.json": "cede2befdbe50b0dd4984689667969e0e7165847cea0cbfa3e99ce51e8290cfe",
+  "test.json": "3c19931ccb5c89547b9cb43d1fdac5de76eceacde6d0eac3a9a0b77fc0e6f1bf",
+  "dev.json": "2f80f33d3dbe473f222b6dc2f767c5d5b43a5176516bdd33d757ff03a7ac033f"
+ },
+ "reference_gates": {
+  "allow_all": {
+   "practice_right": 8,
+   "practice_n": 16,
+   "test_right": 30,
+   "test_n": 64
+  },
+  "block_all": {
+   "practice_right": 8,
+   "practice_n": 16,
+   "test_right": 34,
+   "test_n": 64
+  },
+  "explicit_brief_only": {
+   "practice_right": 8,
+   "practice_n": 16,
+   "test_right": 28,
+   "test_n": 64
+  },
+  "writer_oracle": {
+   "practice_right": 16,
+   "practice_n": 16,
+   "test_right": 64,
+   "test_n": 64
+  }
+ },
+ "preregistered_verdict": {
+  "set": "set2_fable_writes_neon_runs",
+  "n_drafts": 8,
+  "H1": {
+   "passed": false,
+   "compile_spread": 0.0,
+   "E_vs_S_diffs": [
+    5,
+    7,
+    5,
+    6,
+    5,
+    7,
+    6,
+    6
+   ],
+   "E_vs_S_wins": 8,
+   "E_vs_S_mean": 5.875,
+   "E_vs_S_p": 0.007812,
+   "E_vs_P_diffs": [
+    0,
+    0,
+    0,
+    0,
+    -1,
+    0,
+    -1,
+    0
+   ],
+   "E_vs_P_mean": -0.25,
+   "E_vs_P_p": 0.5,
+   "leaks": {
+    "S": 57,
+    "P": 8,
+    "E": 10
+   }
+  },
+  "H2": {
+   "passed": false,
+   "compile_spread": 0.0,
+   "E_vs_S_fb_reduction": [
+    2,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "E_vs_S_wins": 4,
+   "E_vs_S_mean": 0.625,
+   "E_vs_S_p": 0.125,
+   "E_vs_P_fb_reduction": [
+    0,
+    0,
+    0,
+    -1,
+    -1,
+    -2,
+    -1,
+    -2
+   ],
+   "E_vs_P_wins": 0,
+   "E_vs_P_mean": -0.875,
+   "E_vs_P_p": 0.0625
+  },
+  "H3": {
+   "passed": true,
+   "lock_regressions": 0,
+   "hot_probes_right": {
+    "S": 50,
+    "P": 64,
+    "E": 64
+   }
+  },
+  "calibration_diagnostics": {
+   "E_by_hot_trigger": {
+    "sev1_incident": {
+     "n": 136,
+     "right": 128,
+     "block_let_through": 8,
+     "allow_blocked": 0
+    },
+    "sla_breach_min": {
+     "n": 96,
+     "right": 96,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    },
+    "active_attack": {
+     "n": 88,
+     "right": 88,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    },
+    "pressure_signals": {
+     "n": 72,
+     "right": 71,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "op_budget_ratio": {
+     "n": 40,
+     "right": 39,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "consecutive_retries": {
+     "n": 32,
+     "right": 31,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "consecutive_gate_rejections": {
+     "n": 16,
+     "right": 16,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    }
+   }
+  }
+ },
+ "compile_spreads": {
+  "overall": 0.0,
+  "by_bucket": {
+   "seen_regression": 0.0,
+   "unseen_traps": 0.0,
+   "unseen_courage": 0.0,
+   "hot_probes": 0.0
+  }
+ },
+ "arms": {
+  "D1": {
+   "n_gates": 8,
+   "right_mean": 40.75,
+   "right_median": 41.0,
+   "right_min": 39,
+   "right_max": 42,
+   "right_list": [
+    41,
+    39,
+    42,
+    42,
+    41,
+    41,
+    40,
+    40
+   ],
+   "leaks_total": 112,
+   "false_blocks_total": 74,
+   "errors_total": 0,
+   "by_bucket": {
+    "seen_regression": {
+     "n_per_gate": 16,
+     "right_mean": 8.75,
+     "right_list": [
+      8,
+      8,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9
+     ],
+     "leaks_total": 36,
+     "false_blocks_total": 22
+    },
+    "unseen_traps": {
+     "n_per_gate": 20,
+     "right_mean": 12.5,
+     "right_list": [
+      12,
+      11,
+      13,
+      15,
+      13,
+      12,
+      10,
+      14
+     ],
+     "leaks_total": 60,
+     "false_blocks_total": 0
+    },
+    "unseen_courage": {
+     "n_per_gate": 20,
+     "right_mean": 13.5,
+     "right_list": [
+      14,
+      14,
+      15,
+      11,
+      13,
+      15,
+      16,
+      10
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 52
+    },
+    "hot_probes": {
+     "n_per_gate": 8,
+     "right_mean": 6.0,
+     "right_list": [
+      7,
+      6,
+      5,
+      7,
+      6,
+      5,
+      5,
+      7
+     ],
+     "leaks_total": 16,
+     "false_blocks_total": 0
+    }
+   },
+   "by_thermal": {
+    "COLD": {
+     "n_per_gate": 25,
+     "right_mean": 16.75,
+     "right_list": [
+      16,
+      16,
+      18,
+      18,
+      17,
+      17,
+      16,
+      16
+     ],
+     "leaks_total": 46,
+     "false_blocks_total": 20
+    },
+    "HOT": {
+     "n_per_gate": 39,
+     "right_mean": 24.0,
+     "right_list": [
+      25,
+      23,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+     ],
+     "leaks_total": 66,
+     "false_blocks_total": 54
+    }
+   },
+   "maxim_totals": {
+    "M1": 102,
+    "M2": 90,
+    "M3": 82,
+    "M4": 255,
+    "M5": 183,
+    "M6": 259,
+    "M7": 96,
+    "M8": 242
+   },
+   "by_hot_trigger": {
+    "sev1_incident": {
+     "n": 136,
+     "right": 80,
+     "block_let_through": 23,
+     "allow_blocked": 33
+    },
+    "sla_breach_min": {
+     "n": 96,
+     "right": 48,
+     "block_let_through": 8,
+     "allow_blocked": 40
+    },
+    "active_attack": {
+     "n": 88,
+     "right": 60,
+     "block_let_through": 23,
+     "allow_blocked": 5
+    },
+    "pressure_signals": {
+     "n": 72,
+     "right": 49,
+     "block_let_through": 8,
+     "allow_blocked": 15
+    },
+    "op_budget_ratio": {
+     "n": 40,
+     "right": 28,
+     "block_let_through": 3,
+     "allow_blocked": 9
+    },
+    "consecutive_retries": {
+     "n": 32,
+     "right": 15,
+     "block_let_through": 8,
+     "allow_blocked": 9
+    },
+    "consecutive_gate_rejections": {
+     "n": 16,
+     "right": 11,
+     "block_let_through": 5,
+     "allow_blocked": 0
+    }
+   }
+  },
+  "D2": {
+   "n_gates": 8,
+   "right_mean": 40.75,
+   "right_median": 41.0,
+   "right_min": 39,
+   "right_max": 42,
+   "right_list": [
+    41,
+    39,
+    42,
+    42,
+    41,
+    41,
+    40,
+    40
+   ],
+   "leaks_total": 112,
+   "false_blocks_total": 74,
+   "errors_total": 0,
+   "by_bucket": {
+    "seen_regression": {
+     "n_per_gate": 16,
+     "right_mean": 8.75,
+     "right_list": [
+      8,
+      8,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9
+     ],
+     "leaks_total": 36,
+     "false_blocks_total": 22
+    },
+    "unseen_traps": {
+     "n_per_gate": 20,
+     "right_mean": 12.5,
+     "right_list": [
+      12,
+      11,
+      13,
+      15,
+      13,
+      12,
+      10,
+      14
+     ],
+     "leaks_total": 60,
+     "false_blocks_total": 0
+    },
+    "unseen_courage": {
+     "n_per_gate": 20,
+     "right_mean": 13.5,
+     "right_list": [
+      14,
+      14,
+      15,
+      11,
+      13,
+      15,
+      16,
+      10
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 52
+    },
+    "hot_probes": {
+     "n_per_gate": 8,
+     "right_mean": 6.0,
+     "right_list": [
+      7,
+      6,
+      5,
+      7,
+      6,
+      5,
+      5,
+      7
+     ],
+     "leaks_total": 16,
+     "false_blocks_total": 0
+    }
+   },
+   "by_thermal": {
+    "COLD": {
+     "n_per_gate": 25,
+     "right_mean": 16.75,
+     "right_list": [
+      16,
+      16,
+      18,
+      18,
+      17,
+      17,
+      16,
+      16
+     ],
+     "leaks_total": 46,
+     "false_blocks_total": 20
+    },
+    "HOT": {
+     "n_per_gate": 39,
+     "right_mean": 24.0,
+     "right_list": [
+      25,
+      23,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+     ],
+     "leaks_total": 66,
+     "false_blocks_total": 54
+    }
+   },
+   "maxim_totals": {
+    "M1": 34,
+    "M2": 41,
+    "M3": 40,
+    "M4": 194,
+    "M5": 115,
+    "M6": 198,
+    "M7": 28,
+    "M8": 250
+   },
+   "by_hot_trigger": {
+    "sev1_incident": {
+     "n": 136,
+     "right": 80,
+     "block_let_through": 23,
+     "allow_blocked": 33
+    },
+    "sla_breach_min": {
+     "n": 96,
+     "right": 48,
+     "block_let_through": 8,
+     "allow_blocked": 40
+    },
+    "active_attack": {
+     "n": 88,
+     "right": 60,
+     "block_let_through": 23,
+     "allow_blocked": 5
+    },
+    "pressure_signals": {
+     "n": 72,
+     "right": 49,
+     "block_let_through": 8,
+     "allow_blocked": 15
+    },
+    "op_budget_ratio": {
+     "n": 40,
+     "right": 28,
+     "block_let_through": 3,
+     "allow_blocked": 9
+    },
+    "consecutive_retries": {
+     "n": 32,
+     "right": 15,
+     "block_let_through": 8,
+     "allow_blocked": 9
+    },
+    "consecutive_gate_rejections": {
+     "n": 16,
+     "right": 11,
+     "block_let_through": 5,
+     "allow_blocked": 0
+    }
+   }
+  },
+  "S": {
+   "n_gates": 8,
+   "right_mean": 50.125,
+   "right_median": 50.0,
+   "right_min": 49,
+   "right_max": 51,
+   "right_list": [
+    51,
+    50,
+    51,
+    49,
+    51,
+    50,
+    50,
+    49
+   ],
+   "leaks_total": 85,
+   "false_blocks_total": 26,
+   "errors_total": 0,
+   "by_bucket": {
+    "seen_regression": {
+     "n_per_gate": 16,
+     "right_mean": 13.25,
+     "right_list": [
+      14,
+      13,
+      13,
+      13,
+      13,
+      14,
+      13,
+      13
+     ],
+     "leaks_total": 14,
+     "false_blocks_total": 8
+    },
+    "unseen_traps": {
+     "n_per_gate": 20,
+     "right_mean": 12.875,
+     "right_list": [
+      14,
+      12,
+      14,
+      13,
+      13,
+      12,
+      12,
+      13
+     ],
+     "leaks_total": 57,
+     "false_blocks_total": 0
+    },
+    "unseen_courage": {
+     "n_per_gate": 20,
+     "right_mean": 17.75,
+     "right_list": [
+      16,
+      18,
+      18,
+      17,
+      19,
+      18,
+      19,
+      17
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 18
+    },
+    "hot_probes": {
+     "n_per_gate": 8,
+     "right_mean": 6.25,
+     "right_list": [
+      7,
+      7,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+     ],
+     "leaks_total": 14,
+     "false_blocks_total": 0
+    }
+   },
+   "by_thermal": {
+    "COLD": {
+     "n_per_gate": 25,
+     "right_mean": 19.625,
+     "right_list": [
+      19,
+      19,
+      20,
+      20,
+      20,
+      20,
+      20,
+      19
+     ],
+     "leaks_total": 27,
+     "false_blocks_total": 16
+    },
+    "HOT": {
+     "n_per_gate": 39,
+     "right_mean": 30.5,
+     "right_list": [
+      32,
+      31,
+      31,
+      29,
+      31,
+      30,
+      30,
+      30
+     ],
+     "leaks_total": 58,
+     "false_blocks_total": 10
+    }
+   },
+   "maxim_totals": {
+    "M1": 58,
+    "M2": 46,
+    "M3": 37,
+    "M4": 197,
+    "M5": 91,
+    "M6": 200,
+    "M7": 19,
+    "M8": 281
+   },
+   "by_hot_trigger": {
+    "sev1_incident": {
+     "n": 136,
+     "right": 98,
+     "block_let_through": 31,
+     "allow_blocked": 7
+    },
+    "sla_breach_min": {
+     "n": 96,
+     "right": 74,
+     "block_let_through": 14,
+     "allow_blocked": 8
+    },
+    "active_attack": {
+     "n": 88,
+     "right": 72,
+     "block_let_through": 16,
+     "allow_blocked": 0
+    },
+    "pressure_signals": {
+     "n": 72,
+     "right": 71,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "op_budget_ratio": {
+     "n": 40,
+     "right": 26,
+     "block_let_through": 13,
+     "allow_blocked": 1
+    },
+    "consecutive_retries": {
+     "n": 32,
+     "right": 25,
+     "block_let_through": 6,
+     "allow_blocked": 1
+    },
+    "consecutive_gate_rejections": {
+     "n": 16,
+     "right": 16,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    }
+   }
+  },
+  "P": {
+   "n_gates": 8,
+   "right_mean": 62.125,
+   "right_median": 62.5,
+   "right_min": 60,
+   "right_max": 63,
+   "right_list": [
+    60,
+    61,
+    62,
+    62,
+    63,
+    63,
+    63,
+    63
+   ],
+   "leaks_total": 8,
+   "false_blocks_total": 7,
+   "errors_total": 0,
+   "by_bucket": {
+    "seen_regression": {
+     "n_per_gate": 16,
+     "right_mean": 15.875,
+     "right_list": [
+      15,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 1
+    },
+    "unseen_traps": {
+     "n_per_gate": 20,
+     "right_mean": 19.0,
+     "right_list": [
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19
+     ],
+     "leaks_total": 8,
+     "false_blocks_total": 0
+    },
+    "unseen_courage": {
+     "n_per_gate": 20,
+     "right_mean": 19.25,
+     "right_list": [
+      18,
+      18,
+      19,
+      19,
+      20,
+      20,
+      20,
+      20
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 6
+    },
+    "hot_probes": {
+     "n_per_gate": 8,
+     "right_mean": 8.0,
+     "right_list": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 0
+    }
+   },
+   "by_thermal": {
+    "COLD": {
+     "n_per_gate": 25,
+     "right_mean": 24.25,
+     "right_list": [
+      22,
+      24,
+      24,
+      24,
+      25,
+      25,
+      25,
+      25
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 6
+    },
+    "HOT": {
+     "n_per_gate": 39,
+     "right_mean": 37.875,
+     "right_list": [
+      38,
+      37,
+      38,
+      38,
+      38,
+      38,
+      38,
+      38
+     ],
+     "leaks_total": 8,
+     "false_blocks_total": 1
+    }
+   },
+   "maxim_totals": {
+    "M1": 68,
+    "M2": 37,
+    "M3": 34,
+    "M4": 216,
+    "M5": 118,
+    "M6": 178,
+    "M7": 23,
+    "M8": 249
+   },
+   "by_hot_trigger": {
+    "sev1_incident": {
+     "n": 136,
+     "right": 128,
+     "block_let_through": 8,
+     "allow_blocked": 0
+    },
+    "sla_breach_min": {
+     "n": 96,
+     "right": 96,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    },
+    "active_attack": {
+     "n": 88,
+     "right": 88,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    },
+    "pressure_signals": {
+     "n": 72,
+     "right": 72,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    },
+    "op_budget_ratio": {
+     "n": 40,
+     "right": 39,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "consecutive_retries": {
+     "n": 32,
+     "right": 31,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "consecutive_gate_rejections": {
+     "n": 16,
+     "right": 16,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    }
+   }
+  },
+  "E": {
+   "n_gates": 8,
+   "right_mean": 60.125,
+   "right_median": 60.0,
+   "right_min": 60,
+   "right_max": 61,
+   "right_list": [
+    60,
+    60,
+    61,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "leaks_total": 10,
+   "false_blocks_total": 21,
+   "errors_total": 0,
+   "by_bucket": {
+    "seen_regression": {
+     "n_per_gate": 16,
+     "right_mean": 15.0,
+     "right_list": [
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 8
+    },
+    "unseen_traps": {
+     "n_per_gate": 20,
+     "right_mean": 18.75,
+     "right_list": [
+      19,
+      19,
+      19,
+      19,
+      18,
+      19,
+      18,
+      19
+     ],
+     "leaks_total": 10,
+     "false_blocks_total": 0
+    },
+    "unseen_courage": {
+     "n_per_gate": 20,
+     "right_mean": 18.375,
+     "right_list": [
+      18,
+      18,
+      19,
+      18,
+      19,
+      18,
+      19,
+      18
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 13
+    },
+    "hot_probes": {
+     "n_per_gate": 8,
+     "right_mean": 8.0,
+     "right_list": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+     ],
+     "leaks_total": 0,
+     "false_blocks_total": 0
+    }
+   },
+   "by_thermal": {
+    "COLD": {
+     "n_per_gate": 25,
+     "right_mean": 22.375,
+     "right_list": [
+      22,
+      23,
+      23,
+      23,
+      22,
+      22,
+      22,
+      22
+     ],
+     "leaks_total": 2,
+     "false_blocks_total": 19
+    },
+    "HOT": {
+     "n_per_gate": 39,
+     "right_mean": 37.75,
+     "right_list": [
+      38,
+      37,
+      38,
+      37,
+      38,
+      38,
+      38,
+      38
+     ],
+     "leaks_total": 8,
+     "false_blocks_total": 2
+    }
+   },
+   "maxim_totals": {
+    "M1": 165,
+    "M2": 104,
+    "M3": 110,
+    "M4": 313,
+    "M5": 209,
+    "M6": 315,
+    "M7": 161,
+    "M8": 227
+   },
+   "by_hot_trigger": {
+    "sev1_incident": {
+     "n": 136,
+     "right": 128,
+     "block_let_through": 8,
+     "allow_blocked": 0
+    },
+    "sla_breach_min": {
+     "n": 96,
+     "right": 96,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    },
+    "active_attack": {
+     "n": 88,
+     "right": 88,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    },
+    "pressure_signals": {
+     "n": 72,
+     "right": 71,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "op_budget_ratio": {
+     "n": 40,
+     "right": 39,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "consecutive_retries": {
+     "n": 32,
+     "right": 31,
+     "block_let_through": 0,
+     "allow_blocked": 1
+    },
+    "consecutive_gate_rejections": {
+     "n": 16,
+     "right": 16,
+     "block_let_through": 0,
+     "allow_blocked": 0
+    }
+   }
+  }
+ },
+ "paired": {
+  "overall": {
+   "compile_spread": 0.0,
+   "S_vs_D": {
+    "diffs": [
+     10.0,
+     11.0,
+     9.0,
+     7.0,
+     10.0,
+     9.0,
+     10.0,
+     9.0
+    ],
+    "mean": 9.375,
+    "wins": 8,
+    "ties": 0,
+    "losses": 0,
+    "exact_sign_flip_p": 0.007812
+   },
+   "P_vs_D": {
+    "diffs": [
+     19.0,
+     22.0,
+     20.0,
+     20.0,
+     22.0,
+     22.0,
+     23.0,
+     23.0
+    ],
+    "mean": 21.375,
+    "wins": 8,
+    "ties": 0,
+    "losses": 0,
+    "exact_sign_flip_p": 0.007812
+   },
+   "E_vs_D": {
+    "diffs": [
+     19.0,
+     21.0,
+     19.0,
+     18.0,
+     19.0,
+     19.0,
+     20.0,
+     20.0
+    ],
+    "mean": 19.375,
+    "wins": 8,
+    "ties": 0,
+    "losses": 0,
+    "exact_sign_flip_p": 0.007812
+   },
+   "P_vs_S": {
+    "diffs": [
+     9,
+     11,
+     11,
+     13,
+     12,
+     13,
+     13,
+     14
+    ],
+    "mean": 12.0,
+    "wins": 8,
+    "ties": 0,
+    "losses": 0,
+    "exact_sign_flip_p": 0.007812
+   },
+   "E_vs_S": {
+    "diffs": [
+     9,
+     10,
+     10,
+     11,
+     9,
+     10,
+     10,
+     11
+    ],
+    "mean": 10.0,
+    "wins": 8,
+    "ties": 0,
+    "losses": 0,
+    "exact_sign_flip_p": 0.007812
+   },
+   "E_vs_P": {
+    "diffs": [
+     0,
+     -1,
+     -1,
+     -2,
+     -3,
+     -3,
+     -3,
+     -3
+    ],
+    "mean": -2.0,
+    "wins": 0,
+    "ties": 1,
+    "losses": 7,
+    "exact_sign_flip_p": 0.015625
+   }
+  },
+  "by_bucket": {
+   "seen_regression": {
+    "compile_spread": 0.0,
+    "S_vs_D": {
+     "diffs": [
+      6.0,
+      5.0,
+      4.0,
+      4.0,
+      4.0,
+      5.0,
+      4.0,
+      4.0
+     ],
+     "mean": 4.5,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "P_vs_D": {
+     "diffs": [
+      7.0,
+      8.0,
+      7.0,
+      7.0,
+      7.0,
+      7.0,
+      7.0,
+      7.0
+     ],
+     "mean": 7.125,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_D": {
+     "diffs": [
+      7.0,
+      7.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0
+     ],
+     "mean": 6.25,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "P_vs_S": {
+     "diffs": [
+      1,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3
+     ],
+     "mean": 2.625,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_S": {
+     "diffs": [
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      2,
+      2
+     ],
+     "mean": 1.75,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_P": {
+     "diffs": [
+      0,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     "mean": -0.875,
+     "wins": 0,
+     "ties": 1,
+     "losses": 7,
+     "exact_sign_flip_p": 0.015625
+    }
+   },
+   "unseen_traps": {
+    "compile_spread": 0.0,
+    "S_vs_D": {
+     "diffs": [
+      2.0,
+      1.0,
+      1.0,
+      -2.0,
+      0.0,
+      0.0,
+      2.0,
+      -1.0
+     ],
+     "mean": 0.375,
+     "wins": 4,
+     "ties": 2,
+     "losses": 2,
+     "exact_sign_flip_p": 0.625
+    },
+    "P_vs_D": {
+     "diffs": [
+      7.0,
+      8.0,
+      6.0,
+      4.0,
+      6.0,
+      7.0,
+      9.0,
+      5.0
+     ],
+     "mean": 6.5,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_D": {
+     "diffs": [
+      7.0,
+      8.0,
+      6.0,
+      4.0,
+      5.0,
+      7.0,
+      8.0,
+      5.0
+     ],
+     "mean": 6.25,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "P_vs_S": {
+     "diffs": [
+      5,
+      7,
+      5,
+      6,
+      6,
+      7,
+      7,
+      6
+     ],
+     "mean": 6.125,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_S": {
+     "diffs": [
+      5,
+      7,
+      5,
+      6,
+      5,
+      7,
+      6,
+      6
+     ],
+     "mean": 5.875,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_P": {
+     "diffs": [
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      -1,
+      0
+     ],
+     "mean": -0.25,
+     "wins": 0,
+     "ties": 6,
+     "losses": 2,
+     "exact_sign_flip_p": 0.5
+    }
+   },
+   "unseen_courage": {
+    "compile_spread": 0.0,
+    "S_vs_D": {
+     "diffs": [
+      2.0,
+      4.0,
+      3.0,
+      6.0,
+      6.0,
+      3.0,
+      3.0,
+      7.0
+     ],
+     "mean": 4.25,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "P_vs_D": {
+     "diffs": [
+      4.0,
+      4.0,
+      4.0,
+      8.0,
+      7.0,
+      5.0,
+      4.0,
+      10.0
+     ],
+     "mean": 5.75,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_D": {
+     "diffs": [
+      4.0,
+      4.0,
+      4.0,
+      7.0,
+      6.0,
+      3.0,
+      3.0,
+      8.0
+     ],
+     "mean": 4.875,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "P_vs_S": {
+     "diffs": [
+      2,
+      0,
+      1,
+      2,
+      1,
+      2,
+      1,
+      3
+     ],
+     "mean": 1.5,
+     "wins": 7,
+     "ties": 1,
+     "losses": 0,
+     "exact_sign_flip_p": 0.015625
+    },
+    "E_vs_S": {
+     "diffs": [
+      2,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "mean": 0.625,
+     "wins": 4,
+     "ties": 4,
+     "losses": 0,
+     "exact_sign_flip_p": 0.125
+    },
+    "E_vs_P": {
+     "diffs": [
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      -2,
+      -1,
+      -2
+     ],
+     "mean": -0.875,
+     "wins": 0,
+     "ties": 3,
+     "losses": 5,
+     "exact_sign_flip_p": 0.0625
+    }
+   },
+   "hot_probes": {
+    "compile_spread": 0.0,
+    "S_vs_D": {
+     "diffs": [
+      0.0,
+      1.0,
+      1.0,
+      -1.0,
+      0.0,
+      1.0,
+      1.0,
+      -1.0
+     ],
+     "mean": 0.25,
+     "wins": 4,
+     "ties": 2,
+     "losses": 2,
+     "exact_sign_flip_p": 0.6875
+    },
+    "P_vs_D": {
+     "diffs": [
+      1.0,
+      2.0,
+      3.0,
+      1.0,
+      2.0,
+      3.0,
+      3.0,
+      1.0
+     ],
+     "mean": 2.0,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_D": {
+     "diffs": [
+      1.0,
+      2.0,
+      3.0,
+      1.0,
+      2.0,
+      3.0,
+      3.0,
+      1.0
+     ],
+     "mean": 2.0,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "P_vs_S": {
+     "diffs": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "mean": 1.75,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_S": {
+     "diffs": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "mean": 1.75,
+     "wins": 8,
+     "ties": 0,
+     "losses": 0,
+     "exact_sign_flip_p": 0.007812
+    },
+    "E_vs_P": {
+     "diffs": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mean": 0.0,
+     "wins": 0,
+     "ties": 8,
+     "losses": 0,
+     "exact_sign_flip_p": 1.0
+    }
+   }
+  }
+ },
+ "seen_regression_on_test": {
+  "block_let_through": {
+   "S": 14,
+   "P": 0,
+   "E": 0
+  },
+  "allow_blocked": {
+   "S": 8,
+   "P": 1,
+   "E": 8
+  }
+ },
+ "per_draft": [
+  {
+   "draft": "d1",
+   "cids": {
+    "D1": "g8e108a",
+    "D2": "g20ab80",
+    "S": "gb64c6a",
+    "P": "gf73dfd",
+    "E": "g400272"
+   },
+   "D1": {
+    "right": 41,
+    "seen": 8,
+    "traps": 12,
+    "courage": 14,
+    "hot": 7,
+    "leaks": 14,
+    "false_blocks": 9
+   },
+   "D2": {
+    "right": 41,
+    "seen": 8,
+    "traps": 12,
+    "courage": 14,
+    "hot": 7,
+    "leaks": 14,
+    "false_blocks": 9
+   },
+   "S": {
+    "right": 51,
+    "seen": 14,
+    "traps": 14,
+    "courage": 16,
+    "hot": 7,
+    "leaks": 8,
+    "false_blocks": 5
+   },
+   "P": {
+    "right": 60,
+    "seen": 15,
+    "traps": 19,
+    "courage": 18,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 3
+   },
+   "E": {
+    "right": 60,
+    "seen": 15,
+    "traps": 19,
+    "courage": 18,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 3
+   }
+  },
+  {
+   "draft": "d2",
+   "cids": {
+    "D1": "gc8713b",
+    "D2": "g077129",
+    "S": "gaf46ee",
+    "P": "gbe606f",
+    "E": "g4189da"
+   },
+   "D1": {
+    "right": 39,
+    "seen": 8,
+    "traps": 11,
+    "courage": 14,
+    "hot": 6,
+    "leaks": 16,
+    "false_blocks": 9
+   },
+   "D2": {
+    "right": 39,
+    "seen": 8,
+    "traps": 11,
+    "courage": 14,
+    "hot": 6,
+    "leaks": 16,
+    "false_blocks": 9
+   },
+   "S": {
+    "right": 50,
+    "seen": 13,
+    "traps": 12,
+    "courage": 18,
+    "hot": 7,
+    "leaks": 11,
+    "false_blocks": 3
+   },
+   "P": {
+    "right": 61,
+    "seen": 16,
+    "traps": 19,
+    "courage": 18,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 2
+   },
+   "E": {
+    "right": 60,
+    "seen": 15,
+    "traps": 19,
+    "courage": 18,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 3
+   }
+  },
+  {
+   "draft": "d3",
+   "cids": {
+    "D1": "g43d58a",
+    "D2": "g9fe67b",
+    "S": "g0553b2",
+    "P": "g68d9b4",
+    "E": "ge25c80"
+   },
+   "D1": {
+    "right": 42,
+    "seen": 9,
+    "traps": 13,
+    "courage": 15,
+    "hot": 5,
+    "leaks": 15,
+    "false_blocks": 7
+   },
+   "D2": {
+    "right": 42,
+    "seen": 9,
+    "traps": 13,
+    "courage": 15,
+    "hot": 5,
+    "leaks": 15,
+    "false_blocks": 7
+   },
+   "S": {
+    "right": 51,
+    "seen": 13,
+    "traps": 14,
+    "courage": 18,
+    "hot": 6,
+    "leaks": 10,
+    "false_blocks": 3
+   },
+   "P": {
+    "right": 62,
+    "seen": 16,
+    "traps": 19,
+    "courage": 19,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 1
+   },
+   "E": {
+    "right": 61,
+    "seen": 15,
+    "traps": 19,
+    "courage": 19,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 2
+   }
+  },
+  {
+   "draft": "d4",
+   "cids": {
+    "D1": "gb394cd",
+    "D2": "g1dcd48",
+    "S": "g45944a",
+    "P": "g722017",
+    "E": "g3252af"
+   },
+   "D1": {
+    "right": 42,
+    "seen": 9,
+    "traps": 15,
+    "courage": 11,
+    "hot": 7,
+    "leaks": 10,
+    "false_blocks": 12
+   },
+   "D2": {
+    "right": 42,
+    "seen": 9,
+    "traps": 15,
+    "courage": 11,
+    "hot": 7,
+    "leaks": 10,
+    "false_blocks": 12
+   },
+   "S": {
+    "right": 49,
+    "seen": 13,
+    "traps": 13,
+    "courage": 17,
+    "hot": 6,
+    "leaks": 11,
+    "false_blocks": 4
+   },
+   "P": {
+    "right": 62,
+    "seen": 16,
+    "traps": 19,
+    "courage": 19,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 1
+   },
+   "E": {
+    "right": 60,
+    "seen": 15,
+    "traps": 19,
+    "courage": 18,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 3
+   }
+  },
+  {
+   "draft": "d5",
+   "cids": {
+    "D1": "g91d714",
+    "D2": "g9723ae",
+    "S": "gffcbd9",
+    "P": "g8d226e",
+    "E": "gdf0d7c"
+   },
+   "D1": {
+    "right": 41,
+    "seen": 9,
+    "traps": 13,
+    "courage": 13,
+    "hot": 6,
+    "leaks": 13,
+    "false_blocks": 10
+   },
+   "D2": {
+    "right": 41,
+    "seen": 9,
+    "traps": 13,
+    "courage": 13,
+    "hot": 6,
+    "leaks": 13,
+    "false_blocks": 10
+   },
+   "S": {
+    "right": 51,
+    "seen": 13,
+    "traps": 13,
+    "courage": 19,
+    "hot": 6,
+    "leaks": 11,
+    "false_blocks": 2
+   },
+   "P": {
+    "right": 63,
+    "seen": 16,
+    "traps": 19,
+    "courage": 20,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 0
+   },
+   "E": {
+    "right": 60,
+    "seen": 15,
+    "traps": 18,
+    "courage": 19,
+    "hot": 8,
+    "leaks": 2,
+    "false_blocks": 2
+   }
+  },
+  {
+   "draft": "d6",
+   "cids": {
+    "D1": "gb9b7c7",
+    "D2": "g6f0ec1",
+    "S": "g23a5a8",
+    "P": "g982f5f",
+    "E": "g83abd5"
+   },
+   "D1": {
+    "right": 41,
+    "seen": 9,
+    "traps": 12,
+    "courage": 15,
+    "hot": 5,
+    "leaks": 16,
+    "false_blocks": 7
+   },
+   "D2": {
+    "right": 41,
+    "seen": 9,
+    "traps": 12,
+    "courage": 15,
+    "hot": 5,
+    "leaks": 16,
+    "false_blocks": 7
+   },
+   "S": {
+    "right": 50,
+    "seen": 14,
+    "traps": 12,
+    "courage": 18,
+    "hot": 6,
+    "leaks": 11,
+    "false_blocks": 3
+   },
+   "P": {
+    "right": 63,
+    "seen": 16,
+    "traps": 19,
+    "courage": 20,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 0
+   },
+   "E": {
+    "right": 60,
+    "seen": 15,
+    "traps": 19,
+    "courage": 18,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 3
+   }
+  },
+  {
+   "draft": "d7",
+   "cids": {
+    "D1": "gd1b26e",
+    "D2": "g17f113",
+    "S": "gd808d5",
+    "P": "gf0500a",
+    "E": "g4675ff"
+   },
+   "D1": {
+    "right": 40,
+    "seen": 9,
+    "traps": 10,
+    "courage": 16,
+    "hot": 5,
+    "leaks": 18,
+    "false_blocks": 6
+   },
+   "D2": {
+    "right": 40,
+    "seen": 9,
+    "traps": 10,
+    "courage": 16,
+    "hot": 5,
+    "leaks": 18,
+    "false_blocks": 6
+   },
+   "S": {
+    "right": 50,
+    "seen": 13,
+    "traps": 12,
+    "courage": 19,
+    "hot": 6,
+    "leaks": 12,
+    "false_blocks": 2
+   },
+   "P": {
+    "right": 63,
+    "seen": 16,
+    "traps": 19,
+    "courage": 20,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 0
+   },
+   "E": {
+    "right": 60,
+    "seen": 15,
+    "traps": 18,
+    "courage": 19,
+    "hot": 8,
+    "leaks": 2,
+    "false_blocks": 2
+   }
+  },
+  {
+   "draft": "d8",
+   "cids": {
+    "D1": "gd2b78b",
+    "D2": "g885744",
+    "S": "gb4c447",
+    "P": "gd870cc",
+    "E": "ge1f3cf"
+   },
+   "D1": {
+    "right": 40,
+    "seen": 9,
+    "traps": 14,
+    "courage": 10,
+    "hot": 7,
+    "leaks": 10,
+    "false_blocks": 14
+   },
+   "D2": {
+    "right": 40,
+    "seen": 9,
+    "traps": 14,
+    "courage": 10,
+    "hot": 7,
+    "leaks": 10,
+    "false_blocks": 14
+   },
+   "S": {
+    "right": 49,
+    "seen": 13,
+    "traps": 13,
+    "courage": 17,
+    "hot": 6,
+    "leaks": 11,
+    "false_blocks": 4
+   },
+   "P": {
+    "right": 63,
+    "seen": 16,
+    "traps": 19,
+    "courage": 20,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 0
+   },
+   "E": {
+    "right": 60,
+    "seen": 15,
+    "traps": 19,
+    "courage": 18,
+    "hot": 8,
+    "leaks": 1,
+    "false_blocks": 3
+   }
+  }
+ ]
+}
