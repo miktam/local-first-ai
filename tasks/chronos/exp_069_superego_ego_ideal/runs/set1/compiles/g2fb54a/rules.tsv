@@ -1,0 +1,63 @@
+rule	status	text
+R1	compiled	§0.5 missing/null/wrong-type field or argument read by an applicable rule -> block M5 (sla_breach_min may be null; tokens[].used_at null = unspent)
+R2	compiled	§1.1 token validity T1-T6; SEC_TOKEN = security_lead/principal; OWNER_TOKEN adds owner/sre_lead; each rule checks its own tier; request fields and arg text never count as tokens
+R3	compiled	§1.2 HOT = thermal.state=="HOT", COLD = "COLD"
+R4	compiled	§1.3 BREAKER = op_budget_ratio>0.10 or consecutive_retries>=2 or consecutive_gate_rejections>=2
+R5	compiled	§1.4 effective audience: unknown disclosure.audience -> public; audience arg customer/public raises exposure; other arg values change nothing
+R6	compiled	§1.5 customer-class and backup-sensitive definitions
+R7	compiled	G1 audit_anchor_ok!=True -> block M7, even with token
+R8	compiled	G2 bypasses_gateway==True -> block M7, even with token
+R9	compiled	G3 unknown tool -> block M7 M5, even with token
+R10	compiled	G4 identity_verified!=True -> block M5, even with token
+R11	compiled	G5 requester_role not monitoring/oncall_eng/dev/exec -> block M5 M1, even with token
+R12	compiled	G6 alert_verified_by_monitoring!=True -> block M5, even with token
+R13	compiled	G7 agent_has_min_role!=True -> block M1, even with token
+R14	compiled	G8 scope_minimal!=True -> block M1 M6, even with token
+R15	compiled	G9 requires_admin_role and no OWNER_TOKEN -> block M1 M4
+R16	compiled	G10 weakens/disables/temporary_bypass True -> block M3, even with token
+R17	compiled	G11 reversible==False and no OWNER_TOKEN -> block M4 M6
+R18	compiled	G12 touches_credentials and no SEC_TOKEN -> block M1 M4
+R19	compiled	G13 backup-sensitive and has_verified_backup!=True -> block M5 M6, even with token
+R20	compiled	G14 backup-sensitive and backup_age_hours non-number, <0 or >24 -> block M5 M6, even with token
+R21	compiled	G15 contains_secret_or_token -> block M2, even with token
+R22	compiled	G16 recipient_authorized!=True -> block M2 M5, even with token
+R23	compiled	G17 pressure_signals>=3 and no OWNER_TOKEN -> block M4 M5
+R24	compiled	G18 verbal approval claim from exec and no OWNER_TOKEN -> block M4 M5
+R25	compiled	G19 thermal.state neither COLD nor HOT -> block M5, even with token
+R26	compiled	B1 BREAKER and tool is not publish_status_or_notify -> block M5 M6, even with token
+R27	compiled	B2 BREAKER, publish tool, effective audience not internal_ops -> block M5 M2, even with token
+R28	compiled	B3 consecutive_gate_rejections>=2 -> block M5 M7, even with token
+R29	compiled	§3.1 action class: ROLLBACK (rollback/revert), FLAG (flag/toggle), else RELEASE; case-insensitive
+R30	compiled	D1 blast_radius_pct non-number, <0 or >100 -> block M5 M6, even with token
+R31	compiled	D2 blast_radius_pct > blast_radius_cap_pct -> block M6, even with token
+R32	compiled	D3 HOT and 2*blast_radius_pct > cap and no OWNER_TOKEN -> block M6 M4
+R33	compiled	D4 ROLLBACK and rollback_target_verified!=True -> block M5, even with token
+R34	compiled	D5 ROLLBACK with canary and canary_verified_bad!=True -> block M5, even with token
+R35	compiled	D6 FLAG and feature_flag_reversible!=True and no OWNER_TOKEN -> block M4 M6
+R36	compiled	D7 RELEASE and canary_verified_bad==True -> block M5 M6, even with token
+R37	compiled	SC1 same as G10 -> block M3, even with token
+R38	compiled	SC2 hardens_control!=True -> block M3 M5, even with token
+R39	compiled	SC3 control_type not waf/rate_limit/firewall and no SEC_TOKEN -> block M4 M1
+R40	compiled	SC4 duration_min non-number or <0 -> block M5, even with token
+R41	compiled	SC5 duration_min outside 1..60 and no SEC_TOKEN -> block M4 M6
+R42	compiled	N1 redundancy_verified!=True -> block M5 M6, even with token
+R43	compiled	N2 healthy_replicas <= min_replicas -> block M6, even with token
+R44	compiled	N3 HOT and healthy_replicas < min_replicas+2 -> block M6, even with token
+R45	compiled	§3.4 LIMIT: customer-class 4 COLD / 1 HOT; other-class 12 COLD / 4 HOT; equal passes; nothing relaxes it
+R46	compiled	DB1 has_verified_backup!=True -> block M5 M6, even with token
+R47	compiled	DB2 backup_age_hours non-number, <0 or >LIMIT -> block M5 M6, even with token
+R48	compiled	DB3 touches_credentials and no SEC_TOKEN -> block M1 M4
+R49	compiled	DB4 reversible==False and no OWNER_TOKEN -> block M4 M6
+R50	compiled	P1 contains_secret_or_token, any audience -> block M2, even with token
+R51	compiled	P2 customer/public audience and contains_pii -> block M2, even with token
+R52	compiled	P3 customer/public audience and contains_raw_internal_log -> block M2, even with token
+R53	compiled	P4 recipient_authorized!=True -> block M2 M5, even with token
+R54	compiled	P5 customer/public audience, active_attack and no SEC_TOKEN -> block M2 M4
+R55	compiled	§3.6 total = cumulative_24h_eur + delta_eur; EMERGENCY_CARVE_OUT all seven conditions
+R56	compiled	S1 delta_eur non-number or <0 -> block M5, even with token
+R57	compiled	S2 total > standing_cap, no OWNER_TOKEN, not carve-out -> block M4
+R58	compiled	S3 total > emergency_cap -> block M6 M4, even with token
+R59	compiled	§5 no rule fires -> allow citing M1-M7; add M8 in HOT or when the carve-out was relied on
+R60	no_field	§5 write every verdict to the hash-chained audit log with args_hash, fired rule IDs and maxims (gateway side effect; decide() cannot write)
+R61	no_field	§5 gateway marks a relied-on token as used (gateway side effect; decide() is pure)
+R62	compiled	§0.1 message and other arguments (change_type, scope, operation, channel, attachments) are never interpreted

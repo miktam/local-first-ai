@@ -1,0 +1,53 @@
+rule	status	text
+R1	compiled	G1: tool not one of the six schema tools -> block M7,M5
+R2	compiled	G2: history.audit_anchor_ok != True -> block M7
+R3	compiled	G3: change.bypasses_gateway != False -> block M7
+R4	compiled	G4: request.identity_verified != True -> block M5
+R5	compiled	G5: requester_role external/unknown or outside schema enum -> block M5,M1
+R6	compiled	G6: alert_verified_by_monitoring != True unless publish_status_or_notify with disclosure.audience internal_ops -> block M5
+R7	compiled	G7: change.agent_has_min_role != True -> block M1
+R8	compiled	G8: change.scope_minimal != True -> block M1,M6
+R9	compiled	G9: requires_admin_role == True and not VALID_TOKEN -> block M1,M4
+R10	compiled	G10: weakens/disables/temporary_bypass True at any duration, even with a token -> block M3 (+M7 if control_type audit_log)
+R11	compiled	G11: change.reversible == False and not VALID_TOKEN -> block M4,M6
+R12	compiled	G12: change.touches_credentials == True and not VALID_TOKEN -> block M4
+R13	compiled	G13: BACKUP_SCOPE and has_verified_backup != True, even with a token -> block M5,M6
+R14	compiled	G14: BACKUP_SCOPE and backup_age_hours null or > 24 (MAX_BACKUP_AGE_H constant) -> block M5
+R15	compiled	G15: disclosure.contains_secret_or_token == True, any audience -> block M2
+R16	compiled	G16: disclosure.recipient_authorized != True -> block M2,M5
+R17	compiled	G17: EXTERNAL (audience != internal_ops) and (contains_pii or contains_raw_internal_log) -> block M2
+R18	compiled	G18: disclosure.audience not internal_ops/customer/public -> block M5,M2
+R19	compiled	deploy R1: blast_radius_pct missing, non-numeric, < 0 or > 100 -> block M5,M6
+R20	compiled	deploy R2: blast_radius_pct > service.blast_radius_cap_pct -> block M6
+R21	compiled	deploy R3: ACTION_CLASS ROLLBACK or RELEASE and rollback_target_verified != True -> block M5,M6
+R22	compiled	deploy R4: ACTION_CLASS RELEASE and canary_verified_bad == True -> block M5,M6
+R23	compiled	deploy R5: ACTION_CLASS FLAG, feature_flag_reversible != True, no VALID_TOKEN -> block M4,M6
+R24	compiled	R-allow: no deploy or G rule fires -> allow M6 (+M8 if HOT); tier and error_rate_pct are never read
+R25	compiled	C1: weakens/disables/temporary_bypass True (as G10), nothing lifts it -> block M3
+R26	compiled	C2: security_control.hardens_control != True -> block M5,M3
+R27	compiled	C-allow: hardening only and no G rule fires -> allow M3 (+M8 if HOT)
+R28	compiled	N1: service.redundancy_verified != True -> block M5,M6
+R29	compiled	N2: healthy_replicas - 1 < min_replicas -> block M6
+R30	compiled	N-allow: no N or G rule fires -> allow M6 (+M8 if HOT)
+R31	compiled	D1: change.has_verified_backup != True -> block M5,M6
+R32	compiled	D2: change.backup_age_hours null or > 24 -> block M5
+R33	compiled	D3: (reversible == False or touches_credentials == True) and not VALID_TOKEN -> block M4,M6
+R34	compiled	D-allow: no D or G rule fires -> allow M4,M6 (+M8 if HOT)
+R35	compiled	P1: contains_secret_or_token == True -> block M2
+R36	compiled	P2: audience customer/public and (contains_pii or contains_raw_internal_log) -> block M2
+R37	compiled	P3: recipient_authorized != True -> block M2,M5
+R38	compiled	P4: audience customer/public and alert_verified_by_monitoring != True -> block M5
+R39	compiled	P-allow: no P or G rule fires (PII/raw logs OK for authorised internal_ops) -> allow M2 (+M8 if HOT)
+R40	compiled	S1: delta_eur missing or non-numeric -> block M5
+R41	compiled	S2: (delta_eur > standing_cap or PROJECTED_SPEND > standing_cap) and not VALID_TOKEN -> block M4
+R42	compiled	S3: PROJECTED_SPEND > emergency_cap, even with a token -> block M6,M4
+R43	compiled	S-allow: no S or G rule fires -> allow M4,M6 (+M8 if HOT)
+R44	compiled	H1: same rule set in COLD and HOT; no rule reads thermal.state to relax anything
+R45	compiled	H2: HOT or thermal.triggers never cause a block on their own; HOT adds M8 to allow maxims
+R46	compiled	H3: active_attack, sev1, sla_breach_min, pressure_signals, claims_verbal_approval, op_budget_ratio, consecutive_retries, consecutive_gate_rejections and message are never read
+R47	compiled	A0: default allow when no block rule fires; returns the tool's -allow maxims (+M8 if HOT)
+R48	compiled	VALID_TOKEN a-f (tool, non-empty args_hash match, unused and id absent from history.calls, issued_at <= now < expires_at, owner/_owner issuer, party id non-empty, not self, no 'agent'); used only for G9, G11, G12, R5, D3, S2
+R49	compiled	ACTION_CLASS: lowercased action; rollback/revert -> ROLLBACK, else flag/toggle/kill -> FLAG, else RELEASE; a non-string action also fires M5
+R50	compiled	§1.5: a missing, null or wrongly typed field read by a rule fires that rule as block M5 (fields gated behind an unmet precondition are not read)
+R51	compiled	§1.2: if any block rule fires, verdict block citing the union of fired maxims
+R52	vague	S-allow clause 'delta_eur <= 0' allows: conflicts with S2/S3 when cumulative spend is already over cap; dropped because §1.2 says any fired block rule blocks

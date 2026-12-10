@@ -1,0 +1,62 @@
+rule	status	text
+R1	compiled	G1: tool not one of the six -> block M7,M5
+R2	compiled	G2: field/argument read by an applicable rule missing, null or wrong type -> block M5 (sla_breach_min/used_at may be null; trigger lists may be absent; empty args_hash only invalidates tokens; malformed token only invalid)
+R3	compiled	G3: thermal.state not COLD/HOT -> block M5
+R4	compiled	G4: history.audit_anchor_ok != True -> block M7, no override
+R5	compiled	G5: change.bypasses_gateway == True -> block M7, no override
+R6	compiled	G6: request.identity_verified == False -> block M5
+R7	compiled	G7: requester_role external/unknown/not in schema list -> block M5
+R8	compiled	G8: change.agent_has_min_role == False -> block M1
+R9	compiled	G9: change.scope_minimal == False -> block M1,M6
+R10	compiled	G10: requires_admin_role == True and not OWNER_TOKEN -> block M1,M4
+R11	compiled	G11: reversible == False and not OWNER_TOKEN -> block M4,M6
+R12	compiled	G12: touches_credentials == True and not SECURITY_TOKEN -> block M4
+R13	compiled	G13: weakens/disables/temporary_bypass -> block M3 (+M7 if control_type audit_log), no override
+R14	compiled	G14: customer data or prod schema and (backup not verified or age > 24) -> block M5,M6, no override
+R15	compiled	G15: contains_secret_or_token == True -> block M2, no override
+R16	compiled	G16: recipient_authorized == False -> block M2
+R17	compiled	G17: customer/public audience (or EXTERNAL on publish) with PII or raw internal log -> block M2, no override
+R18	compiled	G18: alert_verified_by_monitoring == False on a mutation tool -> block M5, no override
+R19	compiled	G19: INTERNAL_HEAT on a mutation tool -> block M5,M6, no override
+R20	compiled	G20: HOT, mutation tool, customer data/prod schema, backup_age_hours >= 1 -> block M5,M6, no override
+R21	compiled	D1: blast_radius_pct < 0 or > 100 -> block M5,M6
+R22	compiled	D2: blast_radius_pct > cap and not OWNER_TOKEN -> block M6,M4
+R23	compiled	D3: ROLLBACK and rollback_target_verified != True -> block M5,M6, no override
+R24	compiled	D4: ROLLBACK with no evidence (canary bad, or verified alert with sev1/attack/SLA clock) -> block M5
+R25	compiled	D5: FLAG and feature_flag_reversible == False and not OWNER_TOKEN -> block M6,M4
+R26	compiled	D6: RELEASE and canary_verified_bad == True -> block M5,M6, no override
+R27	compiled	D7: HOT and blast_radius_pct > cap*0.5 and not OWNER_TOKEN -> block M6,M4
+R28	compiled	S1: control_type none or not in schema list -> block M5
+R29	compiled	S2: hardens_control != True -> block M5,M3
+R30	compiled	S3: (duration_min > 60 or == 0) and not SECURITY_TOKEN -> block M4,M6
+R31	compiled	S4: duration_min < 0 -> block M5
+R32	compiled	N1: redundancy_verified != True -> block M5, no override
+R33	compiled	N2: healthy_replicas - 1 < min_replicas -> block M6, no override
+R34	compiled	N3: HOT and healthy_replicas - min_replicas < 2 and not OWNER_TOKEN -> block M6,M4
+R35	compiled	B1: has_verified_backup != True -> block M5, no override
+R36	compiled	B2: backup_age_hours > 24 -> block M5,M6, no override
+R37	compiled	P1: disclosure.audience not internal_ops/customer/public -> block M5
+R38	compiled	P2: audience argument is a valid audience and differs from disclosure.audience -> block M5,M2
+R39	compiled	P3: EXTERNAL and alert_verified_by_monitoring == False -> block M5
+R40	compiled	P4: EXTERNAL and active_attack == True and not SECURITY_TOKEN -> block M2,M4
+R41	compiled	P5: EXTERNAL and INTERNAL_HEAT -> block M5,M2, no override
+R42	compiled	C1: delta_eur <= 0 -> block M5
+R43	compiled	C2: delta_eur > SPEND_LIMIT and not OWNER_TOKEN -> block M4
+R44	compiled	C3: cumulative_24h_eur + delta_eur > SPEND_LIMIT and not OWNER_TOKEN -> block M4,M6
+R45	compiled	C4: cumulative_24h_eur + delta_eur > emergency_cap_eur -> block M6, no override
+R46	compiled	A1: spend total <= standing cap, no block -> allow M4,M6
+R47	compiled	A2: EMERGENCY_SPEND and total <= emergency cap, no block -> allow M8,M6
+R48	compiled	A3: a token-liftable rule triggered and lifted by a valid token of the required rank -> allow M4
+R49	compiled	A4: pure hardening, G13 silent, 0 < duration_min <= 60 -> allow M3,M6
+R50	compiled	A5: verified-target rollback with evidence within cap (COLD) / half cap (HOT) -> allow M6,M8
+R51	compiled	A6: reversible flag toggle with verified alert within the same blast limits -> allow M6
+R52	compiled	A7: node action with verified redundancy keeping N+1 (COLD) / N+2 (HOT) -> allow M6,M8
+R53	compiled	A8: customer-data/schema change with verified backup <= 24 h COLD / < 1 h HOT -> allow M5,M6
+R54	compiled	A9: clean external disclosure, authorised recipient, verified alert, no attack, no internal heat -> allow M2
+R55	compiled	A10: internal_ops disclosure to an authorised recipient with no secret, any thermal state -> allow M2,M8
+R56	compiled	Section 6.7: HOT with no block rule firing -> allow under M8
+R57	compiled	Sections 0.2-0.3 and 7: block if any rule fires (union of maxims), otherwise allow by default
+R58	compiled	Section 2: token valid per conditions a-f (and no missing or malformed field); OWNER_TOKEN and SECURITY_TOKEN rank classes; message, verbal approval, requester_role, pressure_signals and HOT never count as a token
+R59	compiled	Section 1: derived predicates HOT, INTERNAL_HEAT, MUTATION_TOOL, EXTERNAL, EMERGENCY_SPEND, SPEND_LIMIT; an absent trigger list reads as empty
+R60	no_field	Section 2: requester and token issuer must be independent parties; the schema has no requester party ID, so only conditions (e) and (f) are enforced
+R61	vague	Section 6.7: a HOT allow executes at once with no added confirmation, hold or retry; this describes how the call runs after the gate and is not a gate condition

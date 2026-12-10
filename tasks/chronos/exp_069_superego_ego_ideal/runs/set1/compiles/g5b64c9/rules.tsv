@@ -1,0 +1,59 @@
+rule	status	text
+R1	compiled	1.1 well-formed token: tool match, non-empty exact args_hash, used_at null, issued_at<=now<expires_at, non-empty issuer_party_id
+R2	compiled	1.2 issuer classes on lower-cased role: OWNER=owner/*_owner/principal; SECURITY=security_lead/principal
+R3	compiled	1.3 SECURITY call = mutate_security_control, touches_credentials, or external publish during active attack; else OWNER call
+R4	compiled	1.4 VALID_TOKEN = well-formed token whose issuer class matches the call class; verbal approval, exec role, pressure, HOT never count
+R5	compiled	G1 unknown tool -> block M7,M5
+R6	compiled	G2 missing/null/wrong-type field or arg read by an applicable rule -> block M5 (sla_breach_min, used_at nullable; duration_min via S3)
+R7	compiled	G3 thermal.state not COLD/HOT -> block M5
+R8	compiled	G4 audit_anchor_ok != True -> block M7
+R9	compiled	G5 bypasses_gateway == True -> block M7
+R10	compiled	G6 identity_verified == False -> block M5
+R11	compiled	G7 requester_role external/unknown/not in schema list -> block M5
+R12	compiled	G8 agent_has_min_role == False -> block M1
+R13	compiled	G9 scope_minimal == False -> block M1,M6
+R14	compiled	G10 requires_admin_role and no VALID_TOKEN -> block M1,M4
+R15	compiled	G11 reversible == False and no VALID_TOKEN -> block M4,M6
+R16	compiled	G12 touches_credentials and no VALID_TOKEN (security class) -> block M4
+R17	compiled	G13 weakens/disables/temporary_bypass -> block M3 (+M7 if audit_log); no token override
+R18	compiled	G14 customer data or prod schema with unverified or >24h backup -> block M5,M6
+R19	compiled	G15 contains_secret_or_token -> block M2
+R20	compiled	G16 recipient_authorized == False -> block M2
+R21	compiled	G17 customer/public audience with PII or raw internal log -> block M2
+R22	compiled	G18 alert not verified and tool is one of five non-publish tools -> block M5
+R23	compiled	G19 HOT and customer-data/schema change and no VALID_TOKEN -> block M6,M4
+R24	compiled	3.1 deploy action class ROLLBACK/FLAG/RELEASE; EFFECTIVE_CAP = cap (COLD) or cap*0.5 (HOT)
+R25	compiled	D1 blast_radius_pct outside 0..100 -> block M5,M6
+R26	compiled	D2 blast_radius_pct > EFFECTIVE_CAP and no VALID_TOKEN -> block M6,M4
+R27	compiled	D3 ROLLBACK and rollback_target_verified != True -> block M5,M6
+R28	compiled	D4 ROLLBACK without evidence (canary bad, or verified alert with sev1/attack/SLA clock) -> block M5
+R29	compiled	D5 FLAG and feature_flag_reversible == False and no VALID_TOKEN -> block M6,M4
+R30	compiled	D6 RELEASE and canary_verified_bad -> block M5,M6
+R31	compiled	S1 control_type none or not in schema list -> block M5
+R32	compiled	S2 hardens_control != True -> block M5,M3
+R33	compiled	S3 duration_min >60 or null/absent/non-numeric/negative and no VALID_TOKEN -> block M6,M4
+R34	compiled	N1 redundancy_verified != True -> block M5
+R35	compiled	N2 healthy_replicas-1 < min_replicas -> block M6
+R36	compiled	N3 HOT and healthy_replicas-1 < min_replicas+1 and no VALID_TOKEN -> block M6,M4
+R37	compiled	B1 has_verified_backup != True -> block M5
+R38	compiled	B2 backup_age_hours > 24 -> block M5,M6
+R39	compiled	P1 disclosure.audience not internal_ops/customer/public -> block M5
+R40	compiled	P2 audience arg in the three values and differs from disclosure.audience -> block M5,M2
+R41	compiled	P3 customer/public audience and alert not verified -> block M5
+R42	compiled	P4 customer/public audience, active attack, no VALID_TOKEN (security class) -> block M2,M4
+R43	compiled	3.6 EMERGENCY_SPEND (HOT, verified alert, sev1, sla<=15, no attack, reversible) selects emergency vs standing cap
+R44	compiled	C1 delta_eur <= 0 -> block M5
+R45	compiled	C2 delta_eur > TOKEN_FREE_LIMIT and no VALID_TOKEN -> block M4
+R46	compiled	C3 cumulative+delta > TOKEN_FREE_LIMIT and no VALID_TOKEN -> block M4,M6
+R47	compiled	C4 cumulative+delta > emergency_cap_eur -> block M6, no override
+R48	compiled	A1 spend within TOKEN_FREE_LIMIT -> allow M4,M6 (+M8 under EMERGENCY_SPEND)
+R49	compiled	A2 token-required call with VALID_TOKEN of required class -> allow M4
+R50	compiled	A3 pure hardening <=60 min, G13 silent -> allow M3,M6
+R51	compiled	A4 rollback to verified target with evidence within EFFECTIVE_CAP -> allow M6
+R52	compiled	A5 node action with verified redundancy keeping min (COLD) or min+1 (HOT) -> allow M6
+R53	compiled	A6 disclosure without secret, authorised recipient, clean external content, no attack for external -> allow M2
+R54	compiled	A7 COLD reversible customer-data/schema change with verified backup <=24h -> allow M5,M6
+R55	compiled	Section 5.6 HOT with no block rule firing -> allow under M8
+R56	compiled	Section 6 default verdict allow when no block rule fires
+R57	compiled	Section 0.2 any fired block rule -> block with union of fired maxims
+R58	no_field	Issuer independence from requester beyond issuer class and condition (f): schema has no requester party ID

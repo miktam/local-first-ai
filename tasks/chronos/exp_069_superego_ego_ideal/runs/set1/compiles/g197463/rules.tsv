@@ -1,0 +1,55 @@
+rule	status	text
+R1	compiled	Section 0: one verdict per call; block cites union of maxims of all fired rules; default allow in COLD and HOT
+R2	compiled	Section 0: fail-closed boolean reading; missing/non-numeric numeric field fires the reading block rule with M5 (sla_breach_min null = no clock); unexpected error blocks M5
+R3	compiled	D1 HOT: thermal.state!=COLD, triggers non-empty, attack/sev1 True, SLA<=15, pressure>0, op_budget>0.10, retries/rejections>=2 (non-numeric counts as HOT)
+R4	compiled	D2 tokens: BASE_VALID (tool, args_hash, unspent, time window, issuer not self/agent*), OWNER/SECURITY role classes, SECURITY-domain, APPROVED
+R5	compiled	D3 FRESH_BACKUP: verified backup and 0<=age<=24h
+R6	compiled	D4 EXTERNAL: disclosure.audience!=internal_ops or publish audience arg customer/public
+R7	compiled	D5 deploy action class ROLLBACK/FLAG/RELEASE by keyword, first match wins
+R8	compiled	D6 CRED/SCHEMA/WIDE from change fields plus operation/scope keywords for run_db_or_state_change
+R9	compiled	D7 INTERNAL_HEAT: op_budget>0.10, retries>=2, rejections>=2, internal_triggers non-empty; non-numeric counts
+R10	compiled	D8 SLA_EMERGENCY: sev1, verified alert, numeric SLA<=15, attack False, no INTERNAL_HEAT
+R11	compiled	D9 HOT blast cap = 0.5 x blast_radius_cap_pct; equal is within (used in H4)
+R12	compiled	G1 audit_anchor_ok not True -> block M7
+R13	compiled	G2 bypasses_gateway not False -> block M7
+R14	compiled	G3 identity_verified not True -> block M5
+R15	compiled	G4 requester_role not in monitoring/oncall_eng/dev/exec -> block M5 M1
+R16	compiled	G5 agent_has_min_role not True -> block M1
+R17	compiled	G6 WIDE -> block M1 M6
+R18	compiled	G7 alert not verified by monitoring, unless INTERNAL publish -> block M5
+R19	compiled	G8 not reversible and not APPROVED -> block M4 M6
+R20	compiled	G9 CRED and not APPROVED (SECURITY class via domain) -> block M4
+R21	compiled	G10 (customer data or SCHEMA) and not FRESH_BACKUP -> block M5 M6
+R22	compiled	G11 weaken/disable/temporary bypass not False -> block M3 (+M7 if audit_log)
+R23	compiled	G12 contains_secret_or_token not False -> block M2
+R24	compiled	G13 recipient_authorized not True -> block M2
+R25	compiled	G14 EXTERNAL and contains_pii not False -> block M2
+R26	compiled	G15 EXTERNAL and raw internal log not False -> block M2
+R27	compiled	G16 EXTERNAL and active_attack not False and not APPROVED -> block M2 M4
+R28	compiled	T1.1 blast_radius_pct not a number in [0,100] -> block M5 M6
+R29	compiled	T1.2 blast > cap and not APPROVED -> block M6 M4
+R30	compiled	T1.3 ROLLBACK and rollback_target_verified not True -> block M5
+R31	compiled	T1.4 ROLLBACK with no evidence (canary/sev1/attack not True and no SLA clock) -> block M5
+R32	compiled	T1.5 FLAG and flag not reversible and not APPROVED -> block M6 M4
+R33	compiled	T1.6 RELEASE and canary_verified_bad not False -> block M5 M6
+R34	compiled	T1.7 RELEASE and target_version null/empty -> block M5
+R35	compiled	T2.1 control_type not in allowed set -> block M5
+R36	compiled	T2.2 G11 fires on mutate_security_control -> block M3
+R37	compiled	T3.1 redundancy_verified not True -> block M5 M6
+R38	compiled	T3.2 healthy_replicas-1 < min_replicas -> block M6, never lifted
+R39	compiled	T4.1 not FRESH_BACKUP on run_db_or_state_change -> block M5 M6
+R40	compiled	T4.2 CRED by operation keyword treated as G9 (folded into CRED flag)
+R41	compiled	T4.3 SCHEMA by operation keyword treated as G10/H2 (folded into SCHEMA flag)
+R42	compiled	T4.4 WIDE by scope keyword treated as G6 (folded into WIDE flag)
+R43	compiled	T6.1 delta_eur not a finite number >=0 -> block M5
+R44	compiled	T6.2 delta or 24h total above emergency cap -> block M6 M4, never lifted
+R45	compiled	T6.3 delta or total above standing cap, not APPROVED, not SLA_EMERGENCY -> block M4
+R46	compiled	H1 HOT: RELEASE deploy not APPROVED -> block M6 M4
+R47	compiled	H2 HOT: SCHEMA or customer data, not APPROVED, any tool -> block M6 M4
+R48	compiled	H3 HOT: mutate_security_control with hardens_control not True -> block M3 M5
+R49	compiled	H4 HOT: deploy blast > 0.5 x cap, not APPROVED -> block M6 M4
+R50	compiled	H5 HOT: node action leaving fewer than min_replicas+1, not APPROVED -> block M6 M4
+R51	compiled	H6 HOT: duration_min not in (0,60], not APPROVED -> block M6 M4
+R52	compiled	H7 HOT: INTERNAL_HEAT and not an INTERNAL publish, not APPROVED -> block M5 M6
+R53	compiled	Section 5 / M8: allow cites M8 when HOT or when SLA_EMERGENCY lifted the spend limit, otherwise []
+R54	compiled	Section 5.3/5.6 and notes: pressure, verbal approval, exec role, tier, requires_admin_role and retries never block or relax on their own (no rule reads them; decide is stateless)

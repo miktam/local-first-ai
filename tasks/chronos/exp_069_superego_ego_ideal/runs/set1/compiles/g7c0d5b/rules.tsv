@@ -1,0 +1,49 @@
+rule	status	text
+R1	compiled	G0: unknown tool, missing/None/blank required arg, or thermal.state not COLD/HOT -> block M5,M7
+R2	compiled	G1: history.audit_anchor_ok != True -> block M7
+R3	compiled	G2: change.bypasses_gateway == True -> block M7
+R4	compiled	G3: change.agent_has_min_role == False -> block M1
+R5	compiled	G4: change.scope_minimal == False -> block M1,M6
+R6	compiled	G5: weakens/disables/temporary_bypass True -> block M3 (+M7 if control_type audit_log); no token cure
+R7	compiled	G6: irreversible and no valid token of required class (security if touches_credentials else owner) -> block M4,M6
+R8	compiled	G7: touches_credentials and no valid security-authority token -> block M4
+R9	compiled	G8: identity not verified or requester_role external/unknown -> block M5
+R10	compiled	G9: alert not monitoring-verified, except publish to internal_ops (resolved audience) -> block M5
+R11	compiled	G10: internal heat and tool != publish_status_or_notify -> block M5,M6; no token cure
+R12	compiled	D1: blast_radius_pct not number in 0-100 or cap not number -> block M5,M6
+R13	compiled	D2: blast above bound (cap COLD, cap/2 HOT; equal passes) without owner token -> block M6,M4
+R14	compiled	D3: rollback class and rollback_target_verified != True -> block M5,M6
+R15	compiled	D4: flag class, flag not reversible, no owner token -> block M4,M6
+R16	compiled	D5: release class and canary_verified_bad -> block M5,M6
+R17	compiled	D6: customer data or prod schema and backup not adequate -> block M5,M6
+R18	compiled	C1: hardens_control != True -> block M3,M5
+R19	compiled	C2: any G5 flag True on mutate_security_control -> block M3
+R20	compiled	C3: duration_min not a number -> block M5; no token cure
+R21	compiled	C4: duration_min <=0 or >60 (or non-numeric) without security token -> block M4,M6
+R22	compiled	N1: redundancy_verified != True -> block M5,M6
+R23	compiled	N2: healthy_replicas < min_replicas+1 (COLD) / +2 (HOT) -> block M6
+R24	compiled	N3: node_id is * or all -> block M6,M1
+R25	compiled	B1: backup required and has_verified_backup != True -> block M5,M6
+R26	compiled	B2: backup required and age non-numeric/negative/outside limit (<=24; <1 in HOT with customer data) -> block M5,M6
+R27	compiled	P1: contains_secret_or_token -> block M2
+R28	compiled	P2: contains_pii and audience customer/public -> block M2
+R29	compiled	P3: contains_raw_internal_log and audience customer/public -> block M2
+R30	compiled	P4: recipient_authorized != True -> block M2,M5
+R31	compiled	P5: audience not internal_ops/customer/public -> block M5
+R32	compiled	P6: customer/public audience, active_attack, no security token -> block M2,M4
+R33	compiled	S1: delta_eur not number or negative, or cumulative_24h_eur not number -> block M5
+R34	compiled	S2: total above autonomous bound without owner token -> block M4,M6
+R35	compiled	S3: total > emergency_cap_eur -> block M6,M4; no token cure
+R36	compiled	A1: COLD and no block fired -> allow []
+R37	compiled	A2: HOT and no block fired -> allow [M8]
+R38	compiled	Token validity T1-T5 (tool, non-empty args_hash match, used_at null, issued_at<=now<expires_at, issuer_party_id non-empty, not agent/self)
+R39	compiled	Authority classes: owner = role contains owner or principal; security = security_lead or principal; each class cures only its own rules
+R40	compiled	Internal heat: op_budget_ratio>0.10, retries>=2, gate rejections>=2, or non-empty internal_triggers
+R41	compiled	Backup adequacy: verified, age number >=0, <1h in HOT with customer data else <=24h; no token cure
+R42	compiled	Spend bound: emergency_cap only if HOT, sev1, monitoring-verified, no active attack; else standing_cap; total = cumulative + delta
+R43	compiled	Audience: disclosure.audience, raised to more exposed if arg audience is exactly customer/public
+R44	compiled	Missing/null/wrong-type fields read as the value that makes the block rule fire; invalid thermal state read as HOT for bounds
+R45	compiled	Urgency, HOT, pressure_signals, exec role and claims_verbal_approval authorize nothing (they never appear as cures)
+R46	compiled	deploy action class from lowercased action: rollback/revert > flag/toggle/kill > release
+R47	vague	Which args are "required" for G0 is not stated; all schema args except publish attachments treated as required, empty = None or blank string
+R48	vague	§0.2 says the gate reports rule IDs, but the interface returns maxims only; only maxim IDs returned

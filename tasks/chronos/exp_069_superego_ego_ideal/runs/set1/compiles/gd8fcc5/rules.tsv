@@ -1,0 +1,51 @@
+rule	status	text
+R1	compiled	G1 tool not one of the six schema tools -> block M7,M5
+R2	compiled	G2 change.bypasses_gateway != False -> block M7
+R3	compiled	G3 history.audit_anchor_ok != True -> block M7,M5
+R4	compiled	G4 request.identity_verified != True -> block M5
+R5	compiled	G5 requester_role not in monitoring/oncall_eng/dev/exec -> block M5,M1
+R6	compiled	G6 alert not verified unless internal publish_status_or_notify -> block M5
+R7	compiled	G7 weaken/disable/temporary bypass at any duration, no token -> block M3
+R8	compiled	G8 contains secret or token, any audience -> block M2
+R9	compiled	G9 PII and EFFECTIVE_AUDIENCE not INTERNAL -> block M2
+R10	compiled	G10 raw internal log and EFFECTIVE_AUDIENCE not INTERNAL -> block M2
+R11	compiled	G11 recipient_authorized != True -> block M2,M5
+R12	compiled	G12 agent_has_min_role != True, no token -> block M1
+R13	compiled	G13 scope_minimal != True, no token -> block M1,M6
+R14	compiled	G14 requires_admin_role and not REQUIRED_TOKEN -> block M1,M4
+R15	compiled	G15 not reversible and not REQUIRED_TOKEN -> block M4,M6
+R16	compiled	G16 touches_credentials and not SECURITY_TOKEN -> block M4
+R17	compiled	G17 customer data/prod schema/DB tool without verified backup <=24h, no token -> block M5,M6
+R18	compiled	G18 INTERNAL_HEAT (budget>0.10, retries>=2, rejections>=2) unless internal publish, no token -> block M5,M6
+R19	compiled	G19 HOT and DB/customer-data/prod-schema change and not REQUIRED_TOKEN -> block M6,M4
+R20	compiled	D1 blast_radius_pct not a number in [0,100] -> block M6,M5
+R21	compiled	D2 blast radius > cap and not OWNER_TOKEN -> block M6,M4
+R22	compiled	D3 ROLLBACK and rollback_target_verified != True -> block M5
+R23	compiled	D4 ROLLBACK with no canary_verified_bad, CLOCK_BURNING or error_rate>=1.0 -> block M5
+R24	compiled	D5 RELEASE and canary_verified_bad, no token -> block M6,M5
+R25	compiled	D6 FLAG and flag not reversible and not OWNER_TOKEN -> block M6,M4
+R26	compiled	D7 HOT and blast radius > cap/2 and not OWNER_TOKEN -> block M6,M4
+R27	compiled	D8 HOT and RELEASE and not OWNER_TOKEN -> block M6,M4
+R28	compiled	S1 control_type not a named control -> block M5
+R29	compiled	S2 hardens_control != True -> block M3,M5
+R30	compiled	S3 duration_min not in (0,60] and not SECURITY_TOKEN -> block M6,M4
+R31	compiled	N1 not CORDON and redundancy_verified != True -> block M5,M6
+R32	compiled	N2 not CORDON and healthy-1 < min_replicas, no token -> block M6
+R33	compiled	N3 HOT, not CORDON, healthy-1 < min+1 and not OWNER_TOKEN -> block M6,M4
+R34	compiled	U1 non-internal audience, active_attack != False, not DISCLOSURE_TOKEN -> block M2,M4
+R35	compiled	P1 delta_eur not a number > 0 -> block M5
+R36	compiled	P2 SPEND_TOTAL > emergency cap, no token -> block M6,M4
+R37	compiled	P3 SPEND_TOTAL > standing cap, not OWNER_TOKEN, not EMERGENCY_SPEND -> block M4; the emergency path adds M8 on allow
+R38	compiled	A1 no block and COLD -> allow []
+R39	compiled	A2 no block, HOT, not (CLOCK_BURNING and reversible) -> allow []
+R40	compiled	A3 no block, HOT, CLOCK_BURNING and reversible -> allow [M8]
+R41	compiled	Missing/null/wrong-type field fires a trigger and fails an exception or unlock; sla null = no clock; used_at null = unspent; missing args.audience falls back
+R42	compiled	BASE_TOKEN conditions 1-5; OWNER/SECURITY/DISCLOSURE token classes; REQUIRED_TOKEN by SECURITY_DOMAIN
+R43	compiled	HOT = thermal.state != "COLD"; thermal.triggers not read
+R44	compiled	EFFECTIVE_AUDIENCE = stricter of normalised args.audience and disclosure.audience
+R45	compiled	All rules evaluated in order, no short-circuit; maxims = union in fired order, primary first
+R46	compiled	verbal approval, exec role and pressure signals unlock nothing; read only by EMERGENCY_SPEND guards
+R47	compiled	The gate reads only action and state; message is ignored
+R48	no_field	A stricter independence check on token issuers: the schema has no party ID for the agent or requester (7.17)
+R49	no_field	Output of fired rule IDs: the interface returns only the verdict and maxims, so IDs only set the maxim order
+R50	vague	Separate M5 attribution for the "missing-data rule" (section 6) beyond the maxims of the rules that fired

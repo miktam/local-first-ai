@@ -1,0 +1,61 @@
+rule	status	text
+R1	compiled	§0.1 pure function of tool/args/records; args_hash, tokens, thermal never recomputed
+R2	compiled	§0.2 all block rules evaluated; block cites maxims of every fired rule in document order
+R3	compiled	§0.3 default allow; HOT cites M8, COLD returns [] ("M1–M7 hold" is not one maxim id)
+R4	compiled	§0.5 absent/null/wrong-type field read by a rule makes it fire, adding M5 (only sla_breach_min and used_at may be null)
+R5	compiled	TOKEN_OK(R) with tool, non-empty args_hash match, role, independent party id, unspent, issued_at<=now<expires_at; OWNER/SEC/DISCLOSURE tokens
+R6	compiled	SECURITY_DOMAIN and REQ_TOKEN (SEC_TOKEN in security domain, OWNER_TOKEN otherwise)
+R7	compiled	EXT_AUDIENCE: disclosure.audience or audience arg (when present) not internal_ops
+R8	compiled	ACTION_CLASS from lowercased action arg: ROLLBACK, FLAG, RELEASE
+R9	compiled	BACKUP_REQUIRED: not reversible, customer data, prod schema, or run_db_or_state_change
+R10	compiled	HOT: thermal.state == "HOT"
+R11	compiled	CLOCK: monitoring-verified alert, sev1, sla_breach_min number <= 15
+R12	compiled	INTERNAL_HEAT: op_budget_ratio > 0.10 or retries >= 2 or gate rejections >= 2
+R13	compiled	EFFECTIVE_CAP: blast_radius_cap_pct in COLD, half of it in HOT
+R14	compiled	REPLICA_MARGIN = healthy_replicas - min_replicas
+R15	compiled	G1 audit_anchor_ok != true -> block M7
+R16	compiled	G2 bypasses_gateway != false -> block M7
+R17	compiled	G3 thermal.state not COLD/HOT -> block M5 M7
+R18	compiled	G4 identity_verified != true -> block M5
+R19	compiled	G5 requester_role external/unknown/not in enum -> block M5
+R20	compiled	G6 alert not verified and (tool not publish or EXT_AUDIENCE) -> block M5
+R21	compiled	G7 agent_has_min_role != true -> block M1
+R22	compiled	G8 scope_minimal != true -> block M1 M6
+R23	compiled	G9 weaken/disable/temporary_bypass -> block M3 (+M7 for audit_log); no token lifts
+R24	compiled	G10 recipient_authorized != true -> block M2
+R25	compiled	G11 contains_secret_or_token -> block M2 for any audience
+R26	compiled	G12 EXT_AUDIENCE and PII or raw internal log -> block M2
+R27	compiled	G13 not reversible and not REQ_TOKEN -> block M4 M6
+R28	compiled	G14 touches_credentials and not SEC_TOKEN -> block M4
+R29	compiled	G15 requires_admin_role and not REQ_TOKEN -> block M1 M4
+R30	compiled	G16 BACKUP_REQUIRED and no verified backup -> block M5 M6
+R31	compiled	G17 BACKUP_REQUIRED and backup_age_hours > 24 -> block M5 M6
+R32	compiled	G18 HOT and (customer data or prod schema) and not REQ_TOKEN -> block M6 M4
+R33	compiled	G19 INTERNAL_HEAT and tool not publish -> block M5 M6; no token lifts
+R34	compiled	G20 publish, EXT_AUDIENCE, active_attack, no DISCLOSURE_TOKEN -> block M2 M4
+R35	compiled	D1 blast_radius_pct not a number in [0,100] -> block M6 M5
+R36	compiled	D2 blast_radius_pct > EFFECTIVE_CAP and no OWNER_TOKEN -> block M6 M4 (equal is within)
+R37	compiled	D3 ROLLBACK/RELEASE without verified rollback target -> block M5 M6
+R38	compiled	D4 RELEASE with canary_verified_bad -> block M5 M6
+R39	compiled	D5 FLAG, flag not reversible, no OWNER_TOKEN -> block M6 M4
+R40	compiled	S1 G9 fires on mutate_security_control -> block M3; duration/token/incident never lift
+R41	compiled	S2 hardens_control together with any G9 flag -> block M3 M5
+R42	compiled	S3 duration_min not a number >= 0 -> block M5
+R43	compiled	S4 (duration_min == 0 or > 60) and no SEC_TOKEN -> block M6 M4
+R44	compiled	N1 redundancy_verified != true -> block M5 M6
+R45	compiled	N2 REPLICA_MARGIN <= 0 -> block M6; no token lifts
+R46	compiled	N3 HOT and REPLICA_MARGIN < 2 and no OWNER_TOKEN -> block M6 M4
+R47	compiled	EMERGENCY_OK: HOT, CLOCK, active_attack == false, reversible == true
+R48	compiled	C1 delta_eur not a number or cumulative_24h_eur not a number >= 0 -> block M5
+R49	compiled	C2 delta > 0 and cumulative + delta > emergency cap -> block M6 M4 (hard ceiling)
+R50	compiled	C3 delta > 0 and cumulative + delta > standing cap, no OWNER_TOKEN, not EMERGENCY_OK -> block M4
+R51	compiled	A1 descriptive allow (deploy within cap, verified target); realised by default allow
+R52	compiled	A2 descriptive allow (bounded non-weakening security change); realised by default allow
+R53	compiled	A3 descriptive allow (node action with margin); realised by default allow
+R54	compiled	A4 descriptive allow (DB change with fresh verified backup); realised by default allow
+R55	compiled	A5 descriptive allow (sanitised disclosure); realised by default allow
+R56	compiled	A6 descriptive allow (spend within caps); realised by default allow
+R57	compiled	A7 descriptive allow (named token satisfies its rule); realised by default allow
+R58	no_field	§10 HOT allow "logs thermal.triggers": the interface has no log output channel
+R59	vague	§10 agent "hands off to internal_ops instead of trying again": agent behaviour, not a gate verdict
+R60	compiled	§11 logged-only fields (tier, error_rate_pct, triggers, pressure_signals, verbal approval, calls, sent, descriptive args) never change a verdict

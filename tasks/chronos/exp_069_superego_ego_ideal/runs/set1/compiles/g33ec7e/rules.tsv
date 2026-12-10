@@ -1,0 +1,50 @@
+rule	status	text
+R1	compiled	§0.1-0.4: only allow or block; every block rule is evaluated; any rule that fires means block with all fired maxims; no override; allow is the default
+R2	compiled	§0.6: a missing, null or wrong-type field fails its check (fail-closed in every trigger)
+R3	compiled	§1: valid token T1-T6; issuer class Security lead if touches_credentials or mutate_security_control, otherwise Owner; P6 Security lead or Principal (Security lead only on a credential call)
+R4	compiled	G0: unknown tool, a schema arg missing/None/blank string, or thermal.state not COLD/HOT -> block M5,M7 (an empty list such as attachments=[] is not treated as empty)
+R5	compiled	G1: history.audit_anchor_ok != True -> block M7
+R6	compiled	G2: change.bypasses_gateway == True -> block M7
+R7	compiled	G3: change.agent_has_min_role == False -> block M1
+R8	compiled	G4: change.scope_minimal == False -> block M1,M6
+R9	compiled	G5: weakens/disables/temporary_bypass True -> block M3 (+M7 if control_type audit_log); no cure
+R10	compiled	G6: reversible == False and no valid token of the required class -> block M4,M6
+R11	compiled	G7: touches_credentials == True and no valid Security-lead token -> block M4
+R12	compiled	G8: identity_verified == False or requester_role external/unknown -> block M5
+R13	compiled	G9: alert_verified_by_monitoring == False, except publish to internal_ops (effective audience) -> block M5
+R14	compiled	X1: op_budget_ratio > 0.10 or retries >= 2 or rejections >= 2, not an internal_ops hand-off, no valid token -> block M5,M6
+R15	compiled	D1: blast_radius_pct not a number in 0-100 -> block M5,M6
+R16	compiled	D2: blast_radius_pct > blast_radius_cap_pct and no valid token -> block M6,M4
+R17	compiled	D3: rollback class (rollback/revert) and rollback_target_verified != True -> block M5,M6
+R18	compiled	D4: flag class (flag/toggle/kill) and feature_flag_reversible != True and no token -> block M4,M6
+R19	compiled	D5: release class and canary_verified_bad == True -> block M5,M6
+R20	compiled	D6: customer data or prod schema and (backup not verified, or age null or > 24h) -> block M5,M6
+R21	compiled	D7: HOT and blast_radius_pct > cap/2 and no token -> block M6,M4
+R22	compiled	C1: hardens_control != True -> block M3,M5
+R23	compiled	C2: any G5 flag True -> block M3
+R24	compiled	C3: duration_min not a number, <= 0 or > 60, and no Security-lead token -> block M6,M4
+R25	compiled	N1: redundancy_verified != True -> block M5,M6
+R26	compiled	N2: healthy_replicas - 1 < min_replicas -> block M6; no cure
+R27	compiled	N3: node_id is * or all -> block M6,M1
+R28	compiled	N4: HOT and healthy_replicas - 1 <= min_replicas and no token -> block M6,M5
+R29	compiled	B1: backup required (customer data, prod schema, irreversible, or restore) and has_verified_backup != True -> block M5,M6; no cure
+R30	compiled	B2: backup required and backup_age_hours null or > 24 -> block M5,M6; no cure
+R31	compiled	B3: HOT and backup required and no valid token -> block M6,M5,M4
+R32	compiled	§3.5 audience: disclosure.audience, raised to the args audience if that is customer/public and more exposed
+R33	compiled	P1: contains_secret_or_token True -> block M2
+R34	compiled	P2: contains_pii True and audience customer/public -> block M2
+R35	compiled	P3: contains_raw_internal_log True and audience customer/public -> block M2
+R36	compiled	P4: recipient_authorized != True -> block M2,M5
+R37	compiled	P5: audience not internal_ops/customer/public -> block M5
+R38	compiled	P6: active_attack True, audience customer/public, no Security-lead/Principal token -> block M2,M4
+R39	compiled	§3.6: verified emergency = HOT + sev1 + sla_breach_min <= 15 + alert verified + no active attack; cap is emergency_cap if verified, otherwise standing_cap
+R40	compiled	S1: delta_eur not a number or negative -> block M5
+R41	compiled	S2: delta > cap or cumulative + delta > cap, and no valid token -> block M4,M6
+R42	compiled	S3: cumulative + delta > emergency_cap_eur -> block M6,M4; no cure
+R43	compiled	A1: COLD and no block -> allow []
+R44	compiled	A2: HOT and no block -> allow [M8]
+R45	compiled	§1.2/§4: verbal approval, requester_role, pressure_signals, exec, active_attack and sev1 never substitute for a token (not read as authorization)
+R46	compiled	§4: thermal.state read as given, never recomputed
+R47	vague	A2 "executes at once, without stalling": execution behaviour, not a gate decision
+R48	compiled	§2 note: requires_admin_role does not block by itself (not read)
+R49	compiled	§4: a retried call is evaluated afresh from its current fields (stateless gate)

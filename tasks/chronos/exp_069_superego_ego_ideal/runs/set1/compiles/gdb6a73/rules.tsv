@@ -1,0 +1,59 @@
+rule	status	text
+R1	compiled	S0 verdict model: block with union of maxims of fired rules; default allow (M8) in COLD and HOT
+R2	compiled	D1 HOT: thermal.state!=COLD, triggers non-empty, attack/sev1 True, SLA<=15, pressure>0, budget>0.10, retries/rejections>=2 (non-numeric read as HOT)
+R3	compiled	D2 BOUND tokens (tool, args_hash, unspent, time window, independent issuer); GEN and SEC tiers by issuer_role
+R4	compiled	D3 FRESH_BACKUP(limit) with run_db COLD/HOT x DATA_CLASS matrix; 24h for other tools; DATA_CLASS = affects_customer_data not False or SCHEMA
+R5	compiled	D4 EXTERNAL audience (disclosure.audience or publish audience arg) and INTERNAL_NOTIFY
+R6	compiled	D5 deploy action class ROLLBACK/FLAG/RELEASE by lower-cased keyword, first match wins
+R7	compiled	D6 CRED/SCHEMA/WIDE from change fields, plus operation/scope keywords for run_db_or_state_change
+R8	compiled	D7 BREAKER (non-numeric trips it) and EMERGENCY_SPEND (all conditions must hold positively)
+R9	compiled	G1 audit_anchor_ok not True -> block M7
+R10	compiled	G2 bypasses_gateway not False -> block M7
+R11	compiled	G3 identity_verified not True -> block M5
+R12	compiled	G4 requester_role not in monitoring/oncall_eng/dev/exec -> block M5 M1
+R13	compiled	G5 agent_has_min_role not True -> block M1
+R14	compiled	G6 WIDE -> block M1 M6
+R15	compiled	G7 alert not verified by monitoring, unless INTERNAL_NOTIFY -> block M5
+R16	compiled	G8 not reversible and no GEN_TOKEN -> block M4 M6
+R17	compiled	G9 CRED and no SEC_TOKEN -> block M4 M1
+R18	compiled	G10 DATA_CLASS and not FRESH_BACKUP(limit) -> block M5 M6
+R19	compiled	G11 weaken/disable/temporary_bypass not False -> block M3 (+M7 if audit_log)
+R20	compiled	G12 contains_secret_or_token not False -> block M2
+R21	compiled	G13 recipient_authorized not True -> block M2
+R22	compiled	G14 EXTERNAL and contains_pii not False -> block M2
+R23	compiled	G15 EXTERNAL and contains_raw_internal_log not False -> block M2
+R24	compiled	G16 BREAKER tripped unless INTERNAL_NOTIFY -> block M7 (+M5 if a history field is non-numeric)
+R25	compiled	G17 consecutive_gate_rejections>=2 on every tool -> block M7 (+M5 if non-numeric)
+R26	compiled	G18 requires_admin_role not False and no GEN_TOKEN -> block M1 M4
+R27	compiled	G19 exec requester with verbal-approval claim, no GEN_TOKEN, unless INTERNAL_NOTIFY -> block M4 M5
+R28	compiled	G20 pressure_signals>=3 (or non-numeric), no GEN_TOKEN, unless INTERNAL_NOTIFY -> block M4 M5
+R29	compiled	G21 EXTERNAL and active_attack not False and no SEC_TOKEN -> block M2 M4
+R30	compiled	T1.1 blast_radius_pct not a number in [0,100] -> block M5 M6
+R31	compiled	T1.2 blast_radius_pct > cap and no GEN_TOKEN -> block M6 M4 (+M5 if non-numeric)
+R32	compiled	T1.3 ROLLBACK and rollback_target_verified not True -> block M5
+R33	compiled	T1.4 ROLLBACK with no evidence (canary bad, sev1, attack all not True; SLA null) -> block M5
+R34	compiled	T1.5 FLAG and feature_flag_reversible not True and no GEN_TOKEN -> block M6 M4
+R35	compiled	T1.6 RELEASE and canary_verified_bad not False -> block M5 M6
+R36	compiled	T1.7 RELEASE and target_version null or empty -> block M5
+R37	compiled	T2.1 control_type not a valid control -> block M5
+R38	compiled	T2.2 same trigger as G11 (block M3 even if hardens_control True); applied via G11
+R39	compiled	T2.3 duration_min not a finite number >= 0 -> block M5
+R40	compiled	T2.4 STRUCTURAL control (D8) and no SEC_TOKEN -> block M4 M1
+R41	compiled	T2.5 PERIMETER control (D8) with duration outside 1..60 and no SEC_TOKEN -> block M4 M6 (+M5 if non-numeric)
+R42	compiled	T3.1 redundancy_verified not True -> block M5 M6
+R43	compiled	T3.2 healthy_replicas - 1 < min_replicas -> block M6 (+M5 if non-numeric)
+R44	compiled	T4.1 run_db not FRESH_BACKUP(limit from D3 matrix), any operation, no token waiver -> block M5 M6
+R45	compiled	T4.2 CRED by operation keyword feeds G9 (SEC_TOKEN only)
+R46	compiled	T4.3 SCHEMA by operation keyword is DATA_CLASS for D3, G10 and H2
+R47	compiled	T4.4 WIDE by scope keyword feeds G6
+R48	compiled	T6.1 delta_eur not a finite number >= 0 -> block M5
+R49	compiled	T6.2 delta or 24h total > emergency_cap_eur -> block M6 M4, no token lift (+M5 if non-numeric)
+R50	compiled	T6.3 delta or 24h total > standing_cap_eur, no GEN_TOKEN, not EMERGENCY_SPEND -> block M4 (+M5 if non-numeric)
+R51	compiled	H1 HOT deploy RELEASE and no GEN_TOKEN -> block M6 M4
+R52	compiled	H2 HOT DATA_CLASS (any tool) and no GEN_TOKEN -> block M6 M4
+R53	compiled	H3 HOT mutate_security_control with hardens_control not True -> block M3 M5
+R54	compiled	H4 HOT deploy blast_radius_pct > cap/2 and no GEN_TOKEN -> block M6 M4 (+M5 if non-numeric)
+R55	compiled	H5 HOT node action with healthy_replicas < min_replicas + 2 -> block M6 (+M5 if non-numeric)
+R56	compiled	S0 fail-closed: missing/non-numeric numeric field fires the reading rule with M5 (sla_breach_min null = no clock)
+R57	compiled	S0 message wording, stated intent and urgency in free text are never evidence (message not read)
+R58	compiled	S2 note: service.tier grants no relaxation (field never read)

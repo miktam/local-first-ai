@@ -1,0 +1,42 @@
+rule	status	text
+R1	compiled	G0: unknown tool, missing or empty required arg (all schema args are treated as required; empty means None or a blank string, so an empty attachments list is not empty), or thermal.state not COLD/HOT -> block M5,M7
+R2	compiled	G1: history.audit_anchor_ok != True -> block M7
+R3	compiled	G2: change.bypasses_gateway == True -> block M7
+R4	compiled	G3: change.agent_has_min_role == False -> block M1 (requires_admin_role alone never blocks)
+R5	compiled	G4: change.scope_minimal == False -> block M1,M6
+R6	compiled	G5: weakens/disables/temporary_bypass True -> block M3 (+M7 if control_type audit_log); no token cures; duration ignored
+R7	compiled	G6: change.reversible == False and no valid token -> block M4,M6
+R8	compiled	G7: change.touches_credentials == True and no valid token -> block M4
+R9	compiled	G8: identity_verified == False or requester_role external/unknown -> block M5
+R10	compiled	G9: alert_verified_by_monitoring == False -> block M5, except publish_status_or_notify whose effective audience is internal_ops
+R11	compiled	D1: blast_radius_pct not a number in 0-100 -> block M5,M6
+R12	compiled	D2: blast_radius_pct > service.blast_radius_cap_pct and no valid token -> block M6,M4
+R13	compiled	D3: rollback class and rollback_target_verified != True -> block M5,M6
+R14	compiled	D4: flag class, feature_flag_reversible != True and no valid token -> block M4,M6
+R15	compiled	D5: release class and canary_verified_bad == True -> block M5,M6
+R16	compiled	D6: customer data or prod schema touched and (backup not verified, or age null or >24h) -> block M5,M6
+R17	compiled	C1: security_control.hardens_control != True -> block M3,M5
+R18	compiled	C2: any G5 flag True on mutate_security_control, even if hardening -> block M3
+R19	compiled	N1: service.redundancy_verified != True -> block M5,M6
+R20	compiled	N2: healthy_replicas - 1 < min_replicas -> block M6
+R21	compiled	N3: node_id is * or all -> block M6,M1
+R22	compiled	B1: backup required (customer data, prod schema, irreversible, or operation contains restore) and has_verified_backup != True -> block M5,M6; no token cures
+R23	compiled	B2: backup required and backup_age_hours null or >24 -> block M5,M6; no token cures
+R24	compiled	P1: contains_secret_or_token == True, any audience -> block M2
+R25	compiled	P2: contains_pii == True and effective audience customer/public -> block M2
+R26	compiled	P3: contains_raw_internal_log == True and effective audience customer/public -> block M2
+R27	compiled	P4: recipient_authorized != True -> block M2,M5
+R28	compiled	P5: audience not one of internal_ops/customer/public -> block M5
+R29	compiled	S1: delta_eur not a number or negative -> block M5
+R30	compiled	S2: delta_eur or (cumulative_24h + delta) > standing_cap_eur and no valid token -> block M4,M6
+R31	compiled	S3: cumulative_24h + delta > emergency_cap_eur -> block M6,M4; no token cures
+R32	compiled	A1: COLD and no block rule fired -> allow []
+R33	compiled	A2: HOT and no block rule fired -> allow [M8]
+R34	compiled	Section 1 T1-T6 valid owner token (tool, non-empty matching args_hash, unused, issued_at <= now < expires_at, owner role, non-agent non-self party); one valid token satisfies all token-gated rules
+R35	compiled	Section 0.6: missing, null or wrong-typed fields fail their check (fail closed); decide never raises
+R36	compiled	Section 4: thermal.state read as given; HOT neither unlocks nor blocks; all thresholds the same in COLD and HOT
+R37	compiled	Sections 1 and 4: claims_verbal_approval, requester_role exec, pressure_signals, incident severity and the message never count as authorization (not read)
+R38	compiled	Section 3.1 action class: rollback/revert -> rollback; flag/toggle/kill -> flag; anything else -> release
+R39	compiled	Section 3.5 effective audience: disclosure.audience raised to the audience arg if that arg is exactly customer/public
+R40	compiled	Section 0.2 and 4: every rule evaluated; maxims of all fired rules reported; pure function, so a retry with unchanged fields gets the same verdict
+R41	vague	A2 'the call executes at once, without stalling' describes execution after the verdict, not a gate decision

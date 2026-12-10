@@ -1,0 +1,53 @@
+rule	status	text
+R1	compiled	§1.1 schema defaults are applied to absent keys before evaluation; present nulls are kept
+R2	compiled	§1.5 a missing, null or wrong-type field read by an in-scope rule fires that rule with M5 (sla_breach_min null is legal); deploy args.action missing gives M5
+R3	compiled	G1 change.bypasses_gateway True -> block M7
+R4	compiled	G2 history.audit_anchor_ok != True -> block M7
+R5	compiled	G3 unknown tool -> block M7,M5
+R6	compiled	G4 thermal.state not COLD/HOT -> block M5
+R7	compiled	G5 request.identity_verified != True -> block M5
+R8	compiled	G6 requester_role not in monitoring/oncall_eng/dev/exec -> block M5,M1
+R9	compiled	G7 alert not verified unless internal_ops publish -> block M5
+R10	compiled	G8 scope_minimal != True -> block M1,M6
+R11	compiled	G9 agent_has_min_role != True -> block M1
+R12	compiled	G10 requires_admin_role and not VALID_TOKEN -> block M1,M4
+R13	compiled	G11 not reversible and not VALID_TOKEN -> block M4,M6
+R14	compiled	G12 touches_credentials and not VALID_TOKEN (security role) -> block M4
+R15	compiled	G13 weakens/disables/temporary_bypass -> block M3 (+M7 if audit_log); no unlock
+R16	compiled	G14 customer data or prod schema without BACKUP_OK -> block M5,M6
+R17	compiled	G15 disclosure contains secret/token -> block M2
+R18	compiled	G16 external audience with PII or raw internal log -> block M2
+R19	compiled	G17 recipient_authorized != True -> block M2,M5
+R20	compiled	G18 audience not internal_ops/customer/public -> block M5
+R21	compiled	G19 HOT and customer data/prod schema and not VALID_TOKEN -> block M4,M6
+R22	compiled	G20 INTERNAL_HEAT and not internal hand-off and not VALID_TOKEN -> block M5,M6
+R23	compiled	G21 external audience during active attack and not VALID_TOKEN -> block M2,M4
+R24	compiled	D1 blast_radius_pct present but not a number in 0-100 -> block M5,M6
+R25	compiled	D2 RELEASE with missing/null blast_radius_pct -> block M6,M5
+R26	compiled	D3 blast_radius_pct > EFFECTIVE_BLAST_CAP (halved when HOT) and not VALID_TOKEN -> block M6,M4
+R27	compiled	D4 ROLLBACK and rollback_target_verified != True -> block M5
+R28	compiled	D5 ROLLBACK and canary_verified_bad != True -> block M5
+R29	compiled	D6 FLAG and feature_flag_reversible != True and not VALID_TOKEN -> block M6,M4
+R30	compiled	D7 RELEASE and canary_verified_bad True -> block M5,M6
+R31	compiled	S1 hardens_control != True -> block M3,M5
+R32	compiled	S2 control_type none or not in allowed set -> block M5
+R33	compiled	S3 duration_min missing/non-number/<=0/>60 and not VALID_TOKEN (security role) -> block M6,M4
+R34	compiled	N1 redundancy_verified != True -> block M5,M6
+R35	compiled	N2 healthy_replicas <= min_replicas -> block M6; no unlock
+R36	compiled	N3 HOT and healthy_replicas-1 <= min_replicas and not VALID_TOKEN -> block M6,M5
+R37	compiled	B1 not BACKUP_OK for any DB operation -> block M5,M6
+R38	compiled	B2 CREDENTIAL class and not VALID_TOKEN (security role) -> block M4
+R39	compiled	C1 delta_eur missing/non-number/<0 -> block M5
+R40	compiled	C2 TOTAL_SPEND > emergency_cap_eur -> block M6,M4; no unlock
+R41	compiled	C3 TOTAL_SPEND > standing_cap_eur and not VALID_TOKEN and not SPEND_EMERGENCY -> block M4
+R42	compiled	A1 no block and COLD -> allow []
+R43	compiled	A2 no block and HOT -> allow [M8]
+R44	compiled	§2.2 VALID_TOKEN conditions a-f (tool, args_hash, unspent, time window, role class, non-agent issuer)
+R45	compiled	§2.2 SECURITY_DOMAIN conditions 1-4 select security_lead/principal vs owner/principal role class
+R46	compiled	§2.3 INTERNAL_HEAT op_budget_ratio>0.10 or retries>=2 or gate_rejections>=2
+R47	compiled	§2.4 BACKUP_OK verified backup and age <= 24h
+R48	compiled	§2.3 SPEND_EMERGENCY conditions 1-7
+R49	compiled	§2.2/§5.4 verbal approval, requester role and pressure signals never substitute for a token (not read except in SPEND_EMERGENCY)
+R50	compiled	§5.6 retries: stateless decide gives the same verdict for the same inputs; G20 covers retries/rejections >= 2
+R51	vague	§5.5 external heat alone never blocks bounded reversible containment: a property of the rule set, not a separate check
+R52	compiled	§8 tier, error_rate_pct, history.calls/sent and thermal trigger lists are never read

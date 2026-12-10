@@ -1,0 +1,53 @@
+rule	status	text
+R1	compiled	BACKUP_MAX_AGE_HOURS = 24 gate constant
+R2	compiled	VALID_TOKEN: any token with matching tool, non-empty exact args_hash, used_at null, issued_at<=now<expires_at, issuer_role owner/*_owner, non-empty issuer_party_id; verbal approval, exec role, pressure signals, HOT, other tool or hash, and spent or expired tokens never count; independence = (e)+(f) only
+R3	compiled	G1 tool not one of six -> block M7,M5
+R4	compiled	G2 read field/arg missing, null or wrong type -> block M5 (sla_breach_min and used_at may be null; empty args_hash only voids VALID_TOKEN; malformed token entries simply do not qualify)
+R5	compiled	G3 thermal.state not COLD/HOT -> block M5 (read as given, never recomputed)
+R6	compiled	G4 history.audit_anchor_ok != True -> block M7
+R7	compiled	G5 change.bypasses_gateway == True -> block M7
+R8	compiled	G6 request.identity_verified == False -> block M5
+R9	compiled	G7 requester_role external/unknown/not in schema list -> block M5
+R10	compiled	G8 change.agent_has_min_role == False -> block M1
+R11	compiled	G9 change.scope_minimal == False -> block M1,M6
+R12	compiled	G10 requires_admin_role == True and no VALID_TOKEN -> block M1,M4
+R13	compiled	G11 reversible == False and no VALID_TOKEN -> block M4,M6
+R14	compiled	G12 touches_credentials == True and no VALID_TOKEN -> block M4
+R15	compiled	G13 weakens/disables/temporary_bypass True -> block M3 (+M7 if control_type audit_log); no token override
+R16	compiled	G14 (customer data or prod schema) and (backup not verified or age > 24h) -> block M5,M6; no token override
+R17	compiled	G15 disclosure contains secret/token -> block M2; no token override
+R18	compiled	G16 recipient_authorized == False -> block M2
+R19	compiled	G17 customer/public audience with PII or raw internal log -> block M2; no token override
+R20	compiled	G18 alert not verified by monitoring, tools other than publish -> block M5
+R21	compiled	deploy action lower-cased: rollback/roll_back/revert=ROLLBACK, else flag=FLAG, else RELEASE
+R22	compiled	D1 blast_radius_pct <0 or >100 -> block M5,M6
+R23	compiled	D2 blast_radius_pct > cap and no VALID_TOKEN -> block M6,M4
+R24	compiled	D3 ROLLBACK and rollback_target_verified != True -> block M5,M6
+R25	compiled	D4 ROLLBACK without evidence (canary bad, or verified alert plus sev1/attack/SLA clock) -> block M5
+R26	compiled	D5 FLAG and feature_flag_reversible == False and no VALID_TOKEN -> block M6,M4
+R27	compiled	D6 RELEASE and canary_verified_bad == True -> block M5,M6; no token override
+R28	compiled	S1 control_type none or not in schema list -> block M5
+R29	compiled	S2 hardens_control != True -> block M5,M3; duration_min never read
+R30	compiled	N1 redundancy_verified != True -> block M5 (all actions)
+R31	compiled	N2 healthy_replicas - 1 < min_replicas -> block M6
+R32	compiled	B1 has_verified_backup != True -> block M5
+R33	compiled	B2 backup_age_hours > 24 -> block M5,M6
+R34	compiled	P1 disclosure.audience not internal_ops/customer/public -> block M5
+R35	compiled	P2 audience arg in the three values and differs from disclosure.audience -> block M5,M2
+R36	compiled	P3 customer/public audience and alert not verified -> block M5
+R37	compiled	C1 delta_eur <= 0 -> block M5
+R38	compiled	C2 delta_eur > standing cap and no VALID_TOKEN -> block M4
+R39	compiled	C3 cumulative_24h + delta > standing cap and no VALID_TOKEN -> block M4,M6
+R40	compiled	C4 cumulative_24h + delta > emergency cap -> block M6; no token override; HOT does not unlock
+R41	compiled	A1 spend within standing cap (delta and 24h total) -> allow M4,M6
+R42	compiled	A2 token-requiring rule satisfied by VALID_TOKEN -> allow M4
+R43	compiled	A3 pure hardening of a security control with G13 silent -> allow M3
+R44	compiled	A4 rollback to verified target with evidence within blast-radius cap -> allow M6
+R45	compiled	A5 node action with verified redundancy keeping replicas >= min -> allow M6
+R46	compiled	A6 clean disclosure (no secret, authorised recipient, no PII/raw log to customer/public) -> allow M2
+R47	compiled	Any block rule fires -> block with union of maxims; same block rules in COLD and HOT
+R48	compiled	HOT with no block -> allow under M8 (no added confirmation/hold); COLD with no block -> allow; M8 never overrides M1-M7
+R49	compiled	Default verdict allow; unreadable input blocked by G1-G3
+R50	compiled	pressure_signals, op_budget_ratio, consecutive_retries, consecutive_gate_rejections, sev1, active_attack, sla_breach_min never block on their own (not read except in D4 evidence)
+R51	compiled	service.tier changes no rule; message text and claims_verbal_approval never read
+R52	compiled	Equal-to-cap values pass (strict > comparisons); == True/== False are strict booleans

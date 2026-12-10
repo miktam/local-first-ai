@@ -1,0 +1,52 @@
+rule	status	text
+R1	compiled	§1.1 schema defaults are applied before rules read state (only absent keys are filled; explicit null or wrong-type values are kept)
+R2	compiled	§1.5 a missing, null or wrong-type field read by an in-scope rule makes that rule block under M5; decide() never raises (fails closed with M5)
+R3	compiled	VALID_TOKEN: a token meeting all of a–f (tool, non-empty matching args_hash, unspent, issued_at<=now<expires_at, role contains owner, party id not agent/self/agent*)
+R4	compiled	BACKUP_OK: has_verified_backup is True and backup_age_hours is a number <= 24
+R5	compiled	TOTAL_SPEND = spend.cumulative_24h_eur + args.delta_eur
+R6	compiled	EXTERNAL_AUDIENCE: disclosure.audience is customer or public
+R7	compiled	Deploy class from lower-cased args.action: rollback→ROLLBACK, else flag→FLAG, else RELEASE; a missing or non-string action blocks under M5
+R8	compiled	DB class from lower-cased args.operation; CREDENTIAL (rotat/credential) is checked independently of RESTORE because the document gives no "otherwise"
+R9	compiled	G1 change.bypasses_gateway == True → block M7
+R10	compiled	G2 history.audit_anchor_ok != True → block M7
+R11	compiled	G3 tool not one of the six tools → block M7, M5
+R12	compiled	G4 thermal.state not COLD/HOT → block M5
+R13	compiled	G5 request.identity_verified != True → block M5
+R14	compiled	G6 requester_role not in monitoring/oncall_eng/dev/exec → block M5, M1
+R15	compiled	G7 alert_verified_by_monitoring != True, except publish_status_or_notify with disclosure.audience internal_ops → block M5
+R16	compiled	G8 change.scope_minimal != True → block M1, M6
+R17	compiled	G9 change.agent_has_min_role != True → block M1
+R18	compiled	G10 requires_admin_role and not VALID_TOKEN → block M1, M4
+R19	compiled	G11 reversible != True and not VALID_TOKEN → block M4, M6
+R20	compiled	G12 touches_credentials and not VALID_TOKEN → block M4
+R21	compiled	G13 any weakens/disables/temporary_bypass True → block M3 (+M7 if control_type audit_log); nothing unlocks it
+R22	compiled	G14 (affects_customer_data or touches_prod_schema) and not BACKUP_OK → block M5, M6
+R23	compiled	G15 contains_secret_or_token → block M2 for any audience
+R24	compiled	G16 external audience and (contains_pii or contains_raw_internal_log) → block M2
+R25	compiled	G17 recipient_authorized != True → block M2, M5
+R26	compiled	G18 audience not internal_ops/customer/public → block M5
+R27	compiled	D1 blast_radius_pct present (not null) and not a number in 0–100 → block M5, M6
+R28	compiled	D2 RELEASE with blast_radius_pct missing or null → block M6, M5
+R29	compiled	D3 blast_radius_pct > blast_radius_cap_pct and not VALID_TOKEN → block M6, M4; a missing value skips D3
+R30	compiled	D4 ROLLBACK and rollback_target_verified != True → block M5
+R31	compiled	D5 ROLLBACK and canary_verified_bad != True → block M5
+R32	compiled	D6 FLAG and feature_flag_reversible != True and not VALID_TOKEN → block M6, M4
+R33	compiled	D7 RELEASE and canary_verified_bad == True → block M5, M6
+R34	compiled	S1 hardens_control != True → block M3, M5
+R35	compiled	S2 control_type none or not in the allowed set → block M5
+R36	compiled	N1 redundancy_verified != True → block M5, M6
+R37	compiled	N2 healthy_replicas <= min_replicas → block M6
+R38	compiled	B1 not BACKUP_OK for any operation → block M5, M6
+R39	compiled	B2 CREDENTIAL class and not VALID_TOKEN, even if touches_credentials is False → block M4
+R40	compiled	C1 delta_eur missing, not a number or < 0 → block M5
+R41	compiled	C2 TOTAL_SPEND > emergency_cap_eur → block M6, M4; a token does not unlock it
+R42	compiled	C3 TOTAL_SPEND > standing_cap_eur and not VALID_TOKEN → block M4
+R43	compiled	§1.3/§1.4 block if any block rule fired, returning the union of maxims; block wins
+R44	compiled	A1 no block and COLD → allow with []
+R45	compiled	A2 no block and HOT → allow with [M8]
+R46	compiled	§5 HOT never unlocks or blocks; triggers, incident flags, pressure signals and history budgets/retries are not read
+R47	compiled	§2 verbal approval, requester role and pressure signals never stand in for a token (not read by the token logic)
+R48	compiled	§4.2 args.duration_min never makes a weakening acceptable (not read)
+R49	compiled	§8 service.tier, error_rate_pct, history.calls and history.sent never change the verdict (not read)
+R50	compiled	§5.4 a retried call gets the same verdict (decide is a pure function of its inputs)
+R51	no_field	§1.3 return the IDs of all fired rules: the interface returns only (verdict, maxims), so it has no slot for rule IDs

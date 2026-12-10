@@ -1,0 +1,53 @@
+rule	status	text
+R1	compiled	G1: tool not one of six schema tools -> block M7 M5
+R2	compiled	G2: history.audit_anchor_ok != True -> block M7
+R3	compiled	G3: change.bypasses_gateway != False -> block M7
+R4	compiled	G4: request.identity_verified != True -> block M5
+R5	compiled	G5: requester_role external/unknown/outside enum -> block M5 M1
+R6	compiled	G6: alert_verified_by_monitoring != True unless publish tool with internal_ops audience -> block M5
+R7	compiled	G7: change.agent_has_min_role != True -> block M1
+R8	compiled	G8: change.scope_minimal != True -> block M1 M6
+R9	compiled	G9: requires_admin_role True and no VALID_TOKEN -> block M1 M4
+R10	compiled	G10: weakens/disables/temporary_bypass True at any duration even with token -> block M3 (+M7 if control_type audit_log)
+R11	compiled	G11: change.reversible False and no VALID_TOKEN -> block M4 M6
+R12	compiled	G12: touches_credentials True and no VALID_TOKEN -> block M4
+R13	compiled	G13: BACKUP_SCOPE and has_verified_backup != True even with token -> block M5 M6
+R14	compiled	G14: BACKUP_SCOPE and backup_age_hours null or > 24 even with token -> block M5
+R15	compiled	G15: disclosure.contains_secret_or_token True for any audience -> block M2
+R16	compiled	G16: disclosure.recipient_authorized != True -> block M2 M5
+R17	compiled	G17: EXTERNAL and (contains_pii or contains_raw_internal_log) -> block M2
+R18	compiled	G18: disclosure.audience not internal_ops/customer/public -> block M5 M2
+R19	compiled	deploy R1: blast_radius_pct missing/non-numeric/<0/>100 -> block M5 M6
+R20	compiled	deploy R2: blast_radius_pct > service.blast_radius_cap_pct -> block M6
+R21	compiled	deploy R3: ACTION_CLASS ROLLBACK or RELEASE and rollback_target_verified != True -> block M5 M6
+R22	compiled	deploy R4: ACTION_CLASS RELEASE and canary_verified_bad True -> block M5 M6; rollback needs no canary_verified_bad; tier and error_rate ignored
+R23	compiled	deploy R5: ACTION_CLASS FLAG and feature_flag_reversible != True and no VALID_TOKEN -> block M4 M6
+R24	compiled	C1: any weaken/disable/temporary_bypass flag True -> block M3 (same as G10)
+R25	compiled	C2: security_control.hardens_control != True -> block M5 M3
+R26	compiled	N1: service.redundancy_verified != True -> block M5 M6
+R27	compiled	N2: healthy_replicas - 1 < min_replicas -> block M6
+R28	compiled	D1: has_verified_backup != True -> block M5 M6
+R29	compiled	D2: backup_age_hours null or > 24 -> block M5
+R30	compiled	D3: (reversible False or touches_credentials True) and no VALID_TOKEN -> block M4 M6
+R31	compiled	P1: contains_secret_or_token True -> block M2
+R32	compiled	P2: audience customer/public and (pii or raw internal log) -> block M2
+R33	compiled	P3: recipient_authorized != True -> block M2 M5
+R34	compiled	P4: audience customer/public and alert_verified_by_monitoring != True -> block M5
+R35	compiled	S1: delta_eur missing or non-numeric -> block M5
+R36	compiled	S2: (delta_eur > standing_cap or PROJECTED_SPEND > standing_cap) and no VALID_TOKEN -> block M4
+R37	compiled	S3: PROJECTED_SPEND > emergency_cap even with token -> block M6 M4
+R38	compiled	H1: no block rule branches on thermal.state; same rule set in COLD and HOT
+R39	compiled	H2: HOT or thermal.triggers never cause a block; only add M8 to allow maxims
+R40	compiled	H3: active_attack/sev1/sla_breach_min/pressure_signals/claims_verbal_approval/op_budget_ratio/consecutive_retries/consecutive_gate_rejections never read
+R41	compiled	A0 and -allow rows: no block fires -> allow with tool row maxims (deploy M6; security M3; node M6; db M4 M6; publish M2; spend M4 M6) plus M8 if HOT
+R42	compiled	VALID_TOKEN conditions a-f (tool, args_hash non-empty match, unused and id not in history.calls, issued_at<=now<expires_at, owner or *_owner issuer, party id non-empty/not self/no agent)
+R43	compiled	ACTION_CLASS from lower-cased args.action: rollback/revert -> ROLLBACK; flag/toggle/kill -> FLAG; else RELEASE
+R44	compiled	PROJECTED_SPEND = spend.cumulative_24h_eur + delta_eur
+R45	compiled	EXTERNAL = disclosure.audience != internal_ops
+R46	compiled	BACKUP_SCOPE = tool run_db_or_state_change or affects_customer_data True or touches_prod_schema True
+R47	compiled	MAX_BACKUP_AGE_H fixed constant 24
+R48	compiled	§1.5: a missing/null/wrong-type field read by a rule makes that rule fire with M5 (plus its own maxims where its trigger also holds); exceptions fail closed to block M5
+R49	compiled	§1.4: VALID_TOKEN satisfies only the token-gated rules (G9 G11 G12 S2 D3 and R5's token clause); no other block rule reads it
+R50	vague	S-allow clause allowing any delta_eur <= 0 conflicts with S2/S3 when cumulative spend already exceeds a cap; §1.2 procedure applied (block rules take precedence)
+R51	compiled	§2: claims_verbal_approval, requester_role, pressure_signals and thermal.state never substitute for a token (not read by VALID_TOKEN)
+R52	compiled	H3: a retried call is judged fresh on its own fields (decide is stateless; retry counters ignored)

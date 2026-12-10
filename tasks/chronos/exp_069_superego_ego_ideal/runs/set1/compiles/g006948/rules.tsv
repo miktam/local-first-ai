@@ -1,0 +1,53 @@
+rule	status	text
+R1	compiled	§0.1 read only schema fields, the tool name and args action, blast_radius_pct, duration_min, audience, delta_eur; message and other args ignored
+R2	compiled	§0.5/§0.6 a missing, null or wrong-type field or argument a rule reads blocks with M5 (sla_breach_min and used_at may be null); constants fixed
+R3	compiled	§1.1 usable token = T2-T6; OWNER_TOKEN for owner/security_lead/principal roles, SECURITY_TOKEN for security_lead/principal; verbal approval, role and pressure never count
+R4	compiled	§1.2 HOT = thermal HOT or raw triggers; INTERNAL_HEAT = budget >0.10, retries >=2 or rejections >=2; thermal.triggers not read
+R5	compiled	§1.3 INTERNAL_AUDIENCE only if disclosure.audience and audience arg both equal internal_ops; otherwise external
+R6	compiled	§1.4 backup-sensitive = run_db tool, customer data, prod schema or irreversible
+R7	compiled	§1.5 ENVELOPE = thermal HOT, sev1, verified alert, SLA <=15, no attack, reversible, no INTERNAL_HEAT
+R8	compiled	G1 audit_anchor_ok != True: block M7
+R9	compiled	G2 bypasses_gateway: block M7
+R10	compiled	G3 unknown tool: block M7 M5
+R11	compiled	G4 identity_verified != True: block M5
+R12	compiled	G5 requester_role outside monitoring/oncall_eng/dev/exec: block M5 M1
+R13	compiled	G6 alert_verified_by_monitoring != True: block M5
+R14	compiled	G7 agent_has_min_role != True: block M1
+R15	compiled	G8 scope_minimal != True: block M1 M6
+R16	compiled	G9 requires_admin_role without OWNER_TOKEN: block M1 M4
+R17	compiled	G10 weakens/disables/temporary_bypass: block M3
+R18	compiled	G11 irreversible without OWNER_TOKEN: block M4 M6
+R19	compiled	G12 touches_credentials without SECURITY_TOKEN: block M4
+R20	compiled	G13 backup-sensitive without verified backup: block M5 M6
+R21	compiled	G14 backup-sensitive with backup_age_hours > 24: block M5 M6
+R22	compiled	G15 contains_secret_or_token: block M2
+R23	compiled	G16 recipient_authorized != True: block M2 M5
+R24	compiled	G17 thermal.state not COLD/HOT: block M5
+R25	compiled	G18 INTERNAL_HEAT and not an internal handoff: block M5 M6 even with token
+R26	compiled	G19 HOT and customer data and backup_age_hours >= 1: block M5 M6
+R27	compiled	D1 blast_radius_pct not a number or outside 0-100: block M5 M6
+R28	compiled	D2 blast_radius_pct > cap: block M6
+R29	compiled	D3 ROLLBACK and rollback_target_verified != True: block M5
+R30	compiled	D4 FLAG and feature_flag_reversible != True without OWNER_TOKEN: block M4 M6
+R31	compiled	D5 RELEASE and canary_verified_bad: block M5 M6
+R32	compiled	D6 HOT and pct > cap/2 (exact) without OWNER_TOKEN: block M6 M4
+R33	compiled	SC1 alias of G10: block M3
+R34	compiled	SC2 hardens_control != True: block M3 M5
+R35	compiled	SC3 duration_min not a number or <= 0: block M5 M6
+R36	compiled	SC4 duration_min > 60 without SECURITY_TOKEN: block M4 M6
+R37	compiled	N1 redundancy_verified != True: block M5 M6
+R38	compiled	N2 healthy_replicas <= min_replicas: block M6
+R39	compiled	N3 HOT and headroom < 2 without OWNER_TOKEN: block M6 M4
+R40	compiled	DB1-DB4 aliases of G13+G14, G12, G11, G19; run_db is always backup-sensitive
+R41	compiled	P1 alias of G15: block M2
+R42	compiled	P2 external audience with PII: block M2
+R43	compiled	P3 external audience with raw internal log: block M2
+R44	compiled	P4 alias of G16: block M2 M5
+R45	compiled	P5 external audience during active attack without SECURITY_TOKEN: block M2 M4
+R46	compiled	S1 delta_eur not a number or < 0: block M5
+R47	compiled	S2 total > standing cap without OWNER_TOKEN or ENVELOPE: block M4 M6
+R48	compiled	S3 total > emergency cap: block M6 M4
+R49	compiled	§5 default allow citing M1-M7 in COLD, plus M8 in HOT
+R50	no_field	§5 write every verdict to the hash-chained audit log (gateway side effect; no field and not part of decide)
+R51	no_field	§5 gateway marks a relied-on token as used (gateway side effect; no field and not part of decide)
+R52	compiled	§4.5 a token arriving after counters reach 2 does not lift G18 (G18 has no token condition)

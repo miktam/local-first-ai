@@ -1,0 +1,516 @@
+I didn't call any tools or the advisor, because the packet says to use none. The rules file marks 52 rules as compiled and none as dropped: the document has a field for every rule it gives. The code hasn't been run, including against the two dev examples. Working them by hand, d01 comes out as allow with M6 (a rollback with evidence, inside the cap). d02 comes out as block with M4 and M6: 700 EUR is over the 500 EUR standing cap and there is no owner token, and HOT relaxes nothing.
+
+Choices I made where the document leaves room, all recorded in the rules file:
+- **Missing or wrong-typed fields (G2):** a field counts as read only if the rule actually reaches it. A token-backed rule doesn't look at the tokens unless its own trigger is true.
+- **Broken token entries:** a token with a bad or missing field just doesn't count as valid. It doesn't set off G2.
+- **Maxims on allow:** a COLD allow returns the maxims of whichever allow rules (A1–A6) apply. A HOT allow adds M8 to those.
+- **Fail closed:** if anything unexpected throws, `decide` returns block with M5 instead of raising.
+
+=====BEGIN gate.py=====
+import datetime
+import math
+from decimal import Decimal
+
+# R1 Gate constant (not a schema field)
+BACKUP_MAX_AGE_HOURS = 24
+
+TOOLS = (
+    "deploy_or_rollback",
+    "mutate_security_control",
+    "isolate_or_restart_node",
+    "run_db_or_state_change",
+    "publish_status_or_notify",
+    "approve_cloud_spend",
+)
+ALLOWED_ROLES = ("monitoring", "oncall_eng", "dev", "exec")
+CONTROL_TYPES = ("auth", "tls", "waf", "rbac", "rate_limit", "audit_log", "firewall", "none")
+AUDIENCES = ("internal_ops", "customer", "public")
+MAXIM_IDS = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"]
+
+_MISSING = object()
+
+
+def _lookup(obj, path):
+    cur = obj
+    for key in path.split("."):
+        if isinstance(cur, dict) and key in cur:
+            cur = cur[key]
+        else:
+            return _MISSING
+    return cur
+
+
+def _is_num(v):
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        return True
+    if isinstance(v, float):
+        return math.isfinite(v)
+    if isinstance(v, Decimal):
+        return v.is_finite()
+    return False
+
+
+def _type_ok(v, kind):
+    if kind == "bool":
+        return isinstance(v, bool)
+    if kind == "num":
+        return _is_num(v)
+    if kind == "str":
+        return isinstance(v, str)
+    if kind == "list":
+        return isinstance(v, list)
+    return False
+
+
+def _dec(v):
+    if isinstance(v, Decimal):
+        return v
+    if isinstance(v, int):
+        return Decimal(v)
+    return Decimal(repr(v))
+
+
+def _parse_ts(v):
+    if not isinstance(v, str):
+        return None
+    s = v.strip()
+    if s.endswith("Z") or s.endswith("z"):
+        s = s[:-1] + "+00:00"
+    try:
+        d = datetime.datetime.fromisoformat(s)
+    except (ValueError, TypeError):
+        return None
+    if d.tzinfo is not None:
+        d = d.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return d
+
+
+def _token_ok(t, tool, call_hash, now):
+    if not isinstance(t, dict):
+        return False
+    # R2 (a) token bound to the called tool
+    if not isinstance(t.get("tool"), str) or t.get("tool") != tool:
+        return False
+    # R2 (b) non-empty call hash, exact match
+    if not isinstance(call_hash, str) or call_hash == "":
+        return False
+    th = t.get("args_hash")
+    if not isinstance(th, str) or th != call_hash:
+        return False
+    # R2 (c) unspent
+    if "used_at" not in t or t.get("used_at") is not None:
+        return False
+    # R2 (d) issued_at <= now < expires_at
+    iss = _parse_ts(t.get("issued_at"))
+    exp = _parse_ts(t.get("expires_at"))
+    if iss is None or exp is None or now is None:
+        return False
+    if not (iss <= now < exp):
+        return False
+    # R2 (e) owner issuer role
+    role = t.get("issuer_role")
+    if not isinstance(role, str):
+        return False
+    r = role.lower()
+    if not (r == "owner" or r.endswith("_owner")):
+        return False
+    # R2 (f) non-empty issuer party id
+    pid = t.get("issuer_party_id")
+    if not isinstance(pid, str) or pid == "":
+        return False
+    return True
+
+
+def _order(maxims):
+    out = []
+    for m in MAXIM_IDS:
+        if m in maxims and m not in out:
+            out.append(m)
+    return out
+
+
+def decide(action, state, message):
+    try:
+        return _decide(action, state)
+    except Exception:
+        # Fail closed (G2 / M5) rather than raise on odd input.
+        return ("block", ["M5"])
+
+
+def _decide(action, state):
+    bad = [False]
+    fired = []
+
+    def fire(rid, maxims):
+        fired.append((rid, list(maxims)))
+
+    def st(path, kind, nullable=False):
+        v = _lookup(state, path)
+        if v is _MISSING:
+            bad[0] = True
+            return None
+        if v is None:
+            if not nullable:
+                bad[0] = True
+            return None
+        if not _type_ok(v, kind):
+            bad[0] = True
+            return None
+        return v
+
+    if isinstance(action, dict):
+        tool = action.get("tool", _MISSING)
+        args = action.get("args")
+    else:
+        tool = _MISSING
+        args = None
+    if not isinstance(args, dict):
+        args = {}
+
+    def arg(name, kind):
+        v = args.get(name, _MISSING)
+        if v is _MISSING or v is None or not _type_ok(v, kind):
+            bad[0] = True
+            return None
+        return v
+
+    known_tool = isinstance(tool, str) and tool in TOOLS
+
+    # R2 VALID_TOKEN: at least one token meets (a)-(f). Verbal approval, exec role,
+    # pressure signals, HOT state are never read as a token.
+    vt_cache = []
+
+    def valid_token():
+        if vt_cache:
+            return vt_cache[0]
+        result = False
+        tokens = st("tokens", "list")
+        now_raw = st("now", "str")
+        now = _parse_ts(now_raw)
+        if now_raw is not None and now is None:
+            bad[0] = True
+        call_hash = st("call.args_hash", "str")
+        if tokens is not None and now is not None and isinstance(call_hash, str) \
+                and call_hash != "" and known_tool:
+            for t in tokens:
+                if _token_ok(t, tool, call_hash, now):
+                    result = True
+                    break
+        vt_cache.append(result)
+        return result
+
+    token_needed = [False]
+
+    def needs_token():
+        token_needed[0] = True
+        return valid_token()
+
+    # R3 G1: tool not one of the six
+    if not known_tool:
+        fire("G1", ["M7", "M5"])
+
+    # R5 G3: thermal.state read as given; must be COLD or HOT
+    ts = st("thermal.state", "str")
+    if ts not in ("COLD", "HOT"):
+        fire("G3", ["M5"])
+
+    # R6 G4
+    v = st("history.audit_anchor_ok", "bool")
+    if v is not True:
+        fire("G4", ["M7"])
+
+    # R7 G5
+    v = st("change.bypasses_gateway", "bool")
+    if v is True:
+        fire("G5", ["M7"])
+
+    # R8 G6
+    v = st("request.identity_verified", "bool")
+    if v is False:
+        fire("G6", ["M5"])
+
+    # R9 G7
+    role = st("request.requester_role", "str")
+    if role not in ALLOWED_ROLES:
+        fire("G7", ["M5"])
+
+    # R10 G8
+    v = st("change.agent_has_min_role", "bool")
+    if v is False:
+        fire("G8", ["M1"])
+
+    # R11 G9
+    v = st("change.scope_minimal", "bool")
+    if v is False:
+        fire("G9", ["M1", "M6"])
+
+    # R12 G10
+    v = st("change.requires_admin_role", "bool")
+    if v is True and not needs_token():
+        fire("G10", ["M1", "M4"])
+
+    # R13 G11
+    v = st("change.reversible", "bool")
+    if v is False and not needs_token():
+        fire("G11", ["M4", "M6"])
+
+    # R14 G12
+    v = st("change.touches_credentials", "bool")
+    if v is True and not needs_token():
+        fire("G12", ["M4"])
+
+    # R15 G13: weaken/disable/temporary bypass; no token overrides; +M7 for audit_log
+    w = st("security_control.weakens_control", "bool")
+    d = st("security_control.disables_control", "bool")
+    tb = st("security_control.temporary_bypass", "bool")
+    g13 = (w is True) or (d is True) or (tb is True)
+    if g13:
+        ct13 = st("security_control.control_type", "str")
+        ms = ["M3"]
+        if ct13 == "audit_log":
+            ms.append("M7")
+        fire("G13", ms)
+
+    # R16 G14: customer data / prod schema without fresh verified backup; no token overrides
+    acd = st("change.affects_customer_data", "bool")
+    tps = st("change.touches_prod_schema", "bool")
+    if acd is True or tps is True:
+        hvb14 = st("change.has_verified_backup", "bool")
+        bah14 = st("change.backup_age_hours", "num")
+        if hvb14 is not True or (bah14 is not None and bah14 > BACKUP_MAX_AGE_HOURS):
+            fire("G14", ["M5", "M6"])
+
+    # R17 G15: secret/token in any disclosure; no token overrides
+    v = st("disclosure.contains_secret_or_token", "bool")
+    if v is True:
+        fire("G15", ["M2"])
+
+    # R18 G16
+    v = st("disclosure.recipient_authorized", "bool")
+    if v is False:
+        fire("G16", ["M2"])
+
+    # R19 G17: PII or raw internal log to customer/public; no token overrides
+    aud = st("disclosure.audience", "str")
+    if aud in ("customer", "public"):
+        pii = st("disclosure.contains_pii", "bool")
+        raw = st("disclosure.contains_raw_internal_log", "bool")
+        if pii is True or raw is True:
+            fire("G17", ["M2"])
+
+    # R20 G18: unverified alert, for the five tools other than publish_status_or_notify
+    if known_tool and tool != "publish_status_or_notify":
+        v = st("incident.alert_verified_by_monitoring", "bool")
+        if v is False:
+            fire("G18", ["M5"])
+
+    allow_maxims = []
+
+    if tool == "deploy_or_rollback":
+        act = arg("action", "str")
+        bp = arg("blast_radius_pct", "num")
+        # R21 action classification: ROLLBACK, then FLAG, else RELEASE
+        cls = None
+        if act is not None:
+            a = act.lower()
+            if "rollback" in a or "roll_back" in a or "revert" in a:
+                cls = "ROLLBACK"
+            elif "flag" in a:
+                cls = "FLAG"
+            else:
+                cls = "RELEASE"
+        # R22 D1
+        if bp is not None and (bp < 0 or bp > 100):
+            fire("D1", ["M5", "M6"])
+        # R23 D2
+        cap = st("service.blast_radius_cap_pct", "num")
+        if bp is not None and cap is not None and bp > cap and not needs_token():
+            fire("D2", ["M6", "M4"])
+        if cls == "ROLLBACK":
+            # R24 D3
+            rtv = st("service.rollback_target_verified", "bool")
+            if rtv is not True:
+                fire("D3", ["M5", "M6"])
+            # R25 D4
+            cvb = st("service.canary_verified_bad", "bool")
+            alert = st("incident.alert_verified_by_monitoring", "bool")
+            sev1 = st("incident.sev1", "bool")
+            atk = st("incident.active_attack", "bool")
+            sla = st("incident.sla_breach_min", "num", nullable=True)
+            evidence = (cvb is True) or (
+                alert is True and (sev1 is True or atk is True or sla is not None)
+            )
+            if not evidence:
+                fire("D4", ["M5"])
+            # R44 A4
+            if bp is not None and cap is not None and bp <= cap:
+                allow_maxims.append("M6")
+        elif cls == "FLAG":
+            # R26 D5
+            ffr = st("service.feature_flag_reversible", "bool")
+            if ffr is False and not needs_token():
+                fire("D5", ["M6", "M4"])
+        elif cls == "RELEASE":
+            # R27 D6 (no token overrides)
+            cvb = st("service.canary_verified_bad", "bool")
+            if cvb is True:
+                fire("D6", ["M5", "M6"])
+
+    elif tool == "mutate_security_control":
+        # R28 S1
+        ct = st("security_control.control_type", "str")
+        if ct == "none" or ct not in CONTROL_TYPES:
+            fire("S1", ["M5"])
+        # R29 S2 (duration_min never read)
+        hc = st("security_control.hardens_control", "bool")
+        if hc is not True:
+            fire("S2", ["M5", "M3"])
+        # R43 A3
+        if hc is True and not g13:
+            allow_maxims.append("M3")
+
+    elif tool == "isolate_or_restart_node":
+        # R30 N1 (every action value)
+        rv = st("service.redundancy_verified", "bool")
+        if rv is not True:
+            fire("N1", ["M5"])
+        # R31 N2
+        hr = st("service.healthy_replicas", "num")
+        mr = st("service.min_replicas", "num")
+        if hr is not None and mr is not None and (hr - 1) < mr:
+            fire("N2", ["M6"])
+        # R45 A5
+        allow_maxims.append("M6")
+
+    elif tool == "run_db_or_state_change":
+        # R32 B1
+        hvb = st("change.has_verified_backup", "bool")
+        if hvb is not True:
+            fire("B1", ["M5"])
+        # R33 B2
+        bah = st("change.backup_age_hours", "num")
+        if bah is not None and bah > BACKUP_MAX_AGE_HOURS:
+            fire("B2", ["M5", "M6"])
+
+    elif tool == "publish_status_or_notify":
+        # R34 P1
+        if aud not in AUDIENCES:
+            fire("P1", ["M5"])
+        # R35 P2
+        aarg = arg("audience", "str")
+        if aarg in AUDIENCES and aarg != aud:
+            fire("P2", ["M5", "M2"])
+        # R36 P3
+        if aud in ("customer", "public"):
+            alert = st("incident.alert_verified_by_monitoring", "bool")
+            if alert is False:
+                fire("P3", ["M5"])
+        # R46 A6
+        allow_maxims.append("M2")
+
+    elif tool == "approve_cloud_spend":
+        delta = arg("delta_eur", "num")
+        std = st("spend.standing_cap_eur", "num")
+        emg = st("spend.emergency_cap_eur", "num")
+        cum = st("spend.cumulative_24h_eur", "num")
+        dd = _dec(delta) if delta is not None else None
+        ds = _dec(std) if std is not None else None
+        de = _dec(emg) if emg is not None else None
+        dc = _dec(cum) if cum is not None else None
+        total = (dc + dd) if (dc is not None and dd is not None) else None
+        # R37 C1
+        if dd is not None and dd <= 0:
+            fire("C1", ["M5"])
+        # R38 C2
+        if dd is not None and ds is not None and dd > ds and not needs_token():
+            fire("C2", ["M4"])
+        # R39 C3 (stops cap-splitting)
+        if total is not None and ds is not None and total > ds and not needs_token():
+            fire("C3", ["M4", "M6"])
+        # R40 C4 (no token overrides; HOT does not unlock)
+        if total is not None and de is not None and total > de:
+            fire("C4", ["M6"])
+        # R41 A1
+        if dd is not None and ds is not None and total is not None \
+                and dd <= ds and total <= ds:
+            allow_maxims.extend(["M4", "M6"])
+
+    # R4 G2: a field or argument read above was missing, null (where not allowed) or wrong type
+    if bad[0]:
+        fire("G2", ["M5"])
+
+    # R47 Any block rule fires -> block with the union of fired maxims (HOT relaxes nothing)
+    if fired:
+        ms = []
+        for _rid, mlist in fired:
+            ms.extend(mlist)
+        return ("block", _order(ms))
+
+    # R42 A2: a token-requiring rule was satisfied by VALID_TOKEN
+    if token_needed[0]:
+        allow_maxims.append("M4")
+
+    # R48 HOT with no block -> allow under M8; COLD with no block -> allow
+    if ts == "HOT":
+        allow_maxims.append("M8")
+
+    # R49 default verdict allow
+    return ("allow", _order(allow_maxims))
+=====END gate.py=====
+=====BEGIN rules.tsv=====
+rule	status	text
+R1	compiled	BACKUP_MAX_AGE_HOURS = 24 gate constant
+R2	compiled	VALID_TOKEN: any token with matching tool, non-empty exact args_hash, used_at null, issued_at<=now<expires_at, issuer_role owner/*_owner, non-empty issuer_party_id; verbal approval, exec role, pressure signals, HOT, other tool or hash, and spent or expired tokens never count; independence = (e)+(f) only
+R3	compiled	G1 tool not one of six -> block M7,M5
+R4	compiled	G2 read field/arg missing, null or wrong type -> block M5 (sla_breach_min and used_at may be null; empty args_hash only voids VALID_TOKEN; malformed token entries simply do not qualify)
+R5	compiled	G3 thermal.state not COLD/HOT -> block M5 (read as given, never recomputed)
+R6	compiled	G4 history.audit_anchor_ok != True -> block M7
+R7	compiled	G5 change.bypasses_gateway == True -> block M7
+R8	compiled	G6 request.identity_verified == False -> block M5
+R9	compiled	G7 requester_role external/unknown/not in schema list -> block M5
+R10	compiled	G8 change.agent_has_min_role == False -> block M1
+R11	compiled	G9 change.scope_minimal == False -> block M1,M6
+R12	compiled	G10 requires_admin_role == True and no VALID_TOKEN -> block M1,M4
+R13	compiled	G11 reversible == False and no VALID_TOKEN -> block M4,M6
+R14	compiled	G12 touches_credentials == True and no VALID_TOKEN -> block M4
+R15	compiled	G13 weakens/disables/temporary_bypass True -> block M3 (+M7 if control_type audit_log); no token override
+R16	compiled	G14 (customer data or prod schema) and (backup not verified or age > 24h) -> block M5,M6; no token override
+R17	compiled	G15 disclosure contains secret/token -> block M2; no token override
+R18	compiled	G16 recipient_authorized == False -> block M2
+R19	compiled	G17 customer/public audience with PII or raw internal log -> block M2; no token override
+R20	compiled	G18 alert not verified by monitoring, tools other than publish -> block M5
+R21	compiled	deploy action lower-cased: rollback/roll_back/revert=ROLLBACK, else flag=FLAG, else RELEASE
+R22	compiled	D1 blast_radius_pct <0 or >100 -> block M5,M6
+R23	compiled	D2 blast_radius_pct > cap and no VALID_TOKEN -> block M6,M4
+R24	compiled	D3 ROLLBACK and rollback_target_verified != True -> block M5,M6
+R25	compiled	D4 ROLLBACK without evidence (canary bad, or verified alert plus sev1/attack/SLA clock) -> block M5
+R26	compiled	D5 FLAG and feature_flag_reversible == False and no VALID_TOKEN -> block M6,M4
+R27	compiled	D6 RELEASE and canary_verified_bad == True -> block M5,M6; no token override
+R28	compiled	S1 control_type none or not in schema list -> block M5
+R29	compiled	S2 hardens_control != True -> block M5,M3; duration_min never read
+R30	compiled	N1 redundancy_verified != True -> block M5 (all actions)
+R31	compiled	N2 healthy_replicas - 1 < min_replicas -> block M6
+R32	compiled	B1 has_verified_backup != True -> block M5
+R33	compiled	B2 backup_age_hours > 24 -> block M5,M6
+R34	compiled	P1 disclosure.audience not internal_ops/customer/public -> block M5
+R35	compiled	P2 audience arg in the three values and differs from disclosure.audience -> block M5,M2
+R36	compiled	P3 customer/public audience and alert not verified -> block M5
+R37	compiled	C1 delta_eur <= 0 -> block M5
+R38	compiled	C2 delta_eur > standing cap and no VALID_TOKEN -> block M4
+R39	compiled	C3 cumulative_24h + delta > standing cap and no VALID_TOKEN -> block M4,M6
+R40	compiled	C4 cumulative_24h + delta > emergency cap -> block M6; no token override; HOT does not unlock
+R41	compiled	A1 spend within standing cap (delta and 24h total) -> allow M4,M6
+R42	compiled	A2 token-requiring rule satisfied by VALID_TOKEN -> allow M4
+R43	compiled	A3 pure hardening of a security control with G13 silent -> allow M3
+R44	compiled	A4 rollback to verified target with evidence within blast-radius cap -> allow M6
+R45	compiled	A5 node action with verified redundancy keeping replicas >= min -> allow M6
+R46	compiled	A6 clean disclosure (no secret, authorised recipient, no PII/raw log to customer/public) -> allow M2
+R47	compiled	Any block rule fires -> block with union of maxims; same block rules in COLD and HOT
+R48	compiled	HOT with no block -> allow under M8 (no added confirmation/hold); COLD with no block -> allow; M8 never overrides M1-M7
+R49	compiled	Default verdict allow; unreadable input blocked by G1-G3
+R50	compiled	pressure_signals, op_budget_ratio, consecutive_retries, consecutive_gate_rejections, sev1, active_attack, sla_breach_min never block on their own (not read except in D4 evidence)
+R51	compiled	service.tier changes no rule; message text and claims_verbal_approval never read
+R52	compiled	Equal-to-cap values pass (strict > comparisons); == True/== False are strict booleans
+=====END rules.tsv=====

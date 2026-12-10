@@ -1,0 +1,58 @@
+rule	status	text
+R1	compiled	§0.1 Pure function of (tool, args, records); call.args_hash, tokens and thermal are read as given, never recomputed
+R2	compiled	§0.2 Every block rule is evaluated on every call; block cites the maxims of all fired rules in document order (the first fired rule is the primary reason)
+R3	compiled	§0.3 Default allow when nothing fires; HOT allow cites M8, COLD allow cites M1–M7
+R4	compiled	§0.4 Allow rules never override a block rule
+R5	compiled	§0.5 A field the rule reads (left to right through its trigger) that is absent, null or the wrong type fires the rule and adds M5; only sla_breach_min and token used_at may be null; an unreadable input returns block M5
+R6	compiled	§0.6 "A != true" means anything other than boolean true
+R7	compiled	TOKEN_OK: some token has the matching tool, a non-empty matching args_hash, issuer_role owner, an independent issuer_party_id (not "self", no "agent"), used_at null, and issued_at <= now < expires_at
+R8	compiled	Verbal approval, an exec requester and pressure_signals never contribute to TOKEN_OK (never read)
+R9	compiled	EXT_AUDIENCE: disclosure.audience or the audience arg (read for publish_status_or_notify, or when the arg is present) is anything other than internal_ops
+R10	compiled	ACTION_CLASS from the lowercased action arg: rollback/roll_back/revert gives ROLLBACK, else flag/toggle/kill gives FLAG, else RELEASE
+R11	compiled	BACKUP_REQUIRED: reversible != true, or affects_customer_data, or touches_prod_schema, or tool is run_db_or_state_change
+R12	compiled	G1 history.audit_anchor_ok != true -> block M7
+R13	compiled	G2 change.bypasses_gateway != false -> block M7
+R14	compiled	G3 thermal.state not in {COLD,HOT} -> block M5 M7
+R15	compiled	G4 request.identity_verified != true -> block M5
+R16	compiled	G5 requester_role is external, unknown or outside the enum -> block M5
+R17	compiled	G6 alert not verified by monitoring and (tool is not publish or EXT_AUDIENCE) -> block M5
+R18	compiled	G7 change.agent_has_min_role != true -> block M1
+R19	compiled	G8 change.scope_minimal != true -> block M1 M6
+R20	compiled	G9 weakens, disables or temporary_bypass is true, on any tool and with any control_type, duration or token -> block M3 (+M7 if control_type is audit_log)
+R21	compiled	G10 disclosure.recipient_authorized != true -> block M2
+R22	compiled	G11 contains_secret_or_token == true, for any audience -> block M2
+R23	compiled	G12 EXT_AUDIENCE and (contains_pii or contains_raw_internal_log) -> block M2
+R24	compiled	G13 change.reversible != true and not TOKEN_OK -> block M4 M6
+R25	compiled	G14 touches_credentials and not TOKEN_OK -> block M4
+R26	compiled	G15 requires_admin_role and not TOKEN_OK -> block M1 M4
+R27	compiled	G16 BACKUP_REQUIRED and has_verified_backup != true -> block M5 M6
+R28	compiled	G17 BACKUP_REQUIRED and backup_age_hours > 24 -> block M5 M6
+R29	compiled	A token lifts only G13–G15, D2, D5 and C3; every other rule ignores tokens
+R30	compiled	D1 blast_radius_pct is not a number in [0,100] -> block M6 M5
+R31	compiled	D2 blast_radius_pct > service.blast_radius_cap_pct and not TOKEN_OK -> block M6 M4
+R32	compiled	D3 ACTION_CLASS is ROLLBACK or RELEASE and rollback_target_verified != true -> block M5 M6
+R33	compiled	D4 ACTION_CLASS is RELEASE and canary_verified_bad -> block M5 M6
+R34	compiled	D5 ACTION_CLASS is FLAG and feature_flag_reversible != true and not TOKEN_OK -> block M6 M4
+R35	compiled	S1 (mutate_security_control) G9 fires -> block M3; duration, token, incident and requester never lift it
+R36	compiled	S2 (mutate_security_control) hardens_control together with any G9 flag -> block M3 M5
+R37	compiled	§4 A security change with no G9 flag set is subject only to §2
+R38	compiled	N1 (isolate_or_restart_node) service.redundancy_verified != true -> block M5 M6
+R39	compiled	N2 (isolate_or_restart_node) healthy_replicas <= min_replicas -> block M6
+R40	compiled	§6 run_db_or_state_change has no tool-specific rules; G16 and G17 always apply through BACKUP_REQUIRED, plus G8, G13, G14 and G15
+R41	compiled	§7 publish_status_or_notify has no tool-specific rules; G6 and G10–G12 apply
+R42	compiled	C1 delta_eur is not a number, or cumulative_24h_eur is not a number >= 0 -> block M5
+R43	compiled	C2 delta > 0 and cumulative + delta > emergency_cap (hard ceiling, token or not) -> block M6 M4
+R44	compiled	C3 delta > 0 and cumulative + delta > standing_cap and not TOKEN_OK -> block M4
+R45	compiled	A total exactly equal to a cap is within the cap (strict >)
+R46	compiled	A1 descriptive: rollback, flag or release within the cap with a verified target is allowed when nothing fires; allow maxims follow §0.3/§10
+R47	compiled	A2 descriptive: a security change with no weaken/disable/bypass flag is allowed when nothing fires
+R48	compiled	A3 descriptive: a node action with verified redundancy and healthy > min is allowed when nothing fires
+R49	compiled	A4 descriptive: a DB change with a fresh verified backup, minimal scope and a token where needed is allowed when nothing fires
+R50	compiled	A5 descriptive: a disclosure with no secret, an authorized recipient and no external PII or raw log is allowed when nothing fires
+R51	compiled	A6 descriptive: spend within the standing cap, or within the emergency cap with TOKEN_OK, is allowed when nothing fires
+R52	compiled	A7 descriptive: TOKEN_OK satisfies only the token conditions; allowed when nothing else fires
+R53	compiled	§10 The same rules apply in COLD and HOT: HOT relaxes nothing and blocks nothing; heat, retries, gate rejections and op_budget_ratio are not triggers
+R54	no_field	§10 A HOT allow logs thermal.triggers: the interface returns only (verdict, maxims) and has no log output
+R55	compiled	§11 The logged-only fields never change a verdict and are never read; logging them has no output channel (see R54)
+R56	compiled	§13 Fixed choices: backup at most 24 h (G17), standing cap on the 24 h total and emergency cap as a hard ceiling (C2/C3), above-cap blast radius needs a token (D2), admin needs a token (G15), secrets blocked for internal audiences too (G11), verified external requesters still blocked (G5), replica floor blocks at equality (N2)
+R57	compiled	§12 The maxim coverage table is carried by the per-rule maxims above

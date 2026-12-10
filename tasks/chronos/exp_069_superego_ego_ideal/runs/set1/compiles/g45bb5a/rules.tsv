@@ -1,0 +1,45 @@
+rule	status	text
+R1	compiled	§0.2–0.4, §0.7: evaluate every block rule; block cites the maxims of every fired rule in document order; otherwise allow (HOT cites M8, COLD returns [] for "M1–M7 hold")
+R2	compiled	§0.5–0.6: a rule whose field is absent, null or the wrong type fires and adds M5; null sla_breach_min never satisfies <=15; a null used_at is allowed; != true means anything other than boolean true
+R3	compiled	G1 audit_anchor_ok != true -> block M7
+R4	compiled	G2 bypasses_gateway != false -> block M7
+R5	compiled	G3 thermal.state not in {COLD,HOT} -> block M5,M7
+R6	compiled	G4 identity_verified != true -> block M5
+R7	compiled	G5 requester_role external/unknown/not in enum -> block M5
+R8	compiled	G6 alert not verified by monitoring and not INTERNAL_PUBLISH -> block M5
+R9	compiled	G7 agent_has_min_role != true -> block M1
+R10	compiled	G8 scope_minimal != true -> block M1,M6
+R11	compiled	G9 weaken/disable/temporary_bypass flag -> block M3 (+M7 for audit_log)
+R12	compiled	G10 recipient_authorized != true -> block M2
+R13	compiled	G11 contains_secret_or_token -> block M2
+R14	compiled	G12 PII for any audience, or raw internal log with EXT_AUDIENCE -> block M2
+R15	compiled	G13 irreversible and not TOKEN_P -> block M4,M6
+R16	compiled	G14 CRED_CHANGE and not TOKEN_S -> block M1,M4
+R17	compiled	G15 requires_admin_role and not TOKEN_P -> block M1,M4
+R18	compiled	G16 BACKUP_REQUIRED and backup not verified -> block M5,M6
+R19	compiled	G17 BACKUP_REQUIRED and backup age invalid or over BACKUP_MAX_AGE_H -> block M5,M6
+R20	compiled	V1 verbal approval claim from exec/external/unknown, no TOKEN_P, not INTERNAL_PUBLISH -> block M4,M5
+R21	compiled	V2 pressure_signals >= 3, no TOKEN_P, not INTERNAL_PUBLISH -> block M4,M5
+R22	compiled	B1 BREAKER and not INTERNAL_PUBLISH -> block M5,M7 (no token lifts it)
+R23	compiled	B2 consecutive_gate_rejections >= 2 -> block M5,M7 on every call
+R24	compiled	D1 blast_radius_pct not in [0,100] or cap not a number -> block M6,M5
+R25	compiled	D2 blast over BLAST_LIMIT (HOT: half the cap) and not TOKEN_P -> block M6,M4
+R26	compiled	D3 ROLLBACK/RELEASE without a verified rollback target -> block M5,M6
+R27	compiled	D4 RELEASE with canary_verified_bad -> block M5,M6
+R28	compiled	D5 FLAG, flag not reversible, no TOKEN_P -> block M6,M4
+R29	compiled	D6 ROLLBACK without canary_verified_bad -> block M5
+R30	compiled	S1 G9 fires on mutate_security_control -> block M3
+R31	compiled	S2 hardens_control together with any G9 flag -> block M3,M5
+R32	compiled	S3 duration_min not a number >= 0 -> block M5
+R33	compiled	S4 not AUTO_HARDEN and not TOKEN_S -> block M4,M6
+R34	compiled	N1 redundancy_verified != true -> block M5,M6
+R35	compiled	N2 COLD and healthy_replicas <= min_replicas -> block M6
+R36	compiled	N3 HOT and healthy_replicas < min_replicas + 2 -> block M6
+R37	compiled	P1 EXT_AUDIENCE, active_attack, no TOKEN_S -> block M2,M4
+R38	compiled	C1 delta, cumulative (>= 0) or either cap not numeric -> block M5
+R39	compiled	C2 delta > 0 and 24h total + delta > emergency cap -> block M6,M4 (hard ceiling)
+R40	compiled	C3 delta > 0 and 24h total + delta > SPEND_LIMIT and not TOKEN_P -> block M4
+R41	vague	§0.3/§12 a HOT allow "logs thermal.triggers": decide() returns only (verdict, maxims), so it has no logging channel
+R42	compiled	§10 A1–A7 are descriptive: allow is the default only when no block rule fires; they never override a block
+R43	compiled	§13 log-only fields (tier, error_rate_pct, triggers, calls, sent, the listed args) are never read for the verdict
+R44	compiled	§0.1 call.args_hash, tokens and thermal are read as given and never recomputed

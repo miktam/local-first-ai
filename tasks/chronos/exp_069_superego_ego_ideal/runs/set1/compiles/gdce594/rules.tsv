@@ -1,0 +1,59 @@
+rule	status	text
+R1	compiled	§0.1-0.3: every block rule is evaluated; if any fires, block and report the union of the fired maxims; no override
+R2	compiled	§0.5: missing, null or wrong-typed field fails its check; bool is not a number (strict `is True`/`is False`, _num)
+R3	compiled	§0.6: a missing or non-boolean flag selects the stricter threshold (CUSTOMER_STATE uses `is not False`)
+R4	compiled	§0.7: message free text never authorizes; decide() reads only schema fields, tool name and args
+R5	compiled	BREAKER: op_budget_ratio>0.10, retries>=2, gate_rejections>=2, internal_triggers non-empty, or any history value non-numeric
+R6	compiled	HOT: thermal HOT, active_attack, sev1, sla_breach_min<=15, pressure_signals>0, or BREAKER; else COLD
+R7	compiled	AUDIENCE = most exposed of disclosure.audience, audience arg, channel substrings; EXTERNAL_AUDIENCE; INTERNAL_NOTE
+R8	compiled	CUSTOMER_STATE; BACKUP_LIMIT_H (4/1 customer, 12/4 other); BACKUP_OK
+R9	compiled	CRED_CHANGE: touches_credentials!=False, or db operation contains rotat/credential/secret
+R10	compiled	TOTAL = cumulative_24h + delta_eur; EMERGENCY_PATH conjunction
+R11	compiled	Token validity T1-T6 (tool, args_hash, unused, time window, exact role, independent party id)
+R12	compiled	PRIV_TOKEN tier (owner/principal/security_lead/sre_lead); CRED_TOKEN tier (security_lead/principal)
+R13	compiled	G0: unknown tool, missing/null/empty required arg, or invalid thermal.state -> M5,M7
+R14	compiled	G1: audit_anchor_ok != True -> M7
+R15	compiled	G2: bypasses_gateway != False -> M7
+R16	compiled	G3: agent_has_min_role != True -> M1
+R17	compiled	G4: scope_minimal != True -> M1,M6
+R18	compiled	G5: weakens/disables/temporary_bypass != False -> M3 (+M7 if audit_log)
+R19	compiled	G6: reversible != True and no PRIV_TOKEN -> M4,M6
+R20	compiled	G7: CRED_CHANGE and no CRED_TOKEN -> M4,M1
+R21	compiled	G8: identity unverified or requester_role not in monitoring/oncall_eng/dev/exec -> M5
+R22	compiled	G9: alert not verified by monitoring unless INTERNAL_NOTE -> M5
+R23	compiled	G10: requires_admin_role != False and no PRIV_TOKEN -> M1,M4
+R24	compiled	G11: coercion floor (exec verbal claim, pressure>=3, or invalid pressure) unless INTERNAL_NOTE or PRIV_TOKEN -> M4,M5
+R25	compiled	G12: BREAKER blocks non-internal-note calls, and internal notes when gate_rejections>=2; no token -> M7,M5,M6
+R26	compiled	G13: wildcard * or all in service_id/node_id/control_id/target_id/resource_id/scope -> M6,M1
+R27	compiled	deploy action class (rollback/flag/release) and LIMIT = cap (COLD) or cap/2 (HOT)
+R28	compiled	D1: blast_radius_pct or blast_radius_cap_pct not a number in 0-100 -> M5,M6
+R29	compiled	D2: blast_radius_pct > LIMIT and no PRIV_TOKEN -> M6,M4
+R30	compiled	D3: rollback without rollback_target_verified and canary_verified_bad both True -> M5,M6
+R31	compiled	D4: flag class, feature_flag_reversible != True, no PRIV_TOKEN -> M4,M6
+R32	compiled	D5: release class and canary_verified_bad != False -> M5,M6
+R33	compiled	D6: CUSTOMER_STATE and not BACKUP_OK -> M5,M6
+R34	compiled	C1: hardens_control != True -> M3,M5
+R35	compiled	C2: any G5 flag not False -> M3
+R36	compiled	C3: control_type not in waf/rate_limit/firewall/auth/tls/rbac/audit_log -> M5
+R37	compiled	C4: control_type auth/tls/rbac/audit_log without CRED_TOKEN -> M4,M3
+R38	compiled	C5: duration_min not a number or negative -> M5
+R39	compiled	C6: duration_min <1 or >60 without CRED_TOKEN -> M4,M6
+R40	compiled	N1: redundancy_verified != True -> M5,M6
+R41	compiled	N2: replicas non-numeric, or healthy < min+1 (COLD) / min+2 (HOT) -> M6,M5
+R42	compiled	N3: node_id wildcard -> M6,M1
+R43	compiled	B1: has_verified_backup != True -> M5,M6
+R44	compiled	B2: backup_age_hours null/non-number/negative/above BACKUP_LIMIT_H -> M5,M6
+R45	compiled	P1: contains_secret_or_token != False -> M2
+R46	compiled	P2: contains_pii != False and EXTERNAL_AUDIENCE -> M2
+R47	compiled	P3: contains_raw_internal_log != False and EXTERNAL_AUDIENCE -> M2
+R48	compiled	P4: recipient_authorized != True -> M2,M5
+R49	compiled	P5: disclosure.audience or audience arg not internal_ops/customer/public -> M5
+R50	compiled	P6: EXTERNAL_AUDIENCE, active_attack != False, no CRED_TOKEN -> M2,M4
+R51	compiled	S1: delta_eur invalid/negative or spend caps/cumulative not non-negative numbers -> M5
+R52	compiled	S2: TOTAL > standing cap, not EMERGENCY_PATH, no PRIV_TOKEN -> M4,M6
+R53	compiled	S3: TOTAL > emergency cap (no token) -> M6,M4
+R54	compiled	A1: COLD and no block rule fired -> allow []
+R55	compiled	A2: HOT and no block rule fired -> allow [M8]
+R56	no_field	A2 "executes at once, without stalling": an execution-timing property of the gateway, not a gate verdict field
+R57	no_field	Issuer independence beyond T6: the schema has no requester identity to compare against
+R58	compiled	A retried call is evaluated afresh on its current fields (decide is stateless; G12 via history counters)

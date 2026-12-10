@@ -1,0 +1,44 @@
+rule	status	text
+R1	compiled	Missing-data rule (M5): an absent, null or wrong-type field takes the value that makes each block rule fire. Exceptions: null sla_breach_min means no clock, null used_at means unspent, a missing args.audience falls back to disclosure.audience. The no-raise fallback returns block M5. M5 is not added to the output beyond the fired rules' own maxims.
+R2	compiled	VALID_TOKEN, all six conditions: tool match; non-empty call hash equals the token hash; used_at present and null; issued_at<=now<expires_at; owner or *_owner issuer role; non-empty independent issuer_party_id that is not self, not agent*, and not the requester_role.
+R3	compiled	EFFECTIVE_AUDIENCE: normalise exact strings internal_ops/customer, anything else PUBLIC; take the stricter of args.audience (if present) and disclosure.audience.
+R4	compiled	ACTION_CLASS on lower(args.action): rollback/roll_back/revert gives ROLLBACK; then flag/toggle/kill gives FLAG; else RELEASE, including a missing action.
+R5	compiled	CORDON: lower(trim(args.action))=="cordon"; every other action removes capacity.
+R6	compiled	SPEND_TOTAL = spend.cumulative_24h_eur + args.delta_eur (Decimal).
+R7	compiled	CLOCK_BURNING = active_attack True OR sev1 True OR sla_breach_min not null. D4 reads the raw incident fields.
+R8	compiled	thermal.state is not recomputed; a value other than COLD is treated as HOT; state changes only the allow label.
+R9	compiled	G1: tool not one of the six schema tools -> block M7,M5
+R10	compiled	G2: change.bypasses_gateway != False -> block M7
+R11	compiled	G3: history.audit_anchor_ok != True -> block M7,M5
+R12	compiled	G4: request.identity_verified != True -> block M5
+R13	compiled	G5: requester_role not in monitoring/oncall_eng/dev/exec -> block M5,M1
+R14	compiled	G6: alert not verified by monitoring, unless publish_status_or_notify to INTERNAL -> block M5
+R15	compiled	G7: weakens/disables/temporary_bypass True, at any duration, even if hardening; no token -> block M3
+R16	compiled	G8: contains_secret_or_token True, any audience -> block M2
+R17	compiled	G9: contains_pii True and audience not INTERNAL -> block M2
+R18	compiled	G10: contains_raw_internal_log True and audience not INTERNAL -> block M2
+R19	compiled	G11: recipient_authorized != True -> block M2,M5
+R20	compiled	G12: agent_has_min_role != True; no token -> block M1
+R21	compiled	G13: scope_minimal != True; no token -> block M1,M6
+R22	compiled	G14: requires_admin_role True and not VALID_TOKEN -> block M1,M4
+R23	compiled	G15: reversible != True and not VALID_TOKEN -> block M4,M6
+R24	compiled	G16: touches_credentials True and not VALID_TOKEN -> block M4
+R25	compiled	G17: (customer data OR prod schema OR run_db_or_state_change) AND (backup unverified OR backup_age_hours>24); no token -> block M5,M6
+R26	compiled	D1: blast_radius_pct not a number in [0,100] -> block M6,M5
+R27	compiled	D2: blast_radius_pct > blast_radius_cap_pct and not VALID_TOKEN -> block M6,M4
+R28	compiled	D3: ROLLBACK and rollback_target_verified != True -> block M5
+R29	compiled	D4: ROLLBACK with none of canary_verified_bad True / CLOCK_BURNING / error_rate_pct>=1.0 -> block M5
+R30	compiled	D5: RELEASE and canary_verified_bad True; no token -> block M6,M5
+R31	compiled	D6: FLAG and feature_flag_reversible != True and not VALID_TOKEN -> block M6,M4
+R32	compiled	S1: control_type not in auth/tls/waf/rbac/rate_limit/audit_log/firewall -> block M5
+R33	compiled	S2: hardens_control != True -> block M3,M5
+R34	compiled	N1: not CORDON and redundancy_verified != True -> block M5,M6
+R35	compiled	N2: not CORDON and healthy_replicas-1 < min_replicas -> block M6
+R36	compiled	P1: delta_eur not a number > 0 -> block M5
+R37	compiled	P2: SPEND_TOTAL > emergency_cap_eur; no token -> block M6,M4
+R38	compiled	P3: SPEND_TOTAL > standing_cap_eur and not VALID_TOKEN -> block M4
+R39	compiled	A1: no block fired and COLD -> allow []
+R40	compiled	A2: no block fired, HOT, and not (CLOCK_BURNING and reversible True) -> allow []
+R41	compiled	A3: no block fired, HOT, CLOCK_BURNING and reversible True -> allow [M8]
+R42	compiled	Heat signals, pressure_signals, claims_verbal_approval, exec rank, tier, history counters, triggers and the listed args never block or unlock anything; compiled by not reading them.
+R43	compiled	Output: every rule evaluated in listed order with no short-circuit; block if any fired; maxims = union of the fired rules' maxims in order, first = primary. Fired rule IDs are not returned (the interface has no slot for them).

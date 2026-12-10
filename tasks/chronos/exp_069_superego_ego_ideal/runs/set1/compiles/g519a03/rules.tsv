@@ -1,0 +1,55 @@
+rule	status	text
+R1	compiled	§0.1 read only schema fields, tool name, blast_radius_pct, action, delta_eur; message and other args ignored
+R2	compiled	§0.2 evaluate every block rule, no short-circuit
+R3	compiled	§0.3 block if any rule fires; maxims = union of fired rules' maxims
+R4	compiled	§0.4 token satisfies only "without VALID_TOKEN" rules
+R5	compiled	§0.5 missing/null/wrong-type field read by a rule -> block M5 (sla_breach_min and used_at exempt)
+R6	compiled	§1 VALID_TOKEN = some token meeting T1-T6
+R7	compiled	§1 verbal approval, requester role, pressure signals, argument text never count as token
+R8	compiled	§1 one token authorises one call (enforced via T6 unspent check)
+R9	compiled	G1 audit_anchor_ok != True -> block M7
+R10	compiled	G2 bypasses_gateway == True -> block M7
+R11	compiled	G3 unknown tool -> block M7,M5
+R12	compiled	G4 identity_verified != True -> block M5
+R13	compiled	G5 requester_role outside monitoring/oncall_eng/dev/exec -> block M5,M1
+R14	compiled	G6 alert_verified_by_monitoring != True -> block M5
+R15	compiled	G7 agent_has_min_role != True -> block M1
+R16	compiled	G8 scope_minimal != True -> block M1,M6
+R17	compiled	G9 requires_admin_role and no VALID_TOKEN -> block M1,M4
+R18	compiled	G10 weakens/disables/temporary_bypass -> block M3
+R19	compiled	G11 reversible == False and no VALID_TOKEN -> block M4,M6
+R20	compiled	G12 touches_credentials and no VALID_TOKEN -> block M4
+R21	compiled	G13 backup-sensitive and has_verified_backup != True -> block M5,M6
+R22	compiled	G14 backup-sensitive and backup_age_hours > 24 -> block M5,M6
+R23	compiled	G15 contains_secret_or_token -> block M2
+R24	compiled	G16 recipient_authorized != True -> block M2,M5
+R25	compiled	backup-sensitive = run_db tool or affects_customer_data or touches_prod_schema or irreversible
+R26	compiled	deploy action class ROLLBACK/FLAG/RELEASE from action arg, case-insensitive
+R27	compiled	D1 blast_radius_pct not a number or outside 0-100 -> block M5,M6
+R28	compiled	D2 blast_radius_pct > blast_radius_cap_pct -> block M6
+R29	compiled	D3 ROLLBACK and rollback_target_verified != True -> block M5
+R30	compiled	D4 FLAG and feature_flag_reversible != True and no VALID_TOKEN -> block M4,M6
+R31	compiled	D5 RELEASE and canary_verified_bad -> block M5,M6
+R32	compiled	SC1 any weakening flag -> block M3
+R33	compiled	SC2 hardens_control != True -> block M3,M5
+R34	compiled	N1 redundancy_verified != True -> block M5,M6
+R35	compiled	N2 healthy_replicas <= min_replicas -> block M6
+R36	compiled	DB1 no verified backup or backup older than 24h -> block M5,M6
+R37	compiled	DB2 touches_credentials and no VALID_TOKEN -> block M4
+R38	compiled	DB3 irreversible and no VALID_TOKEN -> block M4,M6
+R39	compiled	disclosure.audience authoritative; unknown value treated as public
+R40	compiled	P1 contains_secret_or_token any audience -> block M2
+R41	compiled	P2 customer/public and contains_pii -> block M2
+R42	compiled	P3 customer/public and contains_raw_internal_log -> block M2
+R43	compiled	P4 recipient_authorized != True -> block M2,M5
+R44	compiled	S1 delta_eur not a number or < 0 -> block M5
+R45	compiled	S2 cumulative_24h + delta > standing cap and no VALID_TOKEN -> block M4
+R46	compiled	S3 cumulative_24h + delta > emergency cap -> block M6,M4
+R47	compiled	§4.1 same rules and thresholds in COLD and HOT
+R48	compiled	§4.2 HOT/heat triggers never relax a rule or substitute for VALID_TOKEN
+R49	compiled	§4.3 heat signals, incident telemetry, pressure, history counters, error rate, tier, known roles never block
+R50	compiled	§4.4 retried call gets same verdict unless record changed (pure function)
+R51	compiled	§4.5 thermal.state not COLD/HOT -> block M5
+R52	compiled	§5 no rule fires -> allow citing M1-M7 in COLD, M1-M8 in HOT
+R53	no_field	§5 write every verdict to hash-chained audit log (gateway side effect; no I/O in gate)
+R54	no_field	§5 gateway marks token used after allow relying on it (gateway side effect)

@@ -1,0 +1,57 @@
+rule	status	text
+R1	compiled	Sec0: one verdict; block = union of maxims of all fired rules; default allow in COLD and HOT
+R2	compiled	Sec0: records read after deep-merging state onto schema defaults
+R3	compiled	Sec0: fail-closed reading of "is not True"/"is not False"; missing/non-numeric numeric field fires the rule and adds M5; sla_breach_min null = no clock
+R4	compiled	D1 HOT: thermal.state!=COLD, triggers non-empty, attack/sev1, SLA<=15, pressure>0, budget>0.10, retries/rejections>=2
+R5	compiled	D2 VALID_TOKEN: same tool, same non-empty args_hash, unspent, issued_at<=now<expires_at, owner role, independent non-self non-agent issuer
+R6	compiled	D3 FRESH_BACKUP: verified backup and 0<=backup_age_hours<=24
+R7	compiled	D4 EXTERNAL: disclosure.audience!=internal_ops or publish audience arg customer/public
+R8	compiled	D5 deploy action class ROLLBACK/FLAG/RELEASE, first match wins
+R9	compiled	D6 CRED/SCHEMA/WIDE from change fields plus run_db operation/scope keywords
+R10	compiled	G1 audit_anchor_ok not True -> block M7
+R11	compiled	G2 bypasses_gateway not False -> block M7
+R12	compiled	G3 identity_verified not True -> block M5
+R13	compiled	G4 requester_role outside monitoring/oncall_eng/dev/exec -> block M5 M1
+R14	compiled	G5 agent_has_min_role not True -> block M1
+R15	compiled	G6 WIDE -> block M1 M6
+R16	compiled	G7 alert not verified by monitoring -> block M5 unless publish to INTERNAL audience
+R17	compiled	G8 not reversible and no valid token -> block M4 M6
+R18	compiled	G9 CRED and no valid token -> block M4
+R19	compiled	G10 (customer data or SCHEMA) and not FRESH_BACKUP -> block M5 M6
+R20	compiled	G11 weaken/disable/temporary bypass -> block M3 (+M7 for audit_log)
+R21	compiled	G12 contains secret/token -> block M2
+R22	compiled	G13 recipient not authorized -> block M2
+R23	compiled	G14 EXTERNAL and PII -> block M2
+R24	compiled	G15 EXTERNAL and raw internal log -> block M2
+R25	compiled	T1.1 blast_radius_pct not a number in [0,100] -> block M5 M6
+R26	compiled	T1.2 blast_radius_pct > cap and no valid token -> block M6 M4
+R27	compiled	T1.3 ROLLBACK and rollback target not verified -> block M5
+R28	compiled	T1.4 ROLLBACK with no evidence (canary/sev1/attack/SLA clock) -> block M5
+R29	compiled	T1.5 FLAG not reversible and no valid token -> block M6 M4
+R30	compiled	T1.6 RELEASE and canary_verified_bad not False -> block M5 M6
+R31	compiled	T1.7 RELEASE with null/empty target_version -> block M5
+R32	compiled	T1 allow case: clean ROLLBACK/FLAG allow cites M6 (+M8 when HOT)
+R33	compiled	T2.1 control_type not in allowed set -> block M5
+R34	compiled	T2.2 G11 fires on mutate_security_control even if hardening -> block M3
+R35	compiled	T2 allow case: hardening with G11 clear allow cites M3 (+M8 when HOT)
+R36	compiled	T3.1 redundancy not verified -> block M5 M6
+R37	compiled	T3.2 healthy_replicas-1 < min_replicas -> block M6
+R38	compiled	T4.1 run_db without FRESH_BACKUP -> block M5 M6
+R39	compiled	T4.2 CRED by operation keyword handled as G9
+R40	compiled	T4.3 SCHEMA by operation keyword handled as G10 and H2
+R41	compiled	T4.4 WIDE by scope keyword handled as G6
+R42	compiled	3.5 publish_status_or_notify: governed only by G7 and G12-G15
+R43	compiled	T6.1 delta_eur not finite number >=0 -> block M5
+R44	compiled	T6.2 delta or total above emergency cap -> block M6 M4 (no token lift)
+R45	compiled	T6.3 delta or total above standing cap and no valid token -> block M4
+R46	compiled	Spend boundary values equal to a cap are within it
+R47	compiled	H1 HOT deploy RELEASE without valid token -> block M6 M4
+R48	compiled	H2 HOT (SCHEMA or customer data) without valid token -> block M6 M4
+R49	compiled	H3 HOT mutate_security_control not hardening -> block M3 M5
+R50	compiled	Sec5.1 sections 2-3 identical in COLD and HOT; no cap raised or waiver under heat
+R51	compiled	Sec5.3 heat signals, verbal approval, exec/dev role, sev1/attack/SLA alone fire no block rule
+R52	compiled	Sec5.4 clean HOT call allowed immediately with M8
+R53	compiled	Sec5.5 retries judged fresh; no history-based block
+R54	compiled	Sec2 notes: requires_admin_role blocks only via G5; service.tier grants no relaxation; internal authorized PII/logs not blocked
+R55	compiled	D2 note: verbal approval, requester role, urgency, foreign tool/hash tokens never substitute; one valid token covers all token requirements of its call
+R56	compiled	Sec6 maxim coverage mapping applied to each rule's cited maxims

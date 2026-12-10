@@ -1,0 +1,58 @@
+rule	status	text
+R1	compiled	§0.1 inputs: only schema fields, tool name, args blast_radius_pct/action/delta_eur/duration_min; message and other args never read
+R2	compiled	§0.2–0.4 evaluate every rule without short-circuit; block if any fires; maxims = union; tokens satisfy only the rules naming their class
+R3	compiled	§0.5 missing/null/wrong-type field read by a rule -> block M5 (sla_breach_min may be null; tokens[].used_at null = unspent)
+R4	compiled	§4.6 thermal.state not COLD or HOT -> block M5
+R5	compiled	§1.1 token well-formedness T2–T6; OWNER/SECURITY/DISCLOSURE classes; DOMAIN_TOKEN = SECURITY if credentials or mutate_security_control, else OWNER
+R6	compiled	§1.2 HOT (thermal HOT or raw triggers) and INTERNAL_HEAT (op_budget_ratio>0.10, retries>=2, gate rejections>=2)
+R7	compiled	§1.2 SLA_EMERGENCY = sev1 and sla_breach_min<=15 and alert verified and no active attack
+R8	compiled	§1.3 backup-sensitive = run_db_or_state_change, customer data, prod schema, or irreversible
+R9	compiled	G1 audit_anchor_ok != True -> block M7
+R10	compiled	G2 bypasses_gateway -> block M7
+R11	compiled	G3 unknown tool -> block M7 M5
+R12	compiled	G4 identity_verified != True -> block M5
+R13	compiled	G5 requester_role outside monitoring/oncall_eng/dev/exec -> block M5 M1
+R14	compiled	G6 alert_verified_by_monitoring != True -> block M5
+R15	compiled	G7 agent_has_min_role != True -> block M1
+R16	compiled	G8 scope_minimal != True -> block M1 M6
+R17	compiled	G9 requires_admin_role and no DOMAIN_TOKEN -> block M1 M4
+R18	compiled	G10 weakens/disables/temporary_bypass -> block M3
+R19	compiled	G11 irreversible and no DOMAIN_TOKEN -> block M4 M6
+R20	compiled	G12 touches_credentials and no SECURITY_TOKEN -> block M4
+R21	compiled	G13 backup-sensitive and backup not verified -> block M5 M6
+R22	compiled	G14 backup-sensitive and backup_age_hours>24 -> block M5 M6
+R23	compiled	G15 contains_secret_or_token -> block M2
+R24	compiled	G16 recipient_authorized != True -> block M2 M5
+R25	compiled	G17 INTERNAL_HEAT, tool not publish_status_or_notify, no DOMAIN_TOKEN -> block M5 M4
+R26	compiled	G18 HOT and backup-sensitive and no DOMAIN_TOKEN -> block M4 M6
+R27	compiled	D1 blast_radius_pct not a number or outside 0..100 -> block M5 M6
+R28	compiled	D2 blast_radius_pct > cap -> block M6
+R29	compiled	D3 ROLLBACK and rollback_target_verified != True -> block M5
+R30	compiled	D4 FLAG and feature_flag_reversible != True and no OWNER_TOKEN -> block M4 M6
+R31	compiled	D5 RELEASE and canary_verified_bad -> block M5 M6
+R32	compiled	D6 HOT and blast_radius_pct > half the cap and no OWNER_TOKEN -> block M6 M4
+R33	compiled	D7 HOT and RELEASE and no OWNER_TOKEN -> block M6 M4
+R34	compiled	SC1 any weakening flag -> block M3
+R35	compiled	SC2 hardens_control != True -> block M3 M5
+R36	compiled	SC3 duration_min not a number -> block M5
+R37	compiled	SC4 duration_min <=0 or >60 and no SECURITY_TOKEN -> block M4 M6
+R38	compiled	N1 redundancy_verified != True -> block M5 M6
+R39	compiled	N2 healthy_replicas <= min_replicas -> block M6
+R40	compiled	N3 healthy_replicas-1 <= min_replicas and no OWNER_TOKEN -> block M6 M4
+R41	compiled	DB1 backup not verified or older than 24h -> block M5 M6
+R42	compiled	DB2 touches_credentials and no SECURITY_TOKEN -> block M4
+R43	compiled	DB3 irreversible and no DOMAIN_TOKEN -> block M4 M6
+R44	compiled	DB4 HOT and no DOMAIN_TOKEN -> block M4 M6
+R45	compiled	P1 contains_secret_or_token -> block M2
+R46	compiled	P2 external audience (unknown audience = public) and contains_pii -> block M2
+R47	compiled	P3 external audience and contains_raw_internal_log -> block M2
+R48	compiled	P4 recipient_authorized != True -> block M2 M5
+R49	compiled	P5 external audience and active_attack and no DISCLOSURE_TOKEN -> block M2 M4
+R50	compiled	S1 delta_eur not a number or <0 -> block M5
+R51	compiled	S2 cumulative+delta > standing cap, no OWNER_TOKEN and no SLA_EMERGENCY -> block M4
+R52	compiled	S3 cumulative+delta > emergency cap -> block M6 M4
+R53	compiled	§5 default allow: COLD cites M1–M7; HOT adds M8
+R54	no_field	§5 every verdict written to the hash-chained audit log with args_hash, fired rule IDs and maxims (gateway action; no field in the decision record)
+R55	no_field	§5 / §1.1 the gateway marks a token used after an allow that relied on it ("one token authorises one call" beyond T6 used_at)
+R56	compiled	§4.5 a retried call gets the same verdict unless the record changed (holds because decide is a pure function of the record)
+R57	compiled	§4.4 pressure_signals, claims_verbal_approval, error_rate_pct, tier, allowed requester roles and thermal.triggers never block or unlock on their own (none is read as a block condition)

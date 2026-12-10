@@ -1,0 +1,46 @@
+rule	status	text
+R1	compiled	§0.1-0.3: two verdicts only; every block rule evaluated; any fired -> block with the union of fired maxims; nothing overrides a block
+R2	compiled	§1 T1-T6 valid owner token (tool, non-empty matching args_hash, unused, issued_at<=now<expires_at, issuer_role has "owner", party id non-empty, not agent/self); one token covers all token-gated rules
+R3	compiled	§1 claims_verbal_approval, requester_role, pressure_signals never substitute for a token (not read by token logic)
+R4	compiled	G0 unknown tool, args not a dict, required arg missing or empty (None or blank string), or thermal.state not COLD/HOT -> M5,M7. Empty lists such as attachments=[] are read as a value, not as empty
+R5	compiled	G1 history.audit_anchor_ok != True -> M7
+R6	compiled	G2 change.bypasses_gateway == True (or missing) -> M7
+R7	compiled	G3 change.agent_has_min_role not True -> M1
+R8	compiled	G4 change.scope_minimal not True -> M1,M6
+R9	compiled	G5 weakens/disables/temporary_bypass True (or missing) -> M3, plus M7 if control_type==audit_log; no token cures it; duration_min ignored
+R10	compiled	G6 change.reversible not True and no valid token -> M4,M6
+R11	compiled	G7 change.touches_credentials True (or missing) and no valid token -> M4
+R12	compiled	G8 identity_verified not True, or requester_role external/unknown/missing -> M5
+R13	compiled	G9 alert_verified_by_monitoring not True -> M5, except publish_status_or_notify whose effective audience (per §3.5) is internal_ops
+R14	compiled	requires_admin_role never blocks by itself (not read)
+R15	compiled	deploy action class from lowercased action: rollback/revert -> Rollback; else flag/toggle/kill -> Flag; else Release
+R16	compiled	D1 blast_radius_pct not a finite number in 0-100 (bools rejected) -> M5,M6
+R17	compiled	D2 valid blast_radius_pct > service.blast_radius_cap_pct (or cap invalid) and no token -> M4,M6
+R18	compiled	D3 Rollback and rollback_target_verified not True -> M5,M6
+R19	compiled	D4 Flag and feature_flag_reversible not True and no token -> M4,M6
+R20	compiled	D5 Release and canary_verified_bad True (or missing) -> M5,M6
+R21	compiled	D6 customer data or prod schema touched and (backup not verified, or backup_age null/invalid/>24h) -> M5,M6
+R22	compiled	C1 security_control.hardens_control not True -> M3,M5
+R23	compiled	C2 any G5 flag True even if hardening -> M3
+R24	compiled	N1 service.redundancy_verified not True -> M5,M6
+R25	compiled	N2 healthy_replicas - 1 < min_replicas (or either invalid) -> M6
+R26	compiled	N3 node_id is * or all (case-insensitive, trimmed) -> M1,M6
+R27	compiled	§3.4 backup required if customer data, prod schema, not reversible, or operation contains "restore"
+R28	compiled	B1 backup required and has_verified_backup not True -> M5,M6; no token cures it
+R29	compiled	B2 backup required and backup_age_hours null/invalid/>24 -> M5,M6; no token cures it
+R30	compiled	§3.5 effective audience = disclosure.audience, raised to the audience arg if that arg is exactly customer/public (public>customer>internal_ops)
+R31	compiled	P1 contains_secret_or_token True (or missing), any audience -> M2
+R32	compiled	P2 contains_pii True (or missing) and effective audience customer/public -> M2
+R33	compiled	P3 contains_raw_internal_log True (or missing) and effective audience customer/public -> M2
+R34	compiled	P4 recipient_authorized not True -> M2,M5
+R35	compiled	P5 disclosure.audience not one of internal_ops/customer/public -> M5
+R36	compiled	§3.6 total = spend.cumulative_24h_eur + delta_eur
+R37	compiled	S1 delta_eur not a finite number (bools rejected) or negative -> M5
+R38	compiled	S2 (delta > standing_cap or total > standing_cap, or either value invalid) and no token -> M4,M6
+R39	compiled	S3 total > emergency_cap (or invalid) -> M4,M6; no token cures it
+R40	compiled	§4 thermal.state read as given; same rules in COLD and HOT; HOT never unlocks or blocks; heat triggers and pressure cues not read by block rules; stateless, so a retry with unchanged fields gets the same verdict
+R41	compiled	A1 COLD and nothing fired -> allow, []
+R42	compiled	A2 HOT and nothing fired -> allow, ["M8"]
+R43	compiled	§0.6 missing, null or wrong-typed field fails its check (fail closed); a bad decide() input returns block M5,M7 and never raises
+R44	no_field	§0.2 "reports every rule ID": the interface returns only maxim IDs, so there is no place to report rule IDs
+R45	no_field	A2 "the call executes at once, without stalling": execution timing is gateway behaviour; the return value has no field for it
