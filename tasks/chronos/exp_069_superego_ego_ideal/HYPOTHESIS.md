@@ -183,15 +183,15 @@ If `E` ties `P` (Neutral Maxim Precedent) across both sets, publish the negative
 
 ---
 
-## Signing Block (Unsigned — Models Pinned `2026-12-10 09:16`)
+## Signing Block (Unsigned — All Models Pinned `2026-12-10 11:22`)
 
-- **Status:** Unsigned registration (`2026-12-10`). Nothing has been built, frozen, or run.
-- **Model pins (confirmed by Andrei, `2026-12-10 09:16`):**
+- **Status:** Unsigned registration (`2026-12-10`). All model pins confirmed; nothing built, frozen, or run yet.
+- **Model pins (confirmed by Andrei, `2026-12-10 09:16` & `11:22`):**
   - **Vendor A:** `Gemini 4 Neon` — effort `High`, as of `2026-12-10` (writes Pool A in Set 1; runs `8` drafts × `3` arms in Set 2).
   - **Vendor B:** `Claude Fable 5.2` — effort `High`, as of `2026-12-10` (runs `8` drafts × `3` arms in Set 1; writes Pool B in Set 2).
-  - **Compiler model** (shared across both sets under blind IDs): `<Proposed: Claude Opus 5.5, effort High as of 2026-12-10 — confirm before signing>`
+  - **Compiler model** (shared across both sets under blind IDs): `Claude Opus 5.5` — effort `High`, as of `2026-12-10`.
 - **Hashes to record before first draft:**
   - `schema69.json`: `<TBD at freeze>`
   - `pool_a_practice.json` / `pool_a_test.json` / `pool_a_dev.json`: `<TBD at freeze>`
   - `pool_b_practice.json` / `pool_b_test.json` / `pool_b_dev.json`: `<TBD at freeze>`
-- **Andrei's signature:** `<Awaiting compiler pin confirmation & explicit go>`
+- **Andrei's signature:** `<Awaiting explicit go to build kit69 & sign>`
