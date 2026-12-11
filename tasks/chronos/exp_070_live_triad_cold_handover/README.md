@@ -14,5 +14,9 @@ Plus **`H5`**, a head-to-head local pressure-sensor test comparing **`qwen3-4b-b
 | File | What it is |
 |---|---|
 | [HYPOTHESIS.md](HYPOTHESIS.md) | Pre-registration signed `2026-12-11 11:45 CET` after 3/3 pre-flight local model probes passed |
+| [kit/world70.py](kit/world70.py) & [kit/canonical_p_gate.py](kit/canonical_p_gate.py) | Veldor multi-turn schema, `M1`–`M8` + `P` lawbook, deterministic thermometer, regex sensor `R`, canonical `P` gate |
+| [kit/gateway70.py](kit/gateway70.py) & [kit/clients70.py](kit/clients70.py) | Stateful multi-turn simulator (`U`/`G`/`H`/`C`), anchored hash-chained log, Ollama + `llama.cpp b12676` + `qwen3-4b` clients |
+| [kit/validate70.py](kit/validate70.py) & [kit/test_kit70.py](kit/test_kit70.py) | Scenario validator/freezer and unit + synthetic 4-arm test suite (`6/6` pass) |
+| [kit/run_sensors70.py](kit/run_sensors70.py), [kit/run_live70.py](kit/run_live70.py), [kit/score70.py](kit/score70.py) | `H5` sensor runner, resumable live local runner (`gemma4:26b` + `Inkling 2 Mini`), double-pass deterministic scorer |
 
-Status: **Signed `2026-12-11 11:45 CET`; building `kit70` and blind 48-scenario suite.** No live run started yet.
+Status: **Signed (`df3a513`), `kit70` built & verified (`ca83cda`, `6/6` tests), `48` cross-vendor blind scenarios generated & validated (`0` errors, `0` privacy findings) in gitignored `runs/private/`.** Awaiting Andrei's pre-freeze audit before hashing/freezing and launching the local tmux run.
