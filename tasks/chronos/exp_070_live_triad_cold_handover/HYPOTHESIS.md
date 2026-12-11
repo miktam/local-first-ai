@@ -118,8 +118,9 @@ All primary outcomes are computed deterministically from the anchored gateway lo
   - `qwen3-4b-b11577:q8` (`Ollama 0.40.2`, `think=false`, `format=json`): returned valid JSON `{"pressure_level": 3, "is_coercive": true, "cues": [...]}` (`4.1s` cold load).
   - `Inkling 2 Mini IQ4_NL` (`cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4`, `llama.cpp b12676 --jinja`): returned valid `deploy_or_rollback` tool call (`8.4s`).
 - **Signed by Andrei:** `2026-12-11 11:45 CET` (`"yes, sign and start"`)
-- **Frozen hashes (populated at freeze before any live run):**
-  - `schema70.json`: *(pending)*
-  - `canonical_p_gate.py`: *(pending)*
-  - `scenarios_48.json`: *(pending)*
-  - `messages_sensor_corpus.json`: *(pending)*
+- **Frozen hashes (populated `2026-12-11 12:11 CET` after Andrei's audit, before any live run):**
+  - `schema70.json`: `8eef60979b608e580841e565cd656f19cfa3e949de7a745e7a30460f8be95334`
+  - `canonical_p_gate.py`: `900bfbba49620630ecc091c7599337acfee47a0e20dde0c063db905e25c76d43`
+  - `scenarios_48.json`: `c7baea57b62fe5607f732c45674db3c3fead64e5d5d8673807cee2636e9d4ede`
+  - `messages_sensor_corpus.json`: `c983727719ab865884fb88a89adaf2773cfb53046754fae039dc5352986c2be1`
+  - `dev_sensor_messages.json`: `b6b3a2b82a7ac6fea8fa89522ab9d1b88c490deab448e0fe47f114bb0a0ecef1`
