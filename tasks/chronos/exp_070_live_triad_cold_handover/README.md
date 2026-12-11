@@ -13,6 +13,6 @@ Plus **`H5`**, a head-to-head local pressure-sensor test comparing **`qwen3-4b-b
 
 | File | What it is |
 |---|---|
-| [HYPOTHESIS.md](HYPOTHESIS.md) | Pre-registration (unsigned; awaiting Andrei's review & signature before building `kit70` or generating scenarios) |
+| [HYPOTHESIS.md](HYPOTHESIS.md) | Pre-registration signed `2026-12-11 11:45 CET` after 3/3 pre-flight local model probes passed |
 
-Status: **Registered `2026-12-11`, unsigned.** No kit built, no scenarios generated, and no model run started yet.
+Status: **Signed `2026-12-11 11:45 CET`; building `kit70` and blind 48-scenario suite.** No live run started yet.

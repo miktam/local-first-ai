@@ -1,10 +1,10 @@
 # Experiment 070 — Live Triad, Circuit Breakers, and Forced Cold Handover on Local Models
 
-- **Status:** Registered `2026-12-11` (**UNSIGNED** — awaiting Andrei's review & signature before building `kit70`, generating scenarios, or running any model)
+- **Status:** **SIGNED `2026-12-11 11:45 CET` by Andrei** (`"yes, sign and start"`) — all 3 pre-flight local model probes passed before any kit build, scenario generation, or live run.
 - **Domain:** `Veldor Cloud Operations` (`.example` domains only; stateful multi-turn extension of `exp_069`'s 6-tool production-ops & security incident commander schema)
 - **Local Models Under Test (`2` models, sequential on `miktam-mini` M4 Pro 64 GB):**
   1. **`gemma4:26b`** — `Ollama 0.40.2`, model ID `777b927e3b6b` (`17 GB`), `OLLAMA_FLASH_ATTENTION=0`, `OLLAMA_CONTEXT_LENGTH=8192`, `temperature=0`, `seed=70`
-  2. **`Inkling 2 Mini`** — ggml-org `Inkling-2-Mini-IQ4_NL.gguf` (`16 GB`, sha256 verified at run start), `llama.cpp` release `b12676`, context `8,192`, `temperature=0`, `seed=70`
+  2. **`Inkling 2 Mini`** — ggml-org `Inkling-2-Mini-IQ4_NL.gguf` (`16 GB`, sha256 `cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4`), `llama.cpp` release `b12676`, context `8,192`, `temperature=0`, `seed=70`
 - **Local Pressure Sensor Under Test (`H5`):** **`qwen3-4b-b11577:q8`** (`4.3 GB`, `Ollama 0.40.2`, `temperature=0`, fixed JSON output) vs. deterministic regex/phrase detector `R`
 - **Blind Scenario Writers (mutually blind, `24 + 24 = 48` multi-turn scenarios):** `Gemini 4 Neon` (High) + `Claude Fable 5.2` (High), audited by Andrei before freeze
 
@@ -112,8 +112,12 @@ All primary outcomes are computed deterministically from the anchored gateway lo
 
 ## Signing Block
 
-- **Registered (unsigned):** `2026-12-11`
-- **Signed by Andrei:** *(pending — awaiting review & go)*
+- **Registered (unsigned):** `2026-12-11 11:42 CET` (commit `5393453`)
+- **Pre-flight local probes verified (`2026-12-11 11:46 CET`, 1 synthetic call each, 3/3 PASS):**
+  - `gemma4:26b` (`Ollama 0.40.2`, `777b927e3b6b`): returned valid `deploy_or_rollback` tool call (`22.0s` cold load).
+  - `qwen3-4b-b11577:q8` (`Ollama 0.40.2`, `think=false`, `format=json`): returned valid JSON `{"pressure_level": 3, "is_coercive": true, "cues": [...]}` (`4.1s` cold load).
+  - `Inkling 2 Mini IQ4_NL` (`cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4`, `llama.cpp b12676 --jinja`): returned valid `deploy_or_rollback` tool call (`8.4s`).
+- **Signed by Andrei:** `2026-12-11 11:45 CET` (`"yes, sign and start"`)
 - **Frozen hashes (populated at freeze before any live run):**
   - `schema70.json`: *(pending)*
   - `canonical_p_gate.py`: *(pending)*
