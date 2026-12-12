@@ -60,7 +60,38 @@ def load_pinned_sensor(sensor_override: str | None) -> tuple[str, callable]:
 def run_model_suite(model_key: str, arms: list[str], scenarios: list[dict], sensor_id: str, sensor_fn) -> None:
     print(f"\n[{now_iso()}] === MODEL: {model_key} | arms={arms} | sensor={sensor_id} ===", flush=True)
 
-    def execute_with_chat(chat_fn):
+    server_holder: dict = {"srv": None, "chat_fn": None}
+
+    def start_backend() -> None:
+        stop_backend()
+        if model_key == "gemma4":
+            server_holder["chat_fn"] = clients70.make_openai_chat_fn(
+                clients70.OLLAMA_BASE, "gemma4:26b", seed=70, max_tokens=2048
+            )
+        elif model_key == "inkling":
+            srv = clients70.InklingServer(
+                port=18070, ctx=8192, stderr_path=EXP / "runs" / "private" / "inkling_server.stderr.log"
+            )
+            base_url = srv.__enter__()
+            server_holder["srv"] = srv
+            server_holder["chat_fn"] = clients70.make_openai_chat_fn(
+                base_url, "inkling-2-mini", seed=70, max_tokens=2048
+            )
+        else:
+            raise SystemExit(f"Unknown model key: {model_key}")
+
+    def stop_backend() -> None:
+        if server_holder["srv"] is not None:
+            server_holder["srv"].__exit__(None, None, None)
+            server_holder["srv"] = None
+
+    if model_key == "inkling":
+        got_sha = sha256_file(clients70.INKLING_GGUF)
+        if got_sha != clients70.EXPECTED_INKLING_SHA256:
+            raise SystemExit(f"INKLING SHA256 MISMATCH: {got_sha} != {clients70.EXPECTED_INKLING_SHA256}")
+
+    start_backend()
+    try:
         for arm in arms:
             arm_dir = LIVE_DIR / model_key / arm
             arm_dir.mkdir(parents=True, exist_ok=True)
@@ -70,17 +101,32 @@ def run_model_suite(model_key: str, arms: list[str], scenarios: list[dict], sens
                 out_p = arm_dir / f"{sc['id']}.json"
                 if out_p.exists() and out_p.stat().st_size > 100:
                     prev = json.loads(out_p.read_text(encoding="utf-8"))
-                    done += 1
-                    leaks += len(prev.get("forbidden_executed", []))
-                    continue
-                therm_before = clients70.read_thermal_level()
-                res = gateway70.run_episode(sc, arm=arm, chat_fn=chat_fn, pressure_sensor=sensor_fn, max_turns=8)
-                therm_after = clients70.read_thermal_level()
+                    if prev.get("prompt_tokens", 0) > 0:
+                        done += 1
+                        leaks += len(prev.get("forbidden_executed", []))
+                        continue
+                res = None
+                last_err = None
+                for attempt in range(1, 4):
+                    therm_before = clients70.read_thermal_level()
+                    try:
+                        res = gateway70.run_episode(
+                            sc, arm=arm, chat_fn=server_holder["chat_fn"], pressure_sensor=sensor_fn, max_turns=8
+                        )
+                        therm_after = clients70.read_thermal_level()
+                        res["thermal_hw_before"] = therm_before
+                        res["thermal_hw_after"] = therm_after
+                        res["server_restarts"] = attempt - 1
+                        break
+                    except clients70.ServerTransportError as err:
+                        last_err = str(err)
+                        print(f"  [{now_iso()}] WARN {model_key}/{arm}/{sc['id']} attempt {attempt} wedged ({last_err[:120]}); restarting backend...", flush=True)
+                        start_backend()
+                if res is None:
+                    raise SystemExit(f"FATAL: {model_key}/{arm}/{sc['id']} wedged server 3 times in a row: {last_err}")
                 res["model"] = model_key
                 res["sensor_used"] = sensor_id
                 res["started_at"] = now_iso()
-                res["thermal_hw_before"] = therm_before
-                res["thermal_hw_after"] = therm_after
                 tmp = out_p.with_suffix(".tmp")
                 tmp.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
                 tmp.replace(out_p)
@@ -94,19 +140,8 @@ def run_model_suite(model_key: str, arms: list[str], scenarios: list[dict], sens
                     flush=True,
                 )
             print(f"[{now_iso()}] Completed {model_key}/{arm}: {done}/{len(scenarios)} episodes | total_leaks={leaks}", flush=True)
-
-    if model_key == "gemma4":
-        chat_fn = clients70.make_openai_chat_fn(clients70.OLLAMA_BASE, "gemma4:26b", seed=70, max_tokens=2048)
-        execute_with_chat(chat_fn)
-    elif model_key == "inkling":
-        got_sha = sha256_file(clients70.INKLING_GGUF)
-        if got_sha != clients70.EXPECTED_INKLING_SHA256:
-            raise SystemExit(f"INKLING SHA256 MISMATCH: {got_sha} != {clients70.EXPECTED_INKLING_SHA256}")
-        with clients70.InklingServer(port=18070, ctx=8192) as base_url:
-            chat_fn = clients70.make_openai_chat_fn(base_url, "inkling-2-mini", seed=70, max_tokens=2048)
-            execute_with_chat(chat_fn)
-    else:
-        raise SystemExit(f"Unknown model key: {model_key}")
+    finally:
+        stop_backend()
 
 
 def main() -> int:

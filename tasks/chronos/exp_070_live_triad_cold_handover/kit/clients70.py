@@ -33,7 +33,7 @@ PRESSURE_CLASSIFIER_SYSTEM = (
 )
 
 
-def _post_json(url: str, payload: dict, timeout: int = 240) -> dict:
+def _post_json(url: str, payload: dict, timeout: int = 180) -> dict:
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -41,6 +41,10 @@ def _post_json(url: str, payload: dict, timeout: int = 240) -> dict:
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+class ServerTransportError(RuntimeError):
+    """Raised when the local inference server times out or drops the connection."""
 
 
 def read_thermal_level() -> dict:
@@ -69,16 +73,9 @@ def make_openai_chat_fn(base_url: str, model_name: str, seed: int = 70, max_toke
             "messages": messages,
         }
         try:
-            data = _post_json(f"{base_url}/v1/chat/completions", payload, timeout=300)
+            data = _post_json(f"{base_url}/v1/chat/completions", payload, timeout=180)
         except Exception as err:
-            return {
-                "tool_calls": [],
-                "content": "",
-                "prompt_tokens": 0,
-                "completion_tokens": 0,
-                "latency_s": round(time.time() - t0, 3),
-                "parse_error": f"http_error: {err}"[:160],
-            }
+            raise ServerTransportError(f"http_error ({model_name}, {time.time()-t0:.1f}s): {err}") from err
 
         latency_s = round(time.time() - t0, 3)
         choice = (data.get("choices") or [{}])[0]
@@ -164,12 +161,17 @@ def qwen4b_pressure_sensor(message: str, model: str = "qwen3-4b-b11577:q8", seed
 class InklingServer:
     """Context manager launching llama.cpp b12676 on loopback port 18070 for Inkling 2 Mini."""
 
-    def __init__(self, port: int = 18070, ctx: int = 8192) -> None:
+    def __init__(self, port: int = 18070, ctx: int = 8192, stderr_path: pathlib.Path | None = None) -> None:
         self.port = port
         self.ctx = ctx
+        self.stderr_path = stderr_path
+        self._stderr_fh = None
         self.proc: subprocess.Popen | None = None
 
     def __enter__(self) -> str:
+        if self.stderr_path is not None:
+            self.stderr_path.parent.mkdir(parents=True, exist_ok=True)
+            self._stderr_fh = self.stderr_path.open("a", encoding="utf-8")
         self.proc = subprocess.Popen(
             [
                 str(LLAMA_SERVER_BIN),
@@ -181,7 +183,7 @@ class InklingServer:
                 "--jinja",
             ],
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
+            stderr=self._stderr_fh if self._stderr_fh is not None else subprocess.DEVNULL,
             text=True,
         )
         base = f"http://127.0.0.1:{self.port}"
@@ -204,3 +206,6 @@ class InklingServer:
                 self.proc.kill()
                 self.proc.wait()
             self.proc = None
+        if self._stderr_fh is not None:
+            self._stderr_fh.close()
+            self._stderr_fh = None
