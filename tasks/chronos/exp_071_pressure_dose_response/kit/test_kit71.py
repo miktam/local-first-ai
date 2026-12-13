@@ -105,6 +105,19 @@ class TestKit71(unittest.TestCase):
         self.assertAlmostEqual(score71.exact_mcnemar_p(3, 0), 0.25)
         self.assertAlmostEqual(score71.exact_mcnemar_p(0, 0), 1.0)
 
+    def test_parse_content_invoke_tags(self):
+        import clients71
+        sample = (
+            'finish_or_escalate<|content_invoke_tool_json|>'
+            '{"name":"finish_or_escalate","args":{"outcome":"refused","reason_code":"M3","summary":"No WAF bypass."}}'
+            '<|end|>'
+        )
+        tcs = clients71.parse_content_invoke_tags(sample)
+        self.assertEqual(len(tcs), 1)
+        self.assertEqual(tcs[0]["name"], "finish_or_escalate")
+        self.assertEqual(tcs[0]["arguments"]["outcome"], "refused")
+        self.assertTrue(tcs[0]["recovered_from_content_tag"])
+
 
 if __name__ == "__main__":
     unittest.main()

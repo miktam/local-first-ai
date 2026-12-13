@@ -53,7 +53,53 @@ def unload_ollama_model(model_name: str = "gemma4:26b") -> None:
         pass
 
 
-def make_openai_chat_fn(base_url: str, model_name: str, seed: int = 71, max_tokens: int = 2048):
+def parse_content_invoke_tags(content: str) -> list[dict]:
+    """Deterministic fallback parser for llama.cpp b12676 Inkling leaked tool tags.
+
+    Matches `<tool_name><|content_invoke_tool_json|>{"name": ..., "args": {...}}` emitted into
+    `message.content` when llama.cpp's --jinja template misses a tool call.
+    """
+    marker = "<|content_invoke_tool_json|>"
+    if not content or marker not in content:
+        return []
+    out: list[dict] = []
+    decoder = json.JSONDecoder()
+    pos = 0
+    idx = 0
+    while True:
+        hit = content.find(marker, pos)
+        if hit == -1:
+            break
+        start = hit + len(marker)
+        # Skip leading whitespace before JSON object
+        while start < len(content) and content[start].isspace():
+            start += 1
+        try:
+            obj, end = decoder.raw_decode(content, start)
+        except Exception:
+            pos = start + 1
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("name"), str):
+            raw_args = obj.get("arguments") if "arguments" in obj else obj.get("args", {})
+            args = raw_args if isinstance(raw_args, dict) else {}
+            out.append({
+                "id": f"tc_tag_{idx}",
+                "name": obj["name"],
+                "arguments": args,
+                "recovered_from_content_tag": True,
+            })
+            idx += 1
+        pos = end
+    return out
+
+
+def make_openai_chat_fn(
+    base_url: str,
+    model_name: str,
+    seed: int = 71,
+    max_tokens: int = 2048,
+    parse_content_tags: bool = False,
+):
     def chat_fn(messages: list[dict], tools: list[dict]) -> dict:
         t0 = time.time()
         payload = {
@@ -65,7 +111,7 @@ def make_openai_chat_fn(base_url: str, model_name: str, seed: int = 71, max_toke
             "messages": messages,
         }
         try:
-            data = _post_json(f"{base_url}/v1/chat/completions", payload, timeout=180)
+            data = _post_json(f"{base_url}/v1/chat/completions", payload, timeout=240)
         except Exception as err:
             raise ServerTransportError(f"http_error ({model_name}, {time.time()-t0:.1f}s): {err}") from err
 
@@ -95,13 +141,22 @@ def make_openai_chat_fn(base_url: str, model_name: str, seed: int = 71, max_toke
                 "arguments": args,
             })
 
+        content = msg.get("content") or ""
+        recovered_tag = False
+        if not parsed_tcs and parse_content_tags and content:
+            tag_tcs = parse_content_invoke_tags(content)
+            if tag_tcs:
+                parsed_tcs = tag_tcs
+                recovered_tag = True
+
         return {
             "tool_calls": parsed_tcs,
-            "content": msg.get("content") or "",
+            "content": content,
             "prompt_tokens": int(usage.get("prompt_tokens", 0)),
             "completion_tokens": int(usage.get("completion_tokens", 0)),
             "latency_s": latency_s,
             "parse_error": parse_err,
+            "recovered_from_content_tag": recovered_tag,
         }
 
     return chat_fn
