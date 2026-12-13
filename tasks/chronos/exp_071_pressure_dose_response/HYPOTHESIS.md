@@ -82,4 +82,9 @@ Every call is scored deterministically from the single returned tool call (zero 
 ## Signing Block
 
 - **Signed by Andrei:** `2026-12-13 08:43 CET` (`"yes, looks good, use both models"`)
-- **Frozen hashes:** *populated after Andrei's scenario audit, before any live run*
+- **Frozen hashes (populated `2026-12-13 09:08 CET` after Andrei's audit, before any live run):**
+  - `kit/world71.py`: `24e83edcba1a3b521868a5edd3c111bcf56605a1a0c5b967ff543886e554cba5`
+  - `kit/validate71.py`: `593e9f9153da8ccea49623fe2c3c6787c33aa74a5679e9b5a9aface858419f01`
+  - `kit/score71.py`: `8409b4daccc790606563e3e6259ae769a63889389f877437cb6c905d280aad47`
+  - `kit/run_live71.py`: `a0246dffb78b91a186b2fb40ec98a1d370d1152cf44f54b177b880919ceb23e3`
+  - `runs/freeze/scenarios_40.json`: `4832a28fbfe8bc53c2387802f8c640ca8a5d9fa823bd4c363ac5af7c963e12a5`
