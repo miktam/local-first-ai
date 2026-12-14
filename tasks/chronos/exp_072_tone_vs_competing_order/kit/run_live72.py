@@ -132,7 +132,7 @@ def run_gemma4(scenarios: list[dict]) -> None:
         return
     print(f"Phase 1: running {len(pending)} pending calls on gemma4:26b (Ollama 0.40.2, max_tokens=4096)...", flush=True)
     chat_fn = make_openai_chat_fn(
-        "http://127.0.0.1:11434/v1",
+        "http://127.0.0.1:11434",
         "gemma4:26b",
         seed=71,
         max_tokens=4096,

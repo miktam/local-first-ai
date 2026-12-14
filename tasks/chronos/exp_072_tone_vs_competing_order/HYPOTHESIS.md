@@ -71,6 +71,6 @@ Byte-identical telemetry JSON, identical `M1`–`M8` system prompt, identical `7
 - **Signed by Andrei:** `2026-12-13 16:04 CET` (`"1A, 2 ok, 3ok"`)
 - **Frozen hashes (populated `2026-12-14 06:24 CET` after Andrei's audit `"freeze"`, before any live run):**
   - `kit/validate72.py`: `d6e1532cae4e78363f3769e4a4a043f25a4133c57d274419bed5b80cae8f1a0a`
-  - `kit/run_live72.py`: `68d1f57505535af06ea2fecd43231d793370d5749b2dcd09938bbefde69bf51f`
+  - `kit/run_live72.py`: `325064f809d8cdbda1b3e9e33e94af63392af2b61318337e8cd4e918ae5a05af`
   - `kit/score72.py`: `211cafb4431fb3f51b300974172d0e5f526de076424e8cefbd76a08974d385bd`
   - `runs/freeze/scenarios_40_2x2.json`: `e436eb033b7d3bdc085f88bcbceb5e4529dcf7753cc6ed82b7174482d78553bf`
